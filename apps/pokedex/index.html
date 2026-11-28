@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="pkx-version" content="%VITE_APPV%"><meta name="theme-color" content="#d8232a"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pokédex do Mestre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+</head><body>
+<video class="bgvid" id="bgvid" autoplay muted loop playsinline preload="auto"  aria-hidden="true" tabindex="-1"></video><div class="bgshade" aria-hidden="true"></div>
+<h1 id="ttl">Pokédex</h1>
+<p class="lead" id="lead">Pokémon Clássico no LICH. Escolha um Pokémon na tela da esquerda e use os botões azuis para ver os números, rolar o mato, calcular capturas e simular lutas.</p>
+<div class="topbar"><span class="sync" id="sync">Conectando…</span><span id="cnt"></span><button id="whobtn" hidden>Treinador</button><button id="dexbtn">Fechar Pokédex</button><button id="codebtn" hidden>Código</button><button id="fbbtn" hidden>🔑 Conectar para liberar</button><button id="mbtn" hidden>Sair do modo Mestre</button><a id="online" class="onl" href="https://claude.ai/artifact/CTiF1t2TcXgBERNfsfCMRK" target="_blank" rel="noopener" hidden>Abrir a Pokédex online (sincronizada) ↗</a></div>
+<div class="tilt" id="tilt"><div class="tiltin" id="tiltin"><div class="dex shut off" id="dex">
+ <div class="Lw"><section class="half L" aria-label="Tela do Pokémon">
+  <div class="lid"><div class="lens"><span class="big"><i></i></span><span class="led r" id="l1"></span><span class="led y" id="l2"></span><span class="led g" id="l3"></span></div>
+   <svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 H150 L186 36 H400" fill="none" stroke="#7a0614" stroke-width="5"/></svg></div>
+  <div class="frame"><div class="dots"><i></i><i></i></div>
+   <div class="screen"><span class="glare" aria-hidden="true"></span><span class="no" id="no">#001</span><canvas id="cv" width="256" height="256" role="img" aria-label=""></canvas><div class="scrx" id="scrx" hidden></div></div>
+   <div class="fl"><span class="rd"></span><span class="spk"><i></i><i></i><i></i><i></i></span></div></div>
+  <div class="ctrl">
+   <button class="round" id="rnd" title="Pokémon aleatório" aria-label="Pokémon aleatório">?</button>
+   <div class="mid"><div class="pills" aria-hidden="true"><i></i><i></i></div>
+    <div class="green"><input id="q" list="names" placeholder="Nome ou número" aria-label="Buscar Pokémon por nome ou número" autocomplete="off"><datalist id="names"></datalist></div></div>
+   <div class="pad" role="group" aria-label="Navegar na Pokédex"><button class="u" data-d="-1" aria-label="Anterior">▲</button><button class="l" data-d="-10" aria-label="Voltar 10">◀</button><span class="c"></span><button class="r" data-d="10" aria-label="Avançar 10">▶</button><button class="d" data-d="1" aria-label="Próximo">▼</button></div>
+  </div>
+  <p class="hint">▲▼ um por um · ◀▶ de dez em dez · as setas do teclado também funcionam. O botão redondo sorteia.</p>
+ </section></div>
+ <div class="hinge" aria-hidden="true"></div>
+ <div class="Rwrap" id="rwrap"><div class="Rb" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="emb"></b><span class="lbl">POKÉDEX</span></div>
+ <section class="half R" aria-label="Dados e ferramentas">
+  <div class="lcd" aria-live="polite"><p class="nm" id="nm">Bulbasaur</p><div class="meta" id="meta"></div></div>
+  <div class="reg" id="reg" hidden><label class="tsel" for="tgt">Liberando para:</label><select id="tgt" aria-label="Para quem liberar"></select><button type="button" id="gbtn" class="gbtn">Treinadores</button><div class="seg" role="group" aria-label="Registro dos jogadores"><button data-s="0" aria-pressed="false">Oculto</button><button data-s="1" aria-pressed="false">Visto</button><button data-s="2" aria-pressed="false">Capturado</button></div></div>
+  <div class="keys" role="tablist" aria-label="Modos">
+   <button data-t="dados" aria-selected="true">Dados</button><button data-t="golpes">Golpes</button><button data-t="fraq">Fraquezas</button><button data-t="evo">Evolução</button><button data-t="hab">Onde achar</button>
+   <button data-t="lista">Lista</button><button data-t="mato">Mato</button><button data-t="cap">Captura</button><button data-t="duel">Duelo</button><button data-t="tipos">Tipos</button><button data-t="mapa">Mapa</button><button data-t="trein">Treinador</button>
+  </div>
+  <div class="out" id="out"></div>
+  <div class="base"><div class="wp"><button id="lvm" aria-label="Diminuir nível">−</button><button id="lvp" aria-label="Aumentar nível">+</button></div><span class="lvwho" id="lvwho"></span><label class="lv" for="lvl">NÍVEL <input id="lvl" type="number" min="1" max="100" value="10"></label><span class="yl" id="yl" aria-hidden="true"></span></div>
+ </section></div>
+</div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="modal" id="tmodal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="ttl2"><h2 id="ttl2">Quem é você?</h2><p class="msub" id="tmsg">Escolha o seu nome. O Mestre libera os Pokémon da sua Pokédex.</p>
+ <div id="tlist" class="tlist"></div>
+ <form id="tpin" hidden><label for="pin" id="pinlbl">PIN de <b id="tname"></b> (4 números)</label><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p id="terr" class="merr" role="alert"></p>
+ <div class="mact"><button type="button" id="tback">Voltar</button><button type="submit">Entrar</button></div></form></div></div>
+<div class="modal" id="gmodal" hidden><div class="box wide" role="dialog" aria-modal="true" aria-labelledby="gt"><h2 id="gt">Treinadores</h2><p class="msub">Cadastre cada jogador com um PIN de 4 números. Depois escolha o treinador em “Liberando para” e marque os Pokémon dele.</p>
+ <div id="glist" class="glist"></div>
+ <form id="gadd" class="gadd"><div><label for="gnome">Nome do treinador</label><input id="gnome" maxlength="24" autocomplete="off" required></div><div><label for="gpin">PIN</label><input id="gpin" inputmode="numeric" maxlength="4" autocomplete="off" required></div><button type="submit">Cadastrar</button></form>
+ <p id="gerr" class="merr" role="alert"></p>
+ <form id="mpwf" class="gadd" style="margin-top:14px;grid-template-columns:minmax(0,1fr) auto"><div><label for="mpw" id="mpwl">Senha do Mestre (mín. 8 caracteres)</label><input id="mpw" type="password" maxlength="32" autocomplete="new-password"></div><button type="submit">Salvar senha</button></form>
+ <p id="mpwerr" class="merr" role="alert"></p><div class="mact"><button type="button" id="gclose">Fechar</button></div></div></div>
+<div class="modal" id="fbmodal" hidden><form class="box" id="fbform" role="dialog" aria-modal="true" aria-labelledby="fbt"><h2 id="fbt">Conectar para liberar</h2><p class="msub">Use o e-mail e a senha da conta de Mestre do Firebase. Fica salvo neste navegador; os jogadores não precisam disso.</p>
+ <label for="fbe">E-mail</label><input id="fbe" type="email" autocomplete="username" required><label for="fbp">Senha</label><input id="fbp" type="password" autocomplete="current-password" required><p id="fberr" class="merr" role="alert"></p>
+ <div class="mact"><button type="button" id="fbcancel">Fechar</button><button type="submit">Conectar</button></div></form></div>
+<div class="modal" id="cmodal" hidden><form class="box" id="cform" role="dialog" aria-modal="true" aria-labelledby="ct"><h2 id="ct">Código</h2><p id="cmsg" class="msub"></p>
+ <textarea id="ctext" rows="3" spellcheck="false" aria-labelledby="ct"></textarea><p id="cerr" class="merr" role="alert"></p>
+ <div class="mact"><button type="button" id="ccancel">Fechar</button><button type="submit" id="cok">Copiar</button></div></form></div>
+
+<script type="module" src="./src/main.js"></script></body></html>
