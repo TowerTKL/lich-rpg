@@ -277,3 +277,36 @@ button.main:hover{transform:translateY(-1px)}button.main:active{transform:transl
 .cdf{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) 58px auto;gap:6px;align-items:center}.cdf input,.cdf select{min-width:0}
 .cdl{list-style:none;padding:0;margin:10px 0 0}.cdl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--line)}.cdl b{font-weight:700}.cdl small{display:block;color:var(--ink2,#6b5a45);font-style:italic}.cdl .left{font:700 15px "Cinzel",serif;color:var(--red)}
 @media(max-width:860px){.cdf{grid-template-columns:1fr 1fr}}
+
+/* ---------- Painel "Mesa" do Mestre ---------- */
+.mesabtn,.ambbtn{position:fixed;top:14px;z-index:60;font:600 14px "IM Fell English",Georgia,serif;padding:8px 14px;border-radius:20px;border:1px solid #b08a4a;background:#2a1a10e6;color:#f3e2bd;cursor:pointer;box-shadow:0 4px 14px #0007}
+.mesabtn{right:70px}.ambbtn{right:178px}
+.mesabtn:hover,.ambbtn:hover,.mesabtn:focus-visible,.ambbtn:focus-visible{background:#4a2a18;outline:2px solid #d9bf8a;outline-offset:2px}
+.ambbtn[aria-pressed=true]{background:#5a3a1a}
+@media(max-width:860px){.mesabtn{top:auto;bottom:16px;right:66px}.ambbtn{top:auto;bottom:16px;right:166px}}
+.mesamd{position:fixed;inset:0;z-index:90;background:#0009;display:grid;place-items:center;padding:16px}
+.mesamd[hidden]{display:none}
+.mbox{width:min(640px,100%);max-height:90vh;display:flex;flex-direction:column;background:#f3e6c8;color:#2a1a10;border:2px solid #8a6a3a;border-radius:10px;box-shadow:0 20px 60px #000b;font-family:"EB Garamond",Georgia,serif}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #c9a96a}
+.mhead h2{margin:0;font:700 22px "Cinzel",Georgia,serif;color:#6a1a14}
+.mx{font-size:26px;line-height:1;border:0;background:none;color:#6a1a14;cursor:pointer;width:44px;height:44px}
+.mbody{overflow:auto;padding:6px 18px 18px}
+.mbody section{padding:12px 0;border-bottom:1px dashed #c9a96a}
+.mbody h3{margin:0 0 6px;font:700 16px "Cinzel",Georgia,serif;color:#6a1a14}
+.mform{display:grid;gap:4px}.mform label{font-size:14px;margin-top:4px}
+.mform input,.mform select,.mform textarea,.mrow input{font:16px Georgia,serif;padding:8px;border:1px solid #a88a5a;border-radius:6px;background:#fffaf0;color:#2a1a10}
+.mform button,.mbody button{font:600 15px Georgia,serif;padding:8px 14px;border-radius:6px;border:1px solid #6a1a14;background:#7a1f18;color:#fff3dc;cursor:pointer;justify-self:start}
+.mform button:focus-visible,.mbody button:focus-visible{outline:2px solid #2a1a10;outline-offset:2px}
+.mrow{display:flex;gap:6px}.mrow input{flex:1;min-width:0}
+.mnote{font-size:14px;color:#5a4a3a;margin:4px 0}
+.merr{color:#9a1a14;min-height:1.2em;margin:4px 0 0}
+.mlist{list-style:none;padding:0;margin:0}.mlist li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e0cfa8}
+.mlist small{color:#6a5a4a}.mlist button{padding:4px 10px;font-size:13px;background:#efe0bd;color:#6a1a14}
+.mbey{list-style:none;padding:0;margin:0 0 10px}.mbey li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid #e0cfa8}
+.mbey .bn small{display:block;color:#6a5a4a}.mbey .bc{display:flex;align-items:center;gap:6px;font-size:14px}.mbey .bc span{min-width:72px}
+.mbey .bc button{width:32px;height:32px;padding:0}.mbey .bc b{min-width:48px;text-align:center}
+.mbey .bdel{grid-column:1/-1;justify-self:end;background:#efe0bd;color:#6a1a14;font-size:13px;padding:4px 10px}
+.mbf{margin-top:6px}
+.mshow{margin:10px 0 0}.mshow button{font:600 14px Georgia,serif;padding:8px 12px;border-radius:6px;border:1px solid #6a1a14;background:#7a1f18;color:#fff3dc;cursor:pointer}
+.mtoast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:95;background:#2a1a10;color:#f3e2bd;border:1px solid #b08a4a;padding:10px 16px;border-radius:8px;font:15px Georgia,serif}
+.mtoast[hidden]{display:none}

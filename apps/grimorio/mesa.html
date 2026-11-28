@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1a10">
+<title>Mesa · Lord of Mysteries</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./mesa.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top">
+ <h1>Mesa · <span>Lord of Mysteries</span></h1>
+ <div class="tools"><span class="sync" id="sync">Conectando…</span><button type="button" id="who" hidden></button><button type="button" id="amb" aria-pressed="false">🌧 Som</button></div>
+</header>
+<main>
+ <section class="pick" id="pick" hidden><h2>Quem é você?</h2><p>Escolha o seu Beyonder. O Mestre cadastra os nomes.</p><div class="names" id="names"></div></section>
+ <section class="sheet" id="sheet" hidden aria-live="polite"></section>
+ <section class="feed"><h2>O que foi revelado</h2><p class="hint" id="empty">Nada por enquanto. Quando o Mestre revelar uma pista, um jornal ou uma carta, aparece aqui.</p><ol class="items" id="items"></ol></section>
+</main>
+<div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvt"><article class="paper" id="paper"></article><button type="button" id="rvclose">Guardar</button></div>
+<script type="module" src="./src/mesa.js"></script>
+</body>
+</html>

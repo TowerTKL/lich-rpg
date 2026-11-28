@@ -1,0 +1,38 @@
+/* VOICE: mesa à luz de vela. IDEA: papéis que o Mestre entrega por cima da mesa. */
+:root{color-scheme:dark;--ink:#f3e6c8;--mute:#c9b48a;--red:#9a2a1e;--paper:#f3e6c8;--pink:#2a1a10}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#120c08 url("./assets/bgtarot.webp") center/cover fixed;color:var(--ink);font:17px/1.55 "EB Garamond",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 0,#120c08aa,#120c08f0 70%);z-index:-1}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:18px max(4vw,14px);border-bottom:1px solid #b08a4a55}
+h1{margin:0;font:700 clamp(22px,4vw,32px)/1.1 "Cinzel",Georgia,serif;color:#f3e2bd}h1 span{color:#d9a25a}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools button{font:600 15px Georgia,serif;padding:8px 14px;min-height:40px;border-radius:20px;border:1px solid #b08a4a;background:#2a1a10;color:#f3e2bd;cursor:pointer}
+.tools button:focus-visible,.names button:focus-visible,#rvclose:focus-visible{outline:2px solid #f3e2bd;outline-offset:2px}
+.sync{font-size:14px;color:var(--mute)}.sync.ok::before{content:"● ";color:#6fcf6f}
+main{max-width:920px;margin:0 auto;padding:22px max(4vw,14px) 60px;display:grid;gap:22px}
+h2{font:700 20px "Cinzel",Georgia,serif;margin:0 0 8px;color:#f3e2bd}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names button{font:600 17px Georgia,serif;padding:10px 18px;border-radius:8px;border:1px solid #b08a4a;background:#3a2414;color:#f3e2bd;cursor:pointer}
+.sheet{background:var(--paper);color:#2a1a10;border-radius:10px;padding:18px 20px;box-shadow:0 10px 30px #000a;border:1px solid #8a6a3a}
+.sheet h2{color:#6a1a14;margin:0}.sheet .sub{color:#6a5a4a;margin:0 0 12px}
+.bars{display:grid;gap:12px}.bar label{display:flex;justify-content:space-between;font-weight:600}
+.bar .t{height:16px;border:2px solid #2a1a10;border-radius:9px;background:#e0cfa8;overflow:hidden}.bar .t i{display:block;height:100%;transition:width .6s}
+.bar.san i{background:linear-gradient(90deg,#4a6fa5,#7aa0d8)}.bar.dig i{background:linear-gradient(90deg,#9a2a1e,#d9a25a)}
+.bar small{display:block;color:#6a5a4a;font-size:14px;margin-top:2px}
+.hint{color:var(--mute);margin:0}
+.items{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.items li{background:var(--paper);color:#2a1a10;border-radius:6px;padding:16px 18px;box-shadow:0 6px 20px #0009;border:1px solid #8a6a3a;transform:rotate(var(--r,0deg))}
+.items .k{font:600 13px Georgia,serif;letter-spacing:.04em;color:#9a2a1e;text-transform:none}
+.items h3{margin:2px 0 6px;font:700 19px "IM Fell English",Georgia,serif}
+.items p{margin:0;white-space:pre-wrap}.items img{display:block;max-width:100%;max-height:420px;margin:8px auto 0;border:1px solid #8a6a3a}
+.items .when{font-size:13px;color:#6a5a4a;margin-top:6px}
+.items li.jornal{font-family:"IM Fell English",Georgia,serif;background:#ece3cc}.items li.jornal h3{font-family:"Cinzel",Georgia,serif;border-bottom:2px solid #2a1a10}
+.items li.carta{background:linear-gradient(#2a1a10,#3a2414);color:#f3e2bd;border-color:#d9a25a}.items li.carta .k{color:#d9a25a}.items li.carta .when{color:#c9b48a}
+.reveal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;align-content:center;gap:16px;background:#000c;padding:20px}
+.reveal[hidden]{display:none}
+.paper{width:min(560px,100%);max-height:72vh;overflow:auto;background:var(--paper);color:#2a1a10;border-radius:6px;padding:22px 24px;box-shadow:0 30px 80px #000;animation:unfold .9s cubic-bezier(.2,.7,.2,1)}
+.paper.carta{background:linear-gradient(#2a1a10,#3a2414);color:#f3e2bd;border:1px solid #d9a25a}
+.paper h3{margin:2px 0 8px;font:700 24px "IM Fell English",Georgia,serif}.paper p{white-space:pre-wrap}.paper img{display:block;max-width:100%;max-height:50vh;margin:10px auto 0}
+.paper .k{color:#9a2a1e;font-weight:600}.paper.carta .k{color:#d9a25a}
+@keyframes unfold{from{opacity:0;transform:translateY(40px) rotateX(70deg) scale(.9)}to{opacity:1;transform:none}}
+#rvclose{font:600 17px Georgia,serif;padding:10px 22px;border-radius:8px;border:1px solid #d9a25a;background:#7a1f18;color:#fff3dc;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.paper{animation:none}.bar .t i{transition:none}}

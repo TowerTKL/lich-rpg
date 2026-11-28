@@ -1,5 +1,8 @@
 import './style.css';
 import CAMINHOS from './data/caminhos.json';
+import {installMestre} from './mestre.js';
+import {registerSW} from 'virtual:pwa-register';
+if(location.protocol.startsWith('http'))registerSW({immediate:true});
 
 {
 const MON=[
@@ -153,7 +156,7 @@ if(!Array.isArray(deck)||!deck.length)shuffle();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderHist(){$('hist').innerHTML=hist.length?'Já saíram: '+hist.map(h=>esc(A[h[0]][1])+(h[1]?' (invertida)':'')).join(' · ')+`. Restam ${deck.length} no baralho.`:`${deck.length} cartas no baralho.`}
 function draw(){if(!deck.length){shuffle();hist=[]}const i=deck.pop(),inv=Math.random()<.5;S.set('deck',deck);hist.push([i,inv]);if(hist.length>22)hist.shift();S.set('hist',hist);const c=A[i];
- $('omen').innerHTML=`<div class="card flip ${inv?'inv':''}"><div class="rn">${c[0]}</div><div class="an">${esc(c[1])}</div><div class="ty">${esc(c[2])}${inv?' · invertida':''}</div><p>${esc(inv?c[4]:c[3])}</p></div>`;renderHist()}
+ $('omen').innerHTML=`<div class="card flip ${inv?'inv':''}"><div class="rn">${c[0]}</div><div class="an">${esc(c[1])}</div><div class="ty">${esc(c[2])}${inv?' · invertida':''}</div><p>${esc(inv?c[4]:c[3])}</p></div>`;renderHist();dispatchEvent(new CustomEvent('grim:card',{detail:{rn:c[0],nome:c[1],tipo:c[2],inv,texto:inv?c[4]:c[3]}}))}
 $('draw').onclick=draw;$('draw2').onclick=draw;$('shuffle').onclick=()=>{shuffle();hist=[];S.set('hist',hist);$('omen').innerHTML='<div class="card"><div class="ty">O baralho foi embaralhado.</div></div>';renderHist()};
 renderHist();
 }
@@ -272,3 +275,5 @@ showTab(tcur);
 const NM={h:['Albert Fenton','Harvey Coal','Silas Breck','Oswin Lark','Wendell Price','Gideon Marsh','Edmund Hale','Rupert Vance','Cyril Ashdown','Ambrose Kettle','Percival Rook','Jasper Whitlow'],m:['Edith Moore','Clara Vane','Agatha Thorne','Mabel Grey','Lillian Ashby','Rosa Whitfield','Beatrice Hollow','Imogen Crane','Winifred Lake','Eleanor Pike','Cordelia Frost','Henrietta Bell'],l:['Pub do Corvo Cansado','Farmácia Hornbeam','Rua do Lampião','Gráfica Stenton','Casa de Penhores Gilt','Livraria da Vela Torta','Beco dos Sete Sinos','Hospedaria Maré Baixa','Relojoaria Quill','Banhos Públicos de Iron Lane']};
 ['h','m','l'].forEach(k=>$('nm-'+k).onclick=()=>{const o=$('nm-out');o.textContent=NM[k][r(NM[k].length)-1];o.classList.remove('ink1');void o.offsetWidth;o.classList.add('ink1')});
 }
+
+installMestre(Array.isArray(CAMINHOS)?CAMINHOS:(CAMINHOS.caminhos||Object.values(CAMINHOS)));
