@@ -6,7 +6,7 @@ import { S, curProject } from '../state.js';
 import { renderMain, renderNav } from '../ui/shell.js';
 import { $, debounce, esc, now } from '../util.js';
 import { bindCards, cardHTML, createEntity } from './fichas.js';
-import { lichCampaignsModal } from '../app/lich-ui.js';
+import { bindLichCards, lichCampaignsModal, lichCardsHTML } from '../app/lich-ui.js';
 import { playersModal } from '../app/publicar.js';
 import { ensure, newSession, nextSession, prepChecks, tableMode } from './campanha-mesa.js';
 
@@ -19,7 +19,8 @@ export function renderOverview(m){
    ${backupBanner()}
    <div class="hero"><div class="eyebrow">Visão geral do mundo</div><h1 class="herotitle">${esc(p?.name||'')}</h1>
      <textarea id="projdesc" class="herodesc" placeholder="Do que se trata este mundo? Clique e escreva uma ou duas linhas…">${esc(p?.description||'')}</textarea></div>
-   <div class="lichbar"><b>🎲 Mesa do LICH</b><button class="btn sm" id="ov_lc">Carregar campanha pronta</button><button class="btn sm" id="ov_pl">👥 O que os jogadores veem</button>
+   ${S.campaigns.length?'':`<div class="mesahome lichhero"><div class="cph"><h3>🎲 Suas campanhas do LICH estão prontas</h3></div>${lichCardsHTML()}</div>`}
+   <div class="lichbar"><b>🎲 Mesa do LICH</b><button class="btn sm" id="ov_lc">Campanhas prontas</button><button class="btn sm" id="ov_pl">👥 O que os jogadores veem</button>
      <a class="btn sm ghost" href="https://towertkl.github.io/lich-rpg/pokedex/" target="_blank" rel="noopener">Pokédex ↗</a><a class="btn sm ghost" href="https://towertkl.github.io/lich-rpg/grimorio/" target="_blank" rel="noopener">Grimório ↗</a><a class="btn sm ghost" href="https://lichrpg.com.br/app" target="_blank" rel="noopener">LICH ↗</a></div>
    ${S.campaigns.length?`<div class="mesahome"><div class="cph"><h3>Sua mesa</h3><button class="btn sm ghost" data-goview="camp">todas as campanhas</button></div><div class="mesacards">${S.campaigns.map(c=>{ensure(c);const nx=nextSession(c);const pend=(c.secrets||[]).filter(s=>!s.rev).length;return `<div class="mesacard"><b>${esc(c.name)}</b><small>${esc(c.system||'')}</small>
      ${nx?`<p>Próxima: <b>Sessão ${nx.num}${nx.title?' — '+esc(nx.title):''}</b> · preparo ${prepChecks(c,nx).filter(z=>z[0]).length}/6</p>`:'<p class="muted">Nenhuma sessão planejada.</p>'}
@@ -43,7 +44,7 @@ export function renderOverview(m){
   m.querySelectorAll('[data-oc]').forEach(b=>b.addEventListener('click',()=>{S.view='camp';S.campId=b.dataset.oc;S.campTab=b.dataset.t;S.campSel=b.dataset.s||null;renderNav();renderMain();}));
   m.querySelectorAll('[data-om]').forEach(b=>b.addEventListener('click',()=>{const c=S.campaigns.find(x=>x.id===b.dataset.om);tableMode(c,c.logs.find(l=>l.id===b.dataset.s),()=>renderOverview(m));}));
   m.querySelectorAll('[data-onew]').forEach(b=>b.addEventListener('click',async()=>{const c=S.campaigns.find(x=>x.id===b.dataset.onew);const x=newSession(c);await put('campaigns',c);S.view='camp';S.campId=c.id;S.campTab='logs';S.campSel=x.id;renderNav();renderMain();}));
-  $('#ov_lc').addEventListener('click',lichCampaignsModal);$('#ov_pl').addEventListener('click',playersModal);
+  $('#ov_lc').addEventListener('click',lichCampaignsModal);bindLichCards(m);$('#ov_pl').addEventListener('click',playersModal);
   const pd=$('#projdesc'),fit=()=>{pd.style.height='auto';pd.style.height=(pd.scrollHeight+2)+'px';};fit();pd.addEventListener('input',fit);
   pd.addEventListener('input',debounce(async()=>{p.description=pd.value;p.updatedAt=now();await put('projects',p);},400));
   m.querySelectorAll('[data-goview]').forEach(s=>s.addEventListener('click',()=>{S.view=s.dataset.goview;S.sel=null;renderNav();renderMain();}));

@@ -1,7 +1,24 @@
 import { test, expect } from '@playwright/test';
-import { novoContexto, mundarioComLotM, abrirFicha, banco } from './ajuda.js';
+import { novoContexto, mundarioComLotM, abrirFicha, banco, listaCampanhas, abrirCampanha } from './ajuda.js';
 
 test.describe('Mundário', () => {
+  test('campanhas prontas à vista: boas-vindas, menu de mundos e abrir sem duplicar', async ({ browser }) => {
+    const ctx = await novoContexto(browser); const m = await ctx.newPage();
+    await m.goto('mundario/'); await m.waitForSelector('#nav');
+    await expect(m.locator('.welcome [data-lcopen="lotm"]')).toHaveText(/Carregar e abrir/);
+    await m.click('.welcome [data-lcopen="lotm"]');
+    await expect(m.locator('#projlabel')).toContainText('Lord of Mysteries');
+    await expect(m.locator('#cback')).toBeVisible(); // caiu direto no painel da campanha
+    await expect(m.locator('#main')).toContainText('Lord of Mysteries RPG');
+    // vai para outro mundo e volta pelo menu do topo, sem criar cópia
+    await m.click('#projlabel'); await m.locator('#projpop button', { hasText: 'Meu primeiro mundo' }).click();
+    await expect(m.locator('.lichhero [data-lcopen="lotm"]')).toHaveText(/Abrir/);
+    await m.click('#projlabel'); await m.locator('#projpop button[data-k="lotm"]').click();
+    await expect(m.locator('#projlabel')).toContainText('Lord of Mysteries');
+    expect(await m.evaluate(() => new Promise(r => { const q = indexedDB.open('mundario_db'); q.onsuccess = () => { const t = q.result.transaction('projects').objectStore('projects').getAll(); t.onsuccess = () => r(t.result.length); }; }))).toBe(2);
+    expect(ctx.erros).toEqual([]);
+  });
+
   test('todas as telas abrem sem erro', async ({ browser }) => {
     const ctx = await novoContexto(browser); const m = await mundarioComLotM(ctx);
     const views = await m.$$eval('#nav [data-view]', ns => ns.map(n => n.dataset.view));
@@ -41,7 +58,7 @@ test.describe('Mundário', () => {
 
   test('Sessão 1 pronta: preparo completo, modo mesa, espiada, pista revelada e sessão encerrada', async ({ browser }) => {
     const ctx = await novoContexto(browser); const m = await mundarioComLotM(ctx);
-    await m.click('[data-view="camp"]'); await m.click('[data-camp]');
+    await abrirCampanha(m);
     await expect(m.locator('.cnext')).toContainText('O Caderno da Família Antigonus');
     await expect(m.locator('.prepbar .ok')).toHaveCount(6);
     await m.click('.cnext [data-mesa]');
@@ -59,7 +76,7 @@ test.describe('Mundário', () => {
 
   test('assistente cria campanha com jogadores, grupo, ameaça e Sessão 1', async ({ browser }) => {
     const ctx = await novoContexto(browser); const m = await mundarioComLotM(ctx);
-    await m.click('[data-view="camp"]'); await m.click('#newcamp');
+    await listaCampanhas(m); await m.click('#newcamp');
     await m.fill('#wz_n', 'Teste'); await m.click('[data-wt="Horror"]');
     await m.fill('#wz_pl', 'Ana: Klein\nBeto: Audrey'); await m.fill('#wz_th', 'O ritual'); await m.click('#mo');
     await expect(m.locator('.pcmini')).toHaveCount(2);
@@ -70,7 +87,7 @@ test.describe('Mundário', () => {
   test('publicar: jogadores veem só o que foi liberado, sem segredos', async ({ browser }) => {
     const ctx = await novoContexto(browser); const m = await mundarioComLotM(ctx, { logado: true });
     await abrirFicha(m, 'character', 'Dunn Smith'); await m.check('[data-pub]');
-    await m.click('[data-view="camp"]'); await m.click('[data-camp]'); await m.click('[data-ct="secrets"]');
+    await abrirCampanha(m); await m.click('[data-ct="secrets"]');
     await m.locator('[data-srev]').first().click();
     await m.click('#playersbtn'); await m.check('#pb_on');
     await expect.poll(async () => Object.keys((await banco(m)).mundpub || {}).length).toBe(1);

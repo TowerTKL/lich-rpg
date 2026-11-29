@@ -580,3 +580,15 @@ label.tmrow{justify-content:flex-start;text-transform:none;letter-spacing:0;font
 .todo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .todo-g b{display:block;font:600 14px var(--ui);color:var(--txt)}.todo-g small{display:block;font:12px var(--ui);color:var(--mut);margin:2px 0 4px}
 .adds .fv{flex:1 1 100%;margin:0}
+
+/* ===== campanhas prontas do LICH ===== */
+.lichpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.lichpick{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);position:relative;overflow:hidden}
+.lichpick::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+.lichpick.lp-lotm::before{background:#8b5cf6}.lichpick.lp-pokemon::before{background:#ef4444}
+.lichpick .lpk{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.lichpick b{font-size:16px}.lichpick span{font-size:13px;color:var(--muted);line-height:1.45}
+.lichpick .inline{margin-top:auto;padding-top:6px}
+.lichhero{margin-bottom:14px}.lichh{margin:22px 0 4px;font-size:15px}
+.popsec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 10px 2px}
+.welcome .lichpicks{text-align:left}

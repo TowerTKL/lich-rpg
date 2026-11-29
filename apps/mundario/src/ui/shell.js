@@ -9,6 +9,7 @@ import { S, curProject, entByTitle, loadProject } from '../state.js';
 import { $, esc, toast } from '../util.js';
 import { renderTrees } from '../views/arvores.js';
 import { renderCampaigns } from '../views/campanhas.js';
+import { LICH_CAMPAIGNS, lichProjectOf, openOrLoadLich } from '../app/lich-ui.js';
 import { renderType } from '../views/fichas.js';
 import { renderLang } from '../views/idiomas.js';
 import { renderTimeline } from '../views/linha-do-tempo.js';
@@ -65,10 +66,13 @@ export function renderShell(){
 export function renderProjPop(){
   const pop=$('#projpop');
   pop.innerHTML=S.projects.map(p=>`<button data-pid="${p.id}">${p.id===S.projectId?'● ':'　'}${esc(p.name)}</button>`).join('')
+    +'<div class="navsep"></div><div class="popsec">🎲 Campanhas prontas do LICH</div>'
+    +Object.entries(LICH_CAMPAIGNS).map(([k,c])=>`<button data-pid="__lich" data-k="${k}">${k==='lotm'?'🕯️':'⚡'} ${esc(c.name)}${lichProjectOf(k)?'':' <small class="muted">· carregar</small>'}</button>`).join('')
     +'<div class="navsep"></div><button data-pid="__new">+ Novo projeto</button>';
   pop.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{
     $('#projmenu').classList.remove('open');
     if(b.dataset.pid==='__new')return handleBackupAct('newproj');
+    if(b.dataset.pid==='__lich')return openOrLoadLich(b.dataset.k);
     await loadProject(b.dataset.pid);S.view='overview';renderAll();
   }));
 }

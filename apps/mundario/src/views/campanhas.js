@@ -8,6 +8,7 @@ import { localDay } from './tarefas.js';
 import { stripSecrets } from '../markdown.js';
 import { bindSessionPrep, campaignWizard, clockSVG, ensure, newSession, nextSession, prepChecks, renderCampHome, renderClocks, renderParty, renderSecrets, sessionPrepHTML, tableMode } from './campanha-mesa.js';
 import pokedex from '@pokedata/pokedex.json';
+import { bindLichCards, lichCampaignsModal, lichCardsHTML } from '../app/lich-ui.js';
 
 
 /* ============ campanhas de RPG: missões, encontros (iniciativa), diário de sessões, dados ============ */
@@ -29,12 +30,14 @@ export function rollExpr(expr,rnd=Math.random){
 export const CTABS=[['home',()=>'🏠 Painel'],['logs',c=>`📓 Sessões (${c.logs.length})`],['quests',c=>`🗺️ Missões (${c.quests.filter(q=>q.status==='ativa').length})`],['enc',c=>`⚔️ Encontros (${c.encounters.length})`],['secrets',c=>`🔎 Pistas (${(c.secrets||[]).filter(s=>!s.rev).length})`],['clocks',c=>`⏳ Ameaças (${(c.clocks||[]).length})`],['party',c=>`👥 Grupo (${(c.pcs||[]).length})`]];
 export function renderCampaigns(m){const c=campById(S.campId);if(!c)return renderCampList(m);renderCamp(m,c);}
 export function renderCampList(m){
-  m.innerHTML=`<div class="viewhead"><h1>⚔️ Campanhas de RPG</h1><span class="grow"></span><button class="btn primary" id="newcamp">+ Nova campanha</button></div>
+  m.innerHTML=`<div class="viewhead"><h1>⚔️ Campanhas de RPG</h1><span class="grow"></span><button class="btn" id="lichready">🎲 Campanhas prontas</button><button class="btn primary" id="newcamp">+ Nova campanha</button></div>
    <div class="campgrid">${S.campaigns.length?S.campaigns.map(c=>{ensure(c);const nx=nextSession(c);return `<button type="button" class="campcard" data-camp="${c.id}"><span class="ck">${esc(c.system||'sistema livre')}</span><h3>${esc(c.name)}</h3>${c.pitch?`<p>${esc(c.pitch.slice(0,160))}${c.pitch.length>160?'…':''}</p>`:''}
      <div class="tones">${c.tone.map(t=>`<span class="tone on">${esc(t)}</span>`).join('')}</div>
      <div class="cstats"><span>📓 ${c.logs.filter(l=>l.st!=='planejada').length} jogada(s)</span><span>🗺️ ${c.quests.filter(q=>q.status==='ativa').length} ativa(s)</span><span>👥 ${c.pcs.length}</span>${c.clocks.length?`<span>⏳ ${c.clocks.length}</span>`:''}</div>
      ${nx?`<div class="cnextline">Próxima: Sessão ${nx.num}${nx.title?' — '+esc(nx.title):''} · preparo ${prepChecks(c,nx).filter(z=>z[0]).length}/6</div>`:''}</button>`;}).join('')
-     :'<div class="empty"><div class="big">⚔️</div>Para quem mestra: painel da campanha, preparo de sessão, pistas que os jogadores descobrem, relógios de ameaça, missões, encontros e diário — tudo ligado ao seu mundo.</div>'}</div>`;
+     :'<div class="empty"><div class="big">⚔️</div>Para quem mestra: painel da campanha, preparo de sessão, pistas que os jogadores descobrem, relógios de ameaça, missões, encontros e diário — tudo ligado ao seu mundo.</div>'}</div>
+   ${S.campaigns.length?'':`<h3 class="lichh">Ou comece por uma campanha pronta do LICH</h3>${lichCardsHTML()}`}`;
+  bindLichCards(m);$('#lichready').addEventListener('click',lichCampaignsModal);
   $('#newcamp').addEventListener('click',()=>campaignWizard(()=>renderCampaigns(m)));
   m.querySelectorAll('[data-camp]').forEach(x=>x.addEventListener('click',()=>{S.campId=x.dataset.camp;S.campSel=null;S.campTab='home';renderCampaigns(m);}));
 }

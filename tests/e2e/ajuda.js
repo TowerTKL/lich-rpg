@@ -18,7 +18,7 @@ export async function mundarioComLotM(ctx, { logado = false } = {}) {
     await m.click('#cloudbtn'); await m.fill('#lge', 'mestre@teste'); await m.fill('#lgp', 'x'); await m.click('#lgf button.primary');
     await m.waitForFunction(() => /Sincronizado/.test(document.getElementById('cloudbtn').textContent));
   }
-  await m.click('#ov_lc'); await m.click('[data-lc="lotm"]');
+  await m.click('#ov_lc'); await m.click('#modal [data-lcopen="lotm"]');
   await m.waitForFunction(() => document.getElementById('projlabel').textContent.includes('Lord of Mysteries'));
   return m;
 }
@@ -27,3 +27,10 @@ export async function abrirFicha(m, tipo, nome) {
   await m.locator('#list .litem', { hasText: nome }).first().click();
   await m.waitForSelector('.sheet');
 }
+/* lista de campanhas (o carregamento já abre o painel da campanha) */
+export async function listaCampanhas(m) {
+  await m.click('[data-view="camp"]');
+  if (await m.locator('#cback').count()) await m.click('#cback');
+  await m.waitForSelector('#newcamp');
+}
+export async function abrirCampanha(m) { await listaCampanhas(m); await m.click('[data-camp]'); await m.waitForSelector('#cback'); }

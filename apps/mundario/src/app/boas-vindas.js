@@ -5,12 +5,14 @@ import { wordCount } from '../manuscritos/manuscritos.js';
 import { S, loadProject } from '../state.js';
 import { $, closeModal, esc, modal, now, toast, uid } from '../util.js';
 import { treeLayout } from '../views/arvores.js';
+import { bindLichCards, lichCardsHTML } from './lich-ui.js';
 
 
 /* ============ boas-vindas + mundo de exemplo ============ */
 export function showWelcome(){
   modal(`<div class="welcome"><div class="wlogo">${ic('globe',30)}</div><h2>Bem-vindo ao ${esc(APP_NAME)}</h2>
-   <p class="muted">Um lugar para construir mundos e escrever as histórias que acontecem neles. Funciona sem internet. Entrando com a conta do Mestre (☁ no topo), o mundo fica igual em todos os seus aparelhos e você mostra aos jogadores só o que quiser. Para começar com as campanhas do LICH, use “Carregar campanha pronta” na Visão geral.</p>
+   <p class="muted">Um lugar para construir mundos e escrever as histórias que acontecem neles. Funciona sem internet. Entrando com a conta do Mestre (☁ no topo), o mundo fica igual em todos os seus aparelhos e você mostra aos jogadores só o que quiser. Suas campanhas do LICH já vêm prontas aqui embaixo.</p>
+   ${lichCardsHTML()}
    <ul class="wlist"><li>🧑 <b>Fichas</b> de personagens, lugares, facções, itens e lore, ligadas com <code>[[nome]]</code></li>
      <li>🌳 <b>Árvores genealógicas</b>, 🕰️ <b>linha do tempo</b> com causa→efeito, 🧵 <b>tramas</b> e 🖼️ <b>moodboards</b></li>
      <li>✍️ <b>Manuscritos</b> com metas, versões, modo foco e exportação para Word</li>
@@ -20,6 +22,7 @@ export function showWelcome(){
   $('#modal').classList.add('wide');
   const saveA=async()=>{S.settings.author=$('#wl_a').value.trim();await saveSettings();};
   $('#wl_go').addEventListener('click',async()=>{await saveA();closeModal();});
+  bindLichCards($('#modal'),async()=>{await saveA();closeModal();});
   $('#wl_ex').addEventListener('click',async()=>{await saveA();closeModal();toast('Criando o mundo de exemplo…');const pid=await createSampleWorld();
     S.projects=await getAll('projects');await loadProject(pid);S.view='overview';renderAll();toast('Pronto! Troque de projeto no topo (📁) quando quiser.');});
 }

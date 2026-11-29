@@ -1,5 +1,14 @@
 # 📝 Histórico de mudanças
 
+## 29/11/2026: campanhas prontas à vista
+
+- As campanhas de Lord of Mysteries e Pokémon agora aparecem em quatro lugares:
+  - na tela de boas-vindas;
+  - na Visão geral de qualquer mundo sem campanha;
+  - em Campanhas de RPG;
+  - no menu de mundos do topo.
+- Se a campanha já foi carregada, o botão só abre o mundo, sem criar cópia. Ao carregar, ela cai direto no painel da campanha.
+
 ## 28/11/2026, madrugada: fichas novas, Sessão 1 e testes de ponta a ponta
 
 - **Mundário: fichas.**
