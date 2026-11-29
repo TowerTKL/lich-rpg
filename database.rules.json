@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "pkx": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'",
+      "eqp": {
+        "$t": {
+          ".write": "root.child('pkx/trainers/' + $t).exists()",
+          "$i": {
+            ".validate": "$i.matches(/^[0-5]$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 151"
+          }
+        }
+      },
+      "trade": {
+        "$id": {
+          ".write": "newData.exists()",
+          ".validate": "newData.hasChildren(['from','to','give','st','t']) && root.child('pkx/trainers/' + newData.child('from').val()).exists() && root.child('pkx/trainers/' + newData.child('to').val()).exists() && newData.child('give').isNumber() && newData.child('give').val() >= 1 && newData.child('give').val() <= 151 && (!newData.child('want').exists() || (newData.child('want').isNumber() && newData.child('want').val() >= 0 && newData.child('want').val() <= 151)) && newData.child('st').val().matches(/^(proposta|aceita|recusada|cancelada|feita)$/)"
+        }
+      },
+      "bcmd": {
+        "$t": {
+          ".write": "root.child('pkx/trainers/' + $t).exists()",
+          ".validate": "newData.child('mv').isNumber() && newData.child('ts').isNumber()"
+        }
+      },
+      "nick": {
+        "$t": {
+          "$n": {
+            ".write": "root.child('pkx/trainers/' + $t).exists()",
+            ".validate": "newData.isString() && newData.val().length <= 20 && $n.matches(/^[0-9]+$/)"
+          }
+        }
+      }
+    },
+    "pkxapp": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'"
+    },
+    "mund": {
+      ".read": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'",
+      ".write": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'"
+    },
+    "mundpub": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'"
+    },
+    "lotm": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'SFFQfrQGWldxW4T5I8EsGo3yrTm1'",
+      "notas": {
+        "$b": {
+          "$n": {
+            ".write": "root.child('lotm/bey/' + $b).exists()",
+            ".validate": "newData.hasChildren(['tx','t']) && newData.child('tx').isString() && newData.child('tx').val().length <= 1500"
+          }
+        }
+      }
+    }
+  }
+}

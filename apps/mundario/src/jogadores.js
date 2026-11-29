@@ -10,9 +10,9 @@ const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
 const TYPES = { character: ['🧑', 'Personagens'], location: ['🗺️', 'Locais'], faction: ['⚔️', 'Facções'], item: ['💎', 'Itens & Artefatos'], lore: ['📖', 'Lore'] };
 const QST = { ativa: 'Ativa', concluida: 'Concluída', falhou: 'Falhou' };
-const TABS = [['fichas', 'Fichas'], ['tempo', 'Linha do tempo'], ['missoes', 'Missões'], ['diario', 'Diário']];
+const TABS = [['inicio', 'Início'], ['fichas', 'Fichas'], ['pistas', 'Pistas'], ['tempo', 'Linha do tempo'], ['missoes', 'Missões'], ['diario', 'Diário']];
 
-let W = null, pid = new URLSearchParams(location.search).get('m') || LS.get('mundoPid') || '', tab = LS.get('mundoTab') || 'fichas', seen = 0, es = null;
+let W = null, pid = new URLSearchParams(location.search).get('m') || LS.get('mundoPid') || '', tab = LS.get('mundoTab') || 'inicio', seen = 0, es = null;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 5000); }
 
 /* ---- escolher o mundo (quando o link não diz qual) ---- */
@@ -48,7 +48,7 @@ $('swap').onclick = () => { if (es) es.close(); W = null; pid = ''; LS.set('mund
 
 /* avisa o que foi revelado desde a última visita */
 function announce(first) {
-  const items = [...Object.entries(W.ents || {}).map(([id, e]) => [e.at, e.ti]), ...(W.evs || []).map(e => [e.at, e.ti]), ...(W.logs || []).map(l => [l.at, 'Sessão ' + l.n])].filter(x => x[0] > seen);
+  const items = [...Object.entries(W.ents || {}).map(([id, e]) => [e.at, e.ti]), ...(W.evs || []).map(e => [e.at, e.ti]), ...(W.logs || []).map(l => [l.at, 'Sessão ' + l.n]), ...(W.clues || []).map(c => [c.at, 'uma pista'])].filter(x => x[0] > seen);
   if (seen && items.length) toast((items.length === 1 ? 'Revelado: ' : `${items.length} coisas novas: `) + items.slice(0, 3).map(x => x[1]).join(', ') + (items.length > 3 ? '…' : ''));
   const mx = Math.max(seen, ...items.map(x => x[0] || 0));
   if (!seen && first) { seen = mx || 1; } // primeira visita: nada é "novo"
@@ -61,13 +61,23 @@ function render() {
   document.title = W.name + ' · mundo da campanha';
   $('wname').textContent = W.name; $('wdesc').textContent = W.desc || '';
   const c = W.cal; $('today').hidden = !c; if (c && c.months && c.months[c.today.m - 1]) $('today').innerHTML = `📅 Hoje na campanha: <b>${c.today.d} de ${esc(c.months[c.today.m - 1][0].toLowerCase())} de ${c.today.y}${c.era ? ', ' + esc(c.era) : ''}</b>`;
-  const counts = { fichas: Object.keys(W.ents || {}).length, tempo: (W.evs || []).length, missoes: (W.quests || []).length, diario: (W.logs || []).length };
-  $('tabs').innerHTML = TABS.filter(([k]) => k === 'fichas' || counts[k]).map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-t="${k}">${l} <small>${counts[k]}</small></button>`).join('');
+  const counts = { inicio: 1, fichas: Object.keys(W.ents || {}).length, pistas: (W.clues || []).length, tempo: (W.evs || []).length, missoes: (W.quests || []).length + (W.clocks || []).length, diario: (W.logs || []).length };
+  $('tabs').innerHTML = TABS.filter(([k]) => k === 'fichas' || k === 'inicio' || counts[k]).map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" data-t="${k}">${l}${k === 'inicio' ? '' : ` <small>${counts[k]}</small>`}</button>`).join('');
   $('tabs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; LS.set('mundoTab', tab); render(); });
-  if (!counts[tab] && tab !== 'fichas') tab = 'fichas';
+  if (!counts[tab] && tab !== 'fichas') tab = 'inicio';
   const q = norm($('q').value);
   const m = $('main');
-  if (tab === 'fichas') {
+  const clockSVG = (seg, fill, sz = 64) => { const r = sz / 2 - 3, c = sz / 2; let p = ''; for (let i = 0; i < seg; i++) { const a0 = i / seg * 2 * Math.PI - Math.PI / 2, a1 = (i + 1) / seg * 2 * Math.PI - Math.PI / 2; p += `<path d="M${c},${c} L${(c + r * Math.cos(a0)).toFixed(1)},${(c + r * Math.sin(a0)).toFixed(1)} A${r},${r} 0 0 1 ${(c + r * Math.cos(a1)).toFixed(1)},${(c + r * Math.sin(a1)).toFixed(1)} Z" fill="${i < fill ? (fill >= seg ? '#a3261c' : '#7a3e1d') : 'transparent'}" stroke="currentColor" stroke-width="1.5"/>`; } return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" role="img" aria-label="${fill} de ${seg}">${p}</svg>`; };
+  const clocksHTML = () => (W.clocks || []).length ? `<h2>⏳ O tempo corre</h2><div class="clocks">${W.clocks.map(k => `<div class="clk">${clockSVG(k.seg, k.fill)}<div><b>${esc(k.n)}</b><small>${k.fill} de ${k.seg}</small>${k.d && k.fill >= k.seg ? `<p>${esc(k.d)}</p>` : ''}</div></div>`).join('')}</div>` : '';
+  if (tab === 'inicio') {
+    const ents = Object.entries(W.ents || {}), news = [...ents.map(([id, e]) => ({ at: e.at, tx: e.ti, id })), ...(W.clues || []).map(c => ({ at: c.at, tx: '🔎 ' + c.tx }))].sort((a, b) => b.at - a.at).slice(0, 6);
+    m.innerHTML = `${(W.camp || []).map(c => `<section class="pitch"><h2>${esc(c.n)}</h2>${c.p ? `<p>${esc(c.p)}</p>` : ''}${c.t.length ? `<p class="tg">${c.t.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}</section>`).join('')}
+      ${(W.party || []).length ? `<h2>👥 O grupo</h2><div class="party">${W.party.filter(id => W.ents[id]).map(id => { const e = W.ents[id]; return `<button type="button" class="pc" data-e="${esc(id)}">${e.img ? `<img src="${esc(e.img)}" alt="">` : `<span class="ph">${esc(e.ti[0] || '?')}</span>`}<b>${esc(e.ti)}</b></button>`; }).join('')}</div>` : ''}
+      ${news.length ? `<h2>🆕 Últimas descobertas</h2><ul class="news">${news.map(n => `<li>${n.id ? `<a href="#" data-e="${esc(n.id)}">${esc(n.tx)}</a>` : esc(n.tx)}${isNew(n.at) ? ' <i class="new">novo</i>' : ''}</li>`).join('')}</ul>` : '<p class="muted">Nada revelado ainda. Fique de olho!</p>'}
+      ${clocksHTML()}`;
+  } else if (tab === 'pistas') {
+    m.innerHTML = `<p class="muted">O que o grupo já descobriu, da mais recente para a mais antiga.</p><ol class="clues">${(W.clues || []).filter(c => !q || norm(c.tx).includes(q)).map(c => `<li>${esc(c.tx)}${isNew(c.at) ? ' <i class="new">novo</i>' : ''}<small>${esc(c.c)}</small></li>`).join('')}</ol>`;
+  } else if (tab === 'fichas') {
     const ents = Object.entries(W.ents || {}).filter(([, e]) => !q || norm(e.ti + ' ' + e.su + ' ' + e.h + ' ' + (e.f || []).flat().join(' ')).includes(q));
     m.innerHTML = ents.length ? Object.keys(TYPES).map(t => { const l = ents.filter(([, e]) => e.ty === t).sort((a, b) => a[1].ti.localeCompare(b[1].ti)); return l.length ? `<section><h2>${TYPES[t][0]} ${TYPES[t][1]}</h2><div class="grid">${l.map(([id, e]) => `<button type="button" class="ecard" data-e="${esc(id)}">${e.img ? `<img src="${esc(e.img)}" alt="">` : `<span class="ph">${TYPES[t][0]}</span>`}<span class="et">${esc(e.ti)}${isNew(e.at) ? ' <i class="new">novo</i>' : ''}</span>${e.su ? `<span class="es">${esc(e.su)}</span>` : ''}</button>`).join('')}</div></section>` : ''; }).join('')
       : `<p class="muted">${q ? 'Nada encontrado.' : 'O Mestre ainda não revelou nenhuma ficha. Fique de olho!'}</p>`;
@@ -75,7 +85,7 @@ function render() {
     m.innerHTML = `<ol class="tl">${(W.evs || []).filter(e => !q || norm(e.ti + ' ' + e.d).includes(q)).map(e => `<li><span class="when">${esc(e.w || '—')}</span> <b>${esc(e.ti)}</b>${isNew(e.at) ? ' <i class="new">novo</i>' : ''}${e.d ? `<p>${esc(e.d)}</p>` : ''}${(e.e || []).length ? `<p class="lk">${e.e.map(id => W.ents[id] ? `<a href="#" data-e="${esc(id)}">${esc(W.ents[id].ti)}</a>` : '').join(' · ')}</p>` : ''}</li>`).join('')}</ol>`;
   } else if (tab === 'missoes') {
     const ord = { ativa: 0, concluida: 1, falhou: 2 };
-    m.innerHTML = `<div class="quests">${[...(W.quests || [])].sort((a, b) => ord[a.st] - ord[b.st]).filter(x => !q || norm(x.ti + ' ' + x.d).includes(q)).map(x => `<article class="quest ${esc(x.st)}"><span class="qs">${esc(QST[x.st] || x.st)}</span><h3>${esc(x.ti)}</h3>${x.d ? `<p>${esc(x.d)}</p>` : ''}
+    m.innerHTML = clocksHTML() + `<div class="quests">${[...(W.quests || [])].sort((a, b) => ord[a.st] - ord[b.st]).filter(x => !q || norm(x.ti + ' ' + x.d).includes(q)).map(x => `<article class="quest ${esc(x.st)}"><span class="qs">${esc(QST[x.st] || x.st)}</span><h3>${esc(x.ti)}</h3>${x.d ? `<p>${esc(x.d)}</p>` : ''}
       ${(x.ob || []).length ? `<ul>${x.ob.map(([t, d]) => `<li class="${d ? 'done' : ''}">${d ? '☑' : '☐'} ${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="lk">${x.gv && W.ents[x.gv] ? `Quem pediu: <a href="#" data-e="${esc(x.gv)}">${esc(W.ents[x.gv].ti)}</a>` : ''}${x.pl && W.ents[x.pl] ? ` · Onde: <a href="#" data-e="${esc(x.pl)}">${esc(W.ents[x.pl].ti)}</a>` : ''}${x.rw ? ` · Recompensa: ${esc(x.rw)}` : ''}</p></article>`).join('')}</div>`;
   } else {

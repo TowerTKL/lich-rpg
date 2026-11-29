@@ -1,0 +1,21 @@
+name: 💡 Ideia para a mesa
+description: Algo que deixaria as sessões mais fáceis ou mais divertidas.
+labels: ["ideia"]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Para qual ferramenta?
+      options: [Mundário, Mundo dos jogadores, Pokédex, Grimório, Todas]
+    validations: { required: true }
+  - type: textarea
+    id: situacao
+    attributes:
+      label: Em que momento da sessão isso ajudaria?
+      placeholder: "ex.: Quando o grupo descobre uma pista, eu queria…"
+    validations: { required: true }
+  - type: textarea
+    id: ideia
+    attributes:
+      label: A ideia
+    validations: { required: true }

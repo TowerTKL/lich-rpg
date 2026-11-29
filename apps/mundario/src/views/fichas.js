@@ -46,18 +46,22 @@ export function renderType(m,type){
     }
   }
   if(!listHTML)listHTML=list.length?list.map(e=>litem(e)).join(''):'<div class="empty" style="padding:24px">Nada aqui ainda.</div>';
+  const gal=!!(S.gallery&&S.gallery[type]);
   m.innerHTML=`
    <div class="viewhead"><h1>${t.icon} ${t.label}</h1>
+     <div class="seg" role="group" aria-label="Modo de ver"><button class="${gal?'':'on'}" data-vm="list" aria-pressed="${!gal}">☰ Lista</button><button class="${gal?'on':''}" data-vm="grid" aria-pressed="${gal}">▦ Galeria</button></div>
      <span class="grow"></span>
      ${S.tagFilter?`<span class="pill">tag: ${esc(S.tagFilter)} <button class="btn sm ghost" id="cleartag">✕</button></span>`:''}
      ${type==='character'?'<button class="btn" id="lichimp" title="Importar fichas exportadas do LICH (Baixar Backup)">⬆ Ficha do LICH</button><input type="file" id="lichfile" accept=".json,application/json" multiple hidden>':''}
      <button class="btn primary" id="newbtn">+ Novo ${t.one}</button></div>
    ${bar}
-   <div class="split">
+   ${gal?`<div class="gallery">${list.length?list.map(e=>`<button type="button" class="gcard" data-gid="${e.id}" style="--tc:${TYPES[e.type].color}">${e.img?`<img src="${esc(e.img)}" alt="">`:`<span class="gph">${TYPES[e.type].icon}</span>`}<span class="gt">${e.pub?'👁 ':''}${esc(e.title||'(sem título)')}</span>${e.summary?`<span class="gs">${esc(e.summary)}</span>`:''}${(e.tags||[]).length?`<span class="gtags">${e.tags.slice(0,3).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}</button>`).join(''):'<div class="empty">Nada aqui ainda.</div>'}</div>`:`<div class="split">
      <div class="list" id="list">${listHTML}</div>
      <div class="editor" id="editor"></div>
-   </div>`;
-  $('#newbtn').addEventListener('click',async()=>{await createEntity(type);
+   </div>`}`;
+  m.querySelectorAll('[data-vm]').forEach(b=>b.addEventListener('click',()=>{S.gallery=S.gallery||{};S.gallery[type]=b.dataset.vm==='grid';renderMain();}));
+  m.querySelectorAll('[data-gid]').forEach(b=>b.addEventListener('click',()=>{S.gallery[type]=false;S.sel=b.dataset.gid;renderMain();}));
+  $('#newbtn').addEventListener('click',async()=>{if(S.gallery)S.gallery[type]=false;await createEntity(type);
     const e=entById(S.sel);if(!e)return;
     if(type==='lore'&&S.loreCat&&S.loreCat!=='__none'){e.category=S.loreCat;await put('entities',e);renderMain();}
     if(type==='character'&&S.groupFilter){const g=S.groups.find(x=>x.id===S.groupFilter);if(g&&!g.memberIds.includes(e.id)){g.memberIds.push(e.id);await put('groups',g);renderMain();}}});
@@ -71,6 +75,7 @@ export function renderType(m,type){
     else if(e.target.closest('#mgroups'))manageGroups();
     else if(e.target.closest('#mcats'))manageCats();
   });
+  if(gal)return;
   m.querySelectorAll('.litem').forEach(li=>li.addEventListener('click',()=>{S.sel=li.dataset.id;highlightList();openEditor(entById(S.sel));}));
   if(S.sel&&entById(S.sel)&&entById(S.sel).type===type){highlightList();openEditor(entById(S.sel));}
   else{$('#editor').innerHTML='<div class="empty"><div class="big">'+t.icon+'</div>Selecione à esquerda ou crie um novo.</div>';}

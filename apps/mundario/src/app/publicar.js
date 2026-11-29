@@ -34,7 +34,15 @@ export function snapshot(){
     for(const l of c.logs||[])if(l.pub)logs.push({c:c.name,n:l.num||0,dt:l.date||'',ti:l.title||'',sm:stripSecrets(l.summary),at:l.pubAt||0});
   }
   logs.sort((a,b)=>b.n-a.n);
-  return {name:p.name,desc:stripSecrets(p.description),cal:p.calendar||null,ents,evs,quests,logs};
+  const clues=[],clocks=[],party=[];
+  for(const c of S.campaigns){
+    for(const s of c.secrets||[])if(s.rev)clues.push({c:c.name,tx:stripSecrets(s.text).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>b||a),at:s.revAt||0});
+    for(const k of c.clocks||[])if(k.pub)clocks.push({c:c.name,n:k.name,seg:k.seg,fill:k.fill,d:stripSecrets(k.desc)});
+    for(const id of c.pcs||[])if(vis(entById(id))&&!party.includes(id))party.push(id);
+  }
+  clues.sort((a,b)=>b.at-a.at);
+  const camp=S.campaigns.map(c=>({n:c.name,p:stripSecrets(c.pitch||''),t:c.tone||[]})).filter(x=>x.p||x.t.length);
+  return {name:p.name,desc:stripSecrets(p.description),cal:p.calendar||null,ents,evs,quests,logs,clues,clocks,party,camp};
 }
 let last={},autoT=0;
 export async function publishNow(silent){
@@ -59,13 +67,13 @@ export function playersModal(){
    <label class="pubtoggle"><input type="checkbox" id="pb_on" ${p.pubOn?'checked':''} ${logged?'':'disabled'}> Publicar “${esc(p.name)}” para os jogadores</label>
    ${logged?'':'<p class="banner" style="margin:8px 0">Entre com a conta do Mestre (botão ☁ no topo) para publicar.</p>'}
    <div class="pubstats"><b>${nE}</b> ficha(s) visíveis${nE?' — '+Object.entries(byT).map(([k,n])=>`${TYPES[k]?.icon||''} ${n}`).join(' · '):''}<br>
-     <b>${snap.evs.length}</b> evento(s) da linha do tempo · <b>${snap.quests.length}</b> missão(ões) · <b>${snap.logs.length}</b> sessão(ões) do diário</div>
+     <b>${snap.evs.length}</b> evento(s) · <b>${snap.quests.length}</b> missão(ões) · <b>${snap.logs.length}</b> sessão(ões) · <b>${snap.clues.length}</b> pista(s) descoberta(s) · <b>${snap.clocks.length}</b> relógio(s)</div>
    <div class="field"><label>Link para mandar aos jogadores</label><div class="inline"><input id="pb_link" readonly value="${esc(playersLink(p.id))}"><button class="btn sm" id="pb_copy">Copiar</button></div></div>
    <details class="pubhelp"><summary>Como escolher o que eles veem</summary><ul>
      <li>Na ficha, ligue <b>👁 Jogadores veem</b>. Sem isso, a ficha fica só sua.</li>
      <li>Num campo, o cadeado <b>🔒</b> esconde só aquele campo.</li>
      <li>No texto, escreva <code>%%assim%%</code> para um segredo. Pode ocupar várias linhas.</li>
-     <li>Na linha do tempo e no diário, marque 👁 em cada item. Missões aparecem, menos as “ocultas”.</li></ul></details>
+     <li>Na linha do tempo e no diário, marque 👁 em cada item. Missões aparecem, menos as “ocultas”.</li><li>Pistas aparecem quando você clica em “revelar”. Relógios, só os marcados com 👁.</li></ul></details>
    <div class="rowend">${p.pubOn?'<button class="btn danger" id="pb_off">Tirar do ar</button>':''}<span class="grow"></span><button class="btn ghost" id="mc">Fechar</button><button class="btn primary" id="pb_now" ${logged?'':'disabled'}>Publicar agora</button></div>`);
   $('#mc').addEventListener('click',closeModal);
   $('#pb_copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#pb_link').value);toast('Link copiado.');}catch{$('#pb_link').select();}});

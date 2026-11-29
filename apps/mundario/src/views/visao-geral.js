@@ -8,6 +8,7 @@ import { $, debounce, esc, now } from '../util.js';
 import { bindCards, cardHTML, createEntity } from './fichas.js';
 import { lichCampaignsModal } from '../app/lich-ui.js';
 import { playersModal } from '../app/publicar.js';
+import { ensure, newSession, nextSession, prepChecks, tableMode } from './campanha-mesa.js';
 
 
 /* ---- overview ---- */
@@ -20,6 +21,10 @@ export function renderOverview(m){
      <textarea id="projdesc" class="herodesc" placeholder="Do que se trata este mundo? Clique e escreva uma ou duas linhas…">${esc(p?.description||'')}</textarea></div>
    <div class="lichbar"><b>🎲 Mesa do LICH</b><button class="btn sm" id="ov_lc">Carregar campanha pronta</button><button class="btn sm" id="ov_pl">👥 O que os jogadores veem</button>
      <a class="btn sm ghost" href="https://towertkl.github.io/lich-rpg/pokedex/" target="_blank" rel="noopener">Pokédex ↗</a><a class="btn sm ghost" href="https://towertkl.github.io/lich-rpg/grimorio/" target="_blank" rel="noopener">Grimório ↗</a><a class="btn sm ghost" href="https://lichrpg.com.br/app" target="_blank" rel="noopener">LICH ↗</a></div>
+   ${S.campaigns.length?`<div class="mesahome"><div class="cph"><h3>Sua mesa</h3><button class="btn sm ghost" data-goview="camp">todas as campanhas</button></div><div class="mesacards">${S.campaigns.map(c=>{ensure(c);const nx=nextSession(c);const pend=(c.secrets||[]).filter(s=>!s.rev).length;return `<div class="mesacard"><b>${esc(c.name)}</b><small>${esc(c.system||'')}</small>
+     ${nx?`<p>Próxima: <b>Sessão ${nx.num}${nx.title?' — '+esc(nx.title):''}</b> · preparo ${prepChecks(c,nx).filter(z=>z[0]).length}/6</p>`:'<p class="muted">Nenhuma sessão planejada.</p>'}
+     <p class="muted">🗺️ ${c.quests.filter(q=>q.status==='ativa').length} missão(ões) · 🔎 ${pend} pista(s) escondida(s) · ⏳ ${(c.clocks||[]).length}</p>
+     <div class="inline"><button class="btn sm" data-oc="${c.id}" data-t="home">Abrir</button>${nx?`<button class="btn sm" data-oc="${c.id}" data-t="logs" data-s="${nx.id}">📝 Preparar</button><button class="btn sm primary" data-om="${c.id}" data-s="${nx.id}">▶ Modo mesa</button>`:`<button class="btn sm" data-onew="${c.id}">+ Planejar sessão</button>`}</div></div>`;}).join('')}</div></div>`:''}
    <div class="stats">
      ${TYPE_KEYS.map(k=>`<div class="stat" style="--tc:${TYPES[k].color}" data-goview="type:${k}"><div class="n">${S.entities.filter(e=>e.type===k).length}</div><div class="l">${ic(TYPES[k].svg,14)}${TYPES[k].label}</div></div>`).join('')}
      <div class="stat" style="--tc:var(--info)" data-goview="timeline"><div class="n">${S.events.length}</div><div class="l">${ic('clock',14)}Eventos</div></div>
@@ -35,6 +40,9 @@ export function renderOverview(m){
    <div class="toolbar">${TYPE_KEYS.map(k=>`<button class="btn sm" data-new="${k}">+ ${TYPES[k].one}</button>`).join('')}</div>
    <h3 class="muted" style="margin:18px 0 8px">Editados recentemente</h3>
    <div class="cards">${recent.length?recent.map(cardHTML).join(''):'<div class="empty"><div class="big">🌱</div>Comece criando um personagem ou uma nota de lore.</div>'}</div>`;
+  m.querySelectorAll('[data-oc]').forEach(b=>b.addEventListener('click',()=>{S.view='camp';S.campId=b.dataset.oc;S.campTab=b.dataset.t;S.campSel=b.dataset.s||null;renderNav();renderMain();}));
+  m.querySelectorAll('[data-om]').forEach(b=>b.addEventListener('click',()=>{const c=S.campaigns.find(x=>x.id===b.dataset.om);tableMode(c,c.logs.find(l=>l.id===b.dataset.s),()=>renderOverview(m));}));
+  m.querySelectorAll('[data-onew]').forEach(b=>b.addEventListener('click',async()=>{const c=S.campaigns.find(x=>x.id===b.dataset.onew);const x=newSession(c);await put('campaigns',c);S.view='camp';S.campId=c.id;S.campTab='logs';S.campSel=x.id;renderNav();renderMain();}));
   $('#ov_lc').addEventListener('click',lichCampaignsModal);$('#ov_pl').addEventListener('click',playersModal);
   const pd=$('#projdesc'),fit=()=>{pd.style.height='auto';pd.style.height=(pd.scrollHeight+2)+'px';};fit();pd.addEventListener('input',fit);
   pd.addEventListener('input',debounce(async()=>{p.description=pd.value;p.updatedAt=now();await put('projects',p);},400));

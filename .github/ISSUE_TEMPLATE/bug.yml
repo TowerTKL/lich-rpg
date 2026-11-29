@@ -1,0 +1,32 @@
+name: 🐞 Algo não funciona
+description: Um botão que não responde, um dado que sumiu, uma tela quebrada.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Em qual ferramenta?
+      options: [Mundário, Mundo dos jogadores, Pokédex, Grimório, Mesa de Lord of Mysteries, Site]
+    validations: { required: true }
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, passo a passo, e o que esperava que acontecesse.
+      placeholder: "1. Abri a campanha\n2. Cliquei em Modo mesa\n3. …"
+    validations: { required: true }
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e navegador
+      placeholder: "ex.: Android, Chrome / Windows, Edge"
+  - type: dropdown
+    id: versao
+    attributes:
+      label: Pelo site ou pelo arquivo?
+      options: [Site, Arquivo .html, Não sei]
+  - type: textarea
+    id: print
+    attributes:
+      label: Imagem da tela (opcional)
+      description: Arraste um print aqui. Esconda segredos da campanha!

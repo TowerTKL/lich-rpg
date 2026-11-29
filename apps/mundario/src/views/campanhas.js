@@ -6,6 +6,7 @@ import { $, closeModal, debounce, esc, modal, now, toast, uid } from '../util.js
 import { byTitle } from './arvores.js';
 import { localDay } from './tarefas.js';
 import { stripSecrets } from '../markdown.js';
+import { bindSessionPrep, campaignWizard, clockSVG, ensure, newSession, nextSession, prepChecks, renderCampHome, renderClocks, renderParty, renderSecrets, sessionPrepHTML, tableMode } from './campanha-mesa.js';
 import pokedex from '@pokedata/pokedex.json';
 
 
@@ -25,22 +26,23 @@ export function rollExpr(expr,rnd=Math.random){
     else{total+=k*(+term);parts.push(`${sign}${term}`);}return m;});
   return bad?null:{total,detail:parts.join(' ').replace(/^\+/,'')};
 }
+export const CTABS=[['home',()=>'🏠 Painel'],['logs',c=>`📓 Sessões (${c.logs.length})`],['quests',c=>`🗺️ Missões (${c.quests.filter(q=>q.status==='ativa').length})`],['enc',c=>`⚔️ Encontros (${c.encounters.length})`],['secrets',c=>`🔎 Pistas (${(c.secrets||[]).filter(s=>!s.rev).length})`],['clocks',c=>`⏳ Ameaças (${(c.clocks||[]).length})`],['party',c=>`👥 Grupo (${(c.pcs||[]).length})`]];
 export function renderCampaigns(m){const c=campById(S.campId);if(!c)return renderCampList(m);renderCamp(m,c);}
 export function renderCampList(m){
   m.innerHTML=`<div class="viewhead"><h1>⚔️ Campanhas de RPG</h1><span class="grow"></span><button class="btn primary" id="newcamp">+ Nova campanha</button></div>
-   <div class="cards">${S.campaigns.length?S.campaigns.map(c=>`<div class="card" data-camp="${c.id}"><h3>⚔️ ${esc(c.name)}</h3><div class="sm">${esc(c.system||'sistema livre')} · ${c.quests.filter(q=>q.status==='ativa').length} missão(ões) ativa(s) · ${c.logs.length} sessão(ões)</div></div>`).join('')
-     :'<div class="empty"><div class="big">⚔️</div>Para quem mestra: missões, encontros com iniciativa e PV, diário das sessões e dados — tudo ligado ao seu mundo.</div>'}</div>`;
-  $('#newcamp').addEventListener('click',()=>{
-    modal(`<h3>Nova campanha</h3><div class="field"><label>Nome</label><input id="ncn" placeholder="ex.: A Queda da Casa Voss"></div><div class="field"><label>Sistema (opcional)</label><input id="ncs" placeholder="ex.: D&D 5e, Tormenta20, Ordem Paranormal, sistema próprio"></div><div class="rowend"><button class="btn ghost" id="mc">Cancelar</button><button class="btn primary" id="mo">Criar</button></div>`);
-    $('#ncn').focus();$('#mc').addEventListener('click',closeModal);
-    $('#mo').addEventListener('click',async()=>{const c={id:uid(),projectId:S.projectId,name:$('#ncn').value.trim()||'Nova campanha',system:$('#ncs').value.trim(),notes:'',quests:[],encounters:[],logs:[],createdAt:now(),updatedAt:now()};
-      S.campaigns.push(c);await put('campaigns',c);S.campId=c.id;S.campTab='quests';S.campSel=null;closeModal();renderNav();renderCampaigns(m);});
-  });
-  m.querySelectorAll('[data-camp]').forEach(x=>x.addEventListener('click',()=>{S.campId=x.dataset.camp;S.campSel=null;renderCampaigns(m);}));
+   <div class="campgrid">${S.campaigns.length?S.campaigns.map(c=>{ensure(c);const nx=nextSession(c);return `<button type="button" class="campcard" data-camp="${c.id}"><span class="ck">${esc(c.system||'sistema livre')}</span><h3>${esc(c.name)}</h3>${c.pitch?`<p>${esc(c.pitch.slice(0,160))}${c.pitch.length>160?'…':''}</p>`:''}
+     <div class="tones">${c.tone.map(t=>`<span class="tone on">${esc(t)}</span>`).join('')}</div>
+     <div class="cstats"><span>📓 ${c.logs.filter(l=>l.st!=='planejada').length} jogada(s)</span><span>🗺️ ${c.quests.filter(q=>q.status==='ativa').length} ativa(s)</span><span>👥 ${c.pcs.length}</span>${c.clocks.length?`<span>⏳ ${c.clocks.length}</span>`:''}</div>
+     ${nx?`<div class="cnextline">Próxima: Sessão ${nx.num}${nx.title?' — '+esc(nx.title):''} · preparo ${prepChecks(c,nx).filter(z=>z[0]).length}/6</div>`:''}</button>`;}).join('')
+     :'<div class="empty"><div class="big">⚔️</div>Para quem mestra: painel da campanha, preparo de sessão, pistas que os jogadores descobrem, relógios de ameaça, missões, encontros e diário — tudo ligado ao seu mundo.</div>'}</div>`;
+  $('#newcamp').addEventListener('click',()=>campaignWizard(()=>renderCampaigns(m)));
+  m.querySelectorAll('[data-camp]').forEach(x=>x.addEventListener('click',()=>{S.campId=x.dataset.camp;S.campSel=null;S.campTab='home';renderCampaigns(m);}));
 }
 export function renderCamp(m,c){
+  ensure(c);if(!S.campTab||!CTABS.some(([k])=>k===S.campTab))S.campTab='home';
   const tab=S.campTab,arr=tab==='quests'?c.quests:tab==='enc'?c.encounters:c.logs;
   const label={quests:'Missão',enc:'Encontro',logs:'Sessão'}[tab];
+  const special=['home','secrets','clocks','party'].includes(tab);
   let items=[...arr];
   if(tab==='quests'){const o=['ativa','oculta','concluida','falhou'];items.sort((a,b)=>o.indexOf(a.status)-o.indexOf(b.status)||a.title.localeCompare(b.title));}
   if(tab==='logs')items.sort((a,b)=>(b.num||0)-(a.num||0));
@@ -48,12 +50,12 @@ export function renderCamp(m,c){
     if(tab==='quests'){const st=QSTATUS[x.status]||QSTATUS.ativa,ob=x.objectives||[],d=ob.filter(o=>o.done).length;
       return`<div class="litem ${S.campSel===x.id?'active':''}" data-ci="${x.id}"><div class="t"><i class="ldot" style="background:${st.c}"></i> ${esc(x.title||'(sem título)')}</div><div class="s">${st.l}${ob.length?` · ${d}/${ob.length} objetivos`:''}</div></div>`;}
     if(tab==='enc')return`<div class="litem ${S.campSel===x.id?'active':''}" data-ci="${x.id}"><div class="t">${x.played?'✔︎ ':''}${esc(x.title||'(sem título)')}</div><div class="s">${esc(x.diff||'')} · ${(x.combatants||[]).length} combatente(s)</div></div>`;
-    return`<div class="litem ${S.campSel===x.id?'active':''}" data-ci="${x.id}"><div class="t">Sessão ${x.num||'?'} — ${esc(x.title||'')}</div><div class="s">${x.date?x.date.split('-').reverse().join('/'):''} ${esc(x.players||'')}</div></div>`;};
+    return`<div class="litem ${S.campSel===x.id?'active':''}" data-ci="${x.id}"><div class="t">${x.st==='planejada'?'<span class="stchip plan">planejada</span> ':''}Sessão ${x.num||'?'}${x.title?' — '+esc(x.title):''}</div><div class="s">${x.date?x.date.split('-').reverse().join('/'):''} ${esc(x.players||'')}${x.st==='planejada'?` · preparo ${prepChecks(c,x).filter(z=>z[0]).length}/6`:''}</div></div>`;};
   m.innerHTML=`<div class="viewhead"><button class="btn ghost sm" id="cback">← Campanhas</button><h1 id="cname" style="cursor:pointer" title="clique para editar">⚔️ ${esc(c.name)}</h1>${c.system?`<span class="pill">${esc(c.system)}</span>`:''}<span class="grow"></span>
-     <button class="btn" id="cdice">🎲 Dados</button><button class="btn primary" id="cadd">+ ${label}</button></div>
+     <button class="btn" id="cdice">🎲 Dados</button>${special?'':`<button class="btn primary" id="cadd">+ ${label}</button>`}</div>
    <div class="dicebox" id="dicebox" ${S.diceOpen?'':'style="display:none"'}></div>
-   <div class="seg" style="margin-bottom:12px">${[['quests',`🗺️ Missões (${c.quests.filter(q=>q.status==='ativa').length} ativas)`],['enc',`⚔️ Encontros (${c.encounters.length})`],['logs',`📓 Diário (${c.logs.length})`]].map(([k,l])=>`<button class="${tab===k?'on':''}" data-ct="${k}">${l}</button>`).join('')}</div>
-   <div class="split"><div class="list" id="clist">${items.map(row).join('')||`<div class="empty" style="padding:24px">Nada ainda. Use + ${label}.</div>`}</div><div class="editor" id="ced"></div></div>`;
+   <div class="seg ctabs" style="margin-bottom:12px" role="tablist">${CTABS.map(([k,l])=>`<button class="${tab===k?'on':''}" data-ct="${k}" role="tab" aria-selected="${tab===k}">${l(c)}</button>`).join('')}</div>
+   ${special?'<div id="cview" class="cview"></div>':`<div class="split"><div class="list" id="clist">${items.map(row).join('')||`<div class="empty" style="padding:24px">Nada ainda. Use + ${label}.</div>`}</div><div class="editor" id="ced"></div></div>`}`;
   const rr=()=>renderCamp(m,c);
   $('#cback').addEventListener('click',()=>{S.campId=null;S.campSel=null;renderCampaigns(m);});
   $('#cname').addEventListener('click',()=>{modal(`<h3>Campanha</h3><div class="field"><label>Nome</label><input id="ecn" value="${esc(c.name)}"></div><div class="field"><label>Sistema</label><input id="ecs" value="${esc(c.system||'')}"></div><div class="field"><label>Notas do mestre</label><textarea id="ecno" style="min-height:90px">${esc(c.notes||'')}</textarea></div>
@@ -65,10 +67,12 @@ export function renderCamp(m,c){
   $('#cdice').addEventListener('click',()=>{S.diceOpen=!S.diceOpen;$('#dicebox').style.display=S.diceOpen?'':'none';if(S.diceOpen)drawDice();});
   if(S.diceOpen)drawDice();
   m.querySelectorAll('[data-ct]').forEach(b=>b.addEventListener('click',()=>{S.campTab=b.dataset.ct;S.campSel=null;rr();}));
+  const go=(t,sel)=>{S.campTab=t;S.campSel=sel||null;rr();};
+  if(special){const v=$('#cview');({home:()=>renderCampHome(v,c,go),secrets:()=>renderSecrets(v,c,rr),clocks:()=>renderClocks(v,c,rr),party:()=>renderParty(v,c,rr)})[tab]();return;}
   $('#cadd').addEventListener('click',async()=>{let x;
     if(tab==='quests'){x={id:uid(),title:'Nova missão',status:'ativa',giver:'',place:'',reward:'',desc:'',objectives:[]};c.quests.push(x);}
     else if(tab==='enc'){x={id:uid(),title:'Novo encontro',place:'',diff:'médio',played:false,notes:'',combatants:[],round:1,turn:0};c.encounters.push(x);}
-    else{const n=Math.max(0,...c.logs.map(l=>l.num||0))+1;x={id:uid(),num:n,date:localDay(),title:'',players:'',summary:'',loot:''};c.logs.push(x);}
+    else{x=newSession(c);}
     S.campSel=x.id;c.updatedAt=now();await put('campaigns',c);rr();setTimeout(()=>{const i=$('#ced input');if(i){i.focus();i.select&&i.select();}},40);});
   $('#clist').addEventListener('click',e=>{const it=e.target.closest('[data-ci]');if(!it)return;S.campSel=it.dataset.ci;rr();});
   const x=arr.find(i=>i.id===S.campSel);
@@ -132,7 +136,20 @@ export function renderCamp(m,c){
     $('#cx_k0').addEventListener('click',async()=>{x.turn=0;x.round=1;await put('campaigns',c);rr();});
   }
   else{
-    $('#ced').innerHTML=`<div class="two"><div class="field"><label>Sessão nº</label><input id="cx_num" type="number" min="1" value="${x.num||1}"></div><div class="field"><label>Data</label><input id="cx_dt" type="date" value="${x.date||''}"></div></div>
+    const mode=x.st==='planejada'&&S.sessMode!=='diary'?'prep':(S.sessMode==='prep'?'prep':'diary');
+    const head=`<div class="sesshead"><div class="seg"><button class="${mode==='prep'?'on':''}" data-sm="prep">📝 Preparar</button><button class="${mode==='diary'?'on':''}" data-sm="diary">📓 O que aconteceu</button></div>
+      <select id="cx_st" style="width:auto"><option value="planejada" ${x.st==='planejada'?'selected':''}>planejada</option><option value="jogada" ${x.st!=='planejada'?'selected':''}>jogada</option></select><span class="grow"></span><button class="btn primary" id="cx_mesa">▶ Modo mesa</button></div>`;
+    const bindHead=()=>{document.querySelectorAll('[data-sm]').forEach(b=>b.addEventListener('click',()=>{S.sessMode=b.dataset.sm;rr();}));
+      $('#cx_st').addEventListener('change',async()=>{x.st=$('#cx_st').value;S.sessMode=null;await put('campaigns',c);rr();});
+      $('#cx_mesa').addEventListener('click',()=>tableMode(c,x,rr));};
+    if(mode==='prep'){
+      $('#ced').innerHTML=head+`<div class="two"><div class="field"><label>Sessão nº</label><input id="cx_num" type="number" min="1" value="${x.num||1}"></div><div class="field"><label>Data marcada</label><input id="cx_dt" type="date" value="${x.date||''}"></div></div>
+       <div class="field"><label>Título</label><input id="cx_t" value="${esc(x.title||'')}" placeholder="ex.: O cerco começa"></div>${sessionPrepHTML(c,x)}${delBtn}`;
+      bindHead();bindText('#cx_t','title');bindText('#cx_dt','date');['#cx_t','#cx_dt'].forEach(s=>$(s).addEventListener('change',()=>rr()));
+      $('#cx_num').addEventListener('change',async()=>{x.num=Number($('#cx_num').value)||x.num;await put('campaigns',c);rr();});
+      bindSessionPrep(c,x,rr);bindDel();return;
+    }
+    $('#ced').innerHTML=head+`<div class="two"><div class="field"><label>Sessão nº</label><input id="cx_num" type="number" min="1" value="${x.num||1}"></div><div class="field"><label>Data</label><input id="cx_dt" type="date" value="${x.date||''}"></div></div>
      <div class="field"><label>Título</label><input id="cx_t" value="${esc(x.title||'')}" placeholder="ex.: O cerco começa"></div>
      <div class="field"><label>Quem jogou</label><input id="cx_pp" value="${esc(x.players||'')}" placeholder="ex.: Ana (Lyra), Beto (Thorg), Caio (Sef)"></div>
      <div class="field"><label>O que aconteceu</label><textarea id="cx_sm" style="min-height:160px" spellcheck="true">${esc(x.summary||'')}</textarea></div>
@@ -141,6 +158,7 @@ export function renderCamp(m,c){
     bindText('#cx_t','title');bindText('#cx_pp','players');bindText('#cx_sm','summary');bindText('#cx_lt','loot');bindText('#cx_dt','date');
     $('#cx_num').addEventListener('change',async()=>{x.num=Number($('#cx_num').value)||x.num;await put('campaigns',c);rr();});
     ['#cx_t','#cx_dt','#cx_pp'].forEach(s=>$(s).addEventListener('change',()=>rr()));
+    bindHead();
     $('#cx_pub').addEventListener('change',async()=>{x.pub=$('#cx_pub').checked;if(x.pub)x.pubAt=now();await put('campaigns',c);rr();});
     $('#cx_hk').addEventListener('click',async()=>{const hooks=hooksOf(x.loot);if(!hooks.length)return toast('Escreva os ganchos, um por linha, no campo de baixo.');
       const have=new Set(c.quests.map(q=>q.title.toLowerCase()));const add=hooks.filter(h=>!have.has(h.toLowerCase()));

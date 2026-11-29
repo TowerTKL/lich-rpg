@@ -81,6 +81,8 @@ export function renderNav(){
   const sec=t=>`<div class="navsec">${t}</div>`;
   $('#nav').innerHTML=
     item('overview','home','Visão geral',null)+
+    sec('Mesa')+
+    item('camp','d20','Campanhas de RPG',S.campaigns.length)+
     sec('Mundo')+
     TYPE_KEYS.map(k=>item('type:'+k,TYPES[k].svg,TYPES[k].label,counts[k],TYPES[k].color)).join('')+
     sec('Tempo & laços')+
@@ -93,7 +95,6 @@ export function renderNav(){
     item('manuscripts','feather','Manuscritos',S.manuscripts.length)+
     sec('Língua & jogo')+
     item('lang','speech','Idiomas',S.langs.length)+
-    item('camp','d20','Campanhas de RPG',S.campaigns.length)+
     sec('Ferramentas')+
     item('todos','check','Tarefas',S.todos.filter(t=>!t.done).length)+
     item('names','dice','Gerador de nomes',null)+
