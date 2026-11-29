@@ -18,6 +18,8 @@
 <main>
  <section class="pick" id="pick" hidden><h2>Quem é você?</h2><p>Escolha o seu Beyonder. O Mestre cadastra os nomes.</p><div class="names" id="names"></div></section>
  <section class="sheet" id="sheet" hidden aria-live="polite"></section>
+ <section class="notes" id="notes" hidden><h2>Minhas anotações</h2><form id="nform"><label for="ntx" class="sr">Nova anotação</label><textarea id="ntx" rows="3" maxlength="1500" placeholder="O que você descobriu? Quem é suspeito? O que ficou sem explicação?"></textarea><button type="submit">Guardar anotação</button></form><ol id="nlist"></ol></section>
+ <section class="map" id="mapbox" hidden><h2>Mapa</h2><div class="mapw" id="mapw"></div><p class="hint" id="mapinfo">Toque num pino para ler.</p></section>
  <section class="feed"><h2>O que foi revelado</h2><p class="hint" id="empty">Nada por enquanto. Quando o Mestre revelar uma pista, um jornal ou uma carta, aparece aqui.</p><ol class="items" id="items"></ol></section>
 </main>
 <div class="reveal" id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rvt"><article class="paper" id="paper"></article><button type="button" id="rvclose">Guardar</button></div>

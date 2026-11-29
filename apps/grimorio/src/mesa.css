@@ -36,3 +36,16 @@ h2{font:700 20px "Cinzel",Georgia,serif;margin:0 0 8px;color:#f3e2bd}
 @keyframes unfold{from{opacity:0;transform:translateY(40px) rotateX(70deg) scale(.9)}to{opacity:1;transform:none}}
 #rvclose{font:600 17px Georgia,serif;padding:10px 22px;border-radius:8px;border:1px solid #d9a25a;background:#7a1f18;color:#fff3dc;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.paper{animation:none}.bar .t i{transition:none}}
+/* anotações, atuação, ingredientes e mapa */
+.notes,.map{margin:22px 0}
+.notes form{display:grid;gap:8px}.notes textarea{width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #6b5537;background:#1a120ccc;color:inherit;resize:vertical}
+.notes button,.notes small button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #b08a4a;background:#3a2414;color:#f3e2bd;padding:6px 12px;justify-self:start}
+.notes small button{padding:0 6px;font-size:12px;border:0;background:none;text-decoration:underline}
+#nlist{list-style:none;padding:0;display:grid;gap:8px;margin:12px 0 0}#nlist li{background:#f3e2bd14;border:1px solid #6b553766;border-radius:8px;padding:8px 12px}#nlist p{margin:0 0 4px;white-space:pre-wrap}
+.act{margin:10px 0 0;font-size:15px}.ing{margin-top:10px;font-size:15px}.ing ul{margin:6px 0 0;padding-left:4px;list-style:none}.ing li.ok{opacity:.7;text-decoration:line-through}
+.mapw{position:relative;border-radius:10px;overflow:hidden;border:1px solid #6b5537}.mapw img{display:block;width:100%;height:auto}
+.mapw .pin{position:absolute;transform:translate(-50%,-100%);font-size:24px;background:none;border:0;cursor:pointer;line-height:1;filter:drop-shadow(0 2px 3px #000a);padding:4px;min-width:36px;min-height:36px}
+.mapw .pin span{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:600 12px/1.2 system-ui,sans-serif;background:#1a120cdd;color:#f3e2bd;padding:2px 6px;border-radius:6px}
+.mapw .pin.new{animation:pinpop 1s ease-in-out 3}@keyframes pinpop{50%{transform:translate(-50%,-115%) scale(1.25)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.mapw .pin.new{animation:none}}

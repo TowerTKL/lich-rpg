@@ -310,3 +310,13 @@ button.main:hover{transform:translateY(-1px)}button.main:active{transform:transl
 .mshow{margin:10px 0 0}.mshow button{font:600 14px Georgia,serif;padding:8px 12px;border-radius:6px;border:1px solid #6a1a14;background:#7a1f18;color:#fff3dc;cursor:pointer}
 .mtoast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:95;background:#2a1a10;color:#f3e2bd;border:1px solid #b08a4a;padding:10px 16px;border-radius:8px;font:15px Georgia,serif}
 .mtoast[hidden]{display:none}
+/* painel da Mesa: abas, atuação, ingredientes, mapa */
+.mtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #b08a4a55;margin:6px 0 10px}
+.mtabs button{font:600 14px "IM Fell English",Georgia,serif;border:0;background:none;color:#d9bf8a;padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent;min-height:40px}
+.mtabs button[aria-selected="true"]{color:#f3e2bd;border-bottom-color:#d9bf8a}.mtabs small{background:#b4361f;color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+.bact,.bing{grid-column:1/-1;font-size:14px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f3e2bd10}.bact p,.bing p{margin:0 0 6px}
+.bing ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:2px}.blog{opacity:.8}.bready{color:#9fdc9f;font-weight:600}
+.mmap{position:relative;margin:10px 0;cursor:crosshair;border-radius:8px;overflow:hidden}.mmap img{display:block;width:100%}
+.mmap .pin{position:absolute;transform:translate(-50%,-100%);background:none;border:0;font-size:22px;cursor:pointer;opacity:.55;padding:2px}.mmap .pin.vis{opacity:1}
+.mfile{display:inline-block;cursor:pointer;border:1px solid #b08a4a;border-radius:8px;padding:6px 12px}
+.mchk{display:flex;gap:6px;align-items:center}.mnotes li span{white-space:pre-wrap}

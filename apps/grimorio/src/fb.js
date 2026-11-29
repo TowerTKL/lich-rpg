@@ -7,7 +7,7 @@ export const FB={url:'https://pokedex-lich-default-rtdb.firebaseio.com/lotm',tok
  signOut(){FB.tok=null;FB.exp=0;LS.set('dexFBrt',null)},
  async write(path,val){const tk=await FB.token();if(!tk)throw new Error('sem login');const r=await fetch(FB.url+'/'+path+'.json?auth='+encodeURIComponent(tk),{method:val===null?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status)},
  stream(path,cb){let state=null,es=null,stop=false;const setAt=(o,parts,v)=>{if(!parts.length)return v;o=o&&typeof o=='object'?{...o}:{};const[k,...rest]=parts;const nv=setAt(o[k],rest,v);if(nv==null)delete o[k];else o[k]=nv;return o};
-  const open=()=>{if(stop)return;es=new EventSource(FB.url+'/'+path+'.json');const h=e=>{try{const m=JSON.parse(e.data);const parts=m.path.split('/').filter(Boolean);if(e.type=='put')state=setAt(state,parts,m.data);else for(const k in m.data)state=setAt(state,[...parts,...k.split('/').filter(Boolean)],m.data[k]);cb(state)}catch(err){}};
+  const open=()=>{if(stop)return;es=new EventSource(FB.url+(path?'/'+path:'')+'.json');const h=e=>{try{const m=JSON.parse(e.data);const parts=m.path.split('/').filter(Boolean);if(e.type=='put')state=setAt(state,parts,m.data);else for(const k in m.data)state=setAt(state,[...parts,...k.split('/').filter(Boolean)],m.data[k]);cb(state)}catch(err){}};
    es.addEventListener('put',h);es.addEventListener('patch',h);es.onerror=()=>{if(es.readyState===2){setTimeout(open,4000)}}};
   open();return()=>{stop=true;es&&es.close()}}
 };
