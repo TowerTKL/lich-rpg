@@ -1,5 +1,6 @@
 import './style.css';
 import {installExtras} from './extras.js';
+import {installBattle} from './batalha.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
 import {pokeImg,KANTO,POSTER,VIDEO} from '@assets';
@@ -141,7 +142,7 @@ V.mapa=p=>{const sel=+(load('dexMap')||0),R=D.R[sel],band=['01–45','46–75','
  const cities=MAPC.map(c=>`<g class="city"><rect x="${c[1]-7}" y="${c[2]-7}" width="14" height="14"/><text x="${c[1]+10}" y="${c[2]-9}">${c[0]}</text></g>`).join('');
  const locs=D.R.map((r,i)=>{const q=MAPL[r[0]];if(!q)return '';return `<g class="loc${i==sel?' on':''}" data-m="${i}" tabindex="0" role="button" aria-label="${esc(r[0])}, nível ${esc(r[1])}"><circle cx="${q[0]}" cy="${q[1]}" r="${i==sel?8:6}"/><title>${esc(r[0])}</title></g>`}).join('');
  const rows=R[2].map((nm,k)=>{const q=byN(nm);const kn=q&&known(q.n);return `<tr><td class="n">${band[k]}</td><td>${rar[k]}</td><td>${kn?`<button type="button" class="mp" data-n="${q.n}"><img src="${img(q.n)}" alt="">${esc(nm)}</button>`:'<span class="unk">?</span> Desconhecido'}</td></tr>`}).join('');
- return `<h2>Mapa de Kanto</h2><p class="sub" style="margin-top:0">O mapa está na telinha. Toque num círculo amarelo.</p><h3 class="th">${esc(R[0])} <small>nível ${esc(R[1])}</small></h3><div class="scroll"><table><tr><th>d100</th><th>Raridade</th><th>Pokémon</th></tr>${rows}</table></div><p class="note">Toque num círculo amarelo do mapa para ver quem aparece ali. As bolinhas vermelhas da imagem são as cidades.</p>`};
+ return `<h2>Mapa de Kanto</h2><p class="sub" style="margin-top:0">O mapa está na telinha. Toque num círculo amarelo.</p><h3 class="th">${esc(R[0])} <small>nível ${esc(R[1])}</small></h3><div class="scroll"><table><tr><th>d100</th><th>Raridade</th><th>Pokémon</th></tr>${rows}</table></div>${isP()?'':'<p><button type="button" class="main" id="mapmato">🌿 Rolar o mato aqui</button></p>'}<p class="note">Toque num círculo amarelo do mapa para ver quem aparece ali. As bolinhas vermelhas da imagem são as cidades.</p>`};
 const MAPL2={"Rota 1": [22.83, 66.67], "Rota 22": [17.39, 58.33], "Rota 2": [22.83, 52.54], "Floresta de Viridian": [22.83, 44.38], "Rota 3": [33.97, 35.87], "Mt. Moon": [43.61, 30.25], "Rota 4": [54.35, 30.43], "Rotas 24 e 25": [64.67, 20.29], "Rotas 5 e 6": [64.67, 38.77], "Caverna do Diglett": [68.89, 63.41], "Rotas 9 e 10": [73.37, 30.43], "Túnel de Pedra": [81.25, 35.87], "Rotas 11 e 12": [76.09, 63.41], "Torre Pokémon": [82.34, 48.55], "Rotas 13, 14 e 15": [68.61, 75.72], "Rotas 16, 17 e 18": [36.01, 65.22], "Usina Elétrica": [81.25, 30.43], "Zona Safari": [57.07, 81.88], "Mar (pescando e surfando)": [22.83, 83.7], "Ilhas Seafoam": [39.54, 91.49], "Mansão Pokémon (Cinnabar)": [23.91, 92.93], "Estrada da Vitória": [14.54, 35.87], "Caverna Cerulean": [65.76, 31.88]},MAPC2={"Pallet": [22.83, 74.28], "Viridian": [22.83, 58.33], "Pewter": [22.83, 35.87], "Cerulean": [64.67, 30.43], "Saffron": [64.67, 47.1], "Vermilion": [64.67, 63.41], "Lavender": [81.25, 46.74], "Celadon": [52.04, 47.1], "Fuchsia": [56.39, 80.62], "Cinnabar": [22.83, 92.39], "Planalto Índigo": [14.54, 30.25]};
 SCR.mapa=p=>{const sel=+(load('dexMap')||0);return `<div class="kmap" role="group" aria-label="Mapa de Kanto"><img src="${KANTO}" alt="" draggable="false">${Object.entries(MAPC2).map(([n,q])=>`<span class="kc" style="left:${q[0]}%;top:${q[1]}%" title="${esc(n)}"><b>${esc(n)}</b></span>`).join('')}${D.R.map((r,i)=>{const q=MAPL2[r[0]];if(!q)return '';return `<button type="button" class="loc${i==sel?' on':''}" data-m="${i}" style="left:${q[0]}%;top:${q[1]}%" title="${esc(r[0])} · nível ${esc(r[1])}" aria-label="${esc(r[0])}, nível ${esc(r[1])}"></button>`}).join('')}</div>`};
 V.duel=p=>{const b=load('dexD')||'Onix',lb=+(load('dexDL')||12);return `<h2>Duelo: ${esc(p.nm)} nível ${L}</h2><div class="form"><div><label for="db">Adversário</label><select id="db">${P.map(x=>`<option ${x.nm==b?'selected':''}>${esc(x.nm)}</option>`).join('')}</select></div><div><label for="dlb">Nível do adversário</label><input id="dlb" type="number" min="1" max="100" value="${lb}"></div></div><button class="go" id="rduel">Simular 2.000 lutas</button><div id="oduel"><p class="sub">Use para calibrar líderes e rivais.</p></div>`};
@@ -165,7 +166,7 @@ function render(){syncLevel();const p=byNo(cur);const g=isP()?gate(p):null;out.i
  if(tab=='lista'){$('ft').onchange=e=>{save('dexF',e.target.value);render()};$('fo').onchange=e=>{save('dexO',e.target.value);render()};const sx=$('scrx'),c=sx.querySelector('[aria-current=true]');if(c)sx.scrollTop=c.offsetTop-sx.clientHeight/2}
  if(tab=='cap'){['cr','cb','cs','ch'].forEach(id=>$(id).oninput=cap);cap();H.bindCap()}
  if(tab=='mapa'){$('scrx').querySelectorAll('.loc').forEach(g=>{g.onclick=()=>{save('dexMap',g.dataset.m);render()}})}
- if(tab=='trein'){const id=curT();if(!isP()&&TR[id]&&canEdit()){out.querySelectorAll('.bdg[data-b]').forEach(b=>b.onclick=async()=>{TR[id].ins=(TR[id].ins|0)^(1<<+b.dataset.b);if(TR[id].ins>>(+b.dataset.b)&1)X.SFX&&X.SFX.badge();render();await saveTr(id)});out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(id,+s.dataset.k,+s.value||0))}
+ if(tab=='trein'){const id=curT();if(!isP()&&TR[id]&&canEdit()){out.querySelectorAll('.bdg[data-b]').forEach(b=>b.onclick=async()=>{TR[id].ins=(TR[id].ins|0)^(1<<+b.dataset.b);if(TR[id].ins>>(+b.dataset.b)&1){X.SFX&&X.SFX.badge();X.journal&&X.journal(id,'ins','Ganhou a Insígnia '+BADGE[+b.dataset.b][0]+' ('+BADGE[+b.dataset.b][1]+')')}render();await saveTr(id)});out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(id,+s.dataset.k,+s.value||0))}
  if(tab=='trein')H.bindTrainer(isP()?ME:curT());
   else if(isP()&&FBMODE&&ME&&TR[ME]&&id==ME){out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(ME,+s.dataset.k,+s.value||0))}}
  if(tab=='mato'){$('rt').onchange=e=>save('dexR',e.target.value);$('bu').onchange=e=>save('dexB',e.target.value);
@@ -388,7 +389,8 @@ lvl.value=L;applyMode();boot();
  zoom();fit();addEventListener('resize',()=>{zoom();fit()});openDex(true);
 }
 const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,
- FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr};
-installExtras(X);
+ FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
+ MV,XX,knownIdx,mult,SPEC:D.S,P,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
+installExtras(X);installBattle(X);
 
 }

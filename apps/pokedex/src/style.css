@@ -282,3 +282,45 @@ table.gl small{opacity:.8}table.gl tr.fut{opacity:.5}table.gl tr.kn td{backgroun
 .liveov.mini .lvsky{height:140px}.liveov.mini .lvmon{width:84px;height:84px;bottom:26px}.liveov.mini .lvgrass{width:130px;height:28px;bottom:16px}
 .liveov.mini .lvtxt{font-size:14px;padding:8px 10px}.liveov.mini .lvball{bottom:10px}
 .liveov.mini.inball .lvball{bottom:30px}
+/* ===== batalha ao vivo ===== */
+.batov{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:#000b;padding:14px}
+.batov[hidden],.evoov[hidden]{display:none}
+.bbox{width:min(620px,100%);background:#f8f8f0;border:4px solid #202020;border-radius:10px;box-shadow:0 0 0 4px #f8f8f0,0 0 0 8px #202020,0 20px 50px #000a;font-family:"Pixelify Sans",system-ui,sans-serif;color:#202020;overflow:hidden}
+.barena{position:relative;height:250px;background:linear-gradient(#bfe6f8 0 45%,#a8d878 45% 100%)}
+.bside{position:absolute;display:flex;align-items:flex-end;gap:10px}
+.bside.foe{top:14px;right:14px;flex-direction:row}.bside.ally{bottom:10px;left:14px;flex-direction:row-reverse}
+.bside img{width:112px;height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0003);transition:opacity .6s,transform .6s}
+.bside.ally img{transform:scaleX(-1)}.bside img.ko{opacity:.15;transform:translateY(30px)}
+.binfo{background:#f8f8f0;border:3px solid #202020;border-radius:8px;padding:6px 10px;min-width:170px;font-size:14px}
+.bhp{height:9px;border:2px solid #202020;border-radius:6px;background:#506858;margin:4px 0 2px;overflow:hidden}.bhp i{display:block;height:100%;background:#48c048;transition:width .8s}
+.bhp i.y{background:#f8c030}.bhp i.r{background:#f05030}
+.blog{margin:0;padding:10px 14px;border-top:4px solid #202020;min-height:3.6em;font-size:15px;line-height:1.35}
+.bturn{margin:0;padding:0 14px 8px;font-weight:700}
+.bmoves{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 10px}
+.bmoves button{font:inherit;text-align:left;border:3px solid #202020;border-left:10px solid var(--tc);border-radius:8px;background:#fff;padding:6px 10px;cursor:pointer;min-height:44px;display:flex;flex-direction:column}
+.bmoves button:hover,.bmoves button:focus-visible{background:#ffe9a8;outline:none}.bmoves small{opacity:.7}
+.bmaster{padding:0 0 4px}.bmaster>span{display:block;padding:0 14px 6px;font-weight:700}.bmaster>button{margin:0 14px 8px}
+.bact{display:flex;gap:8px;justify-content:flex-end;padding:8px 14px 12px}.bact button,.bmaster>button{font:inherit;border:3px solid #202020;border-radius:8px;background:#fff;padding:6px 14px;cursor:pointer;min-height:40px}
+.batov.mini{inset:auto;right:12px;bottom:12px;background:none;padding:0}.batov.mini .bbox{width:min(440px,92vw)}.batov.mini .barena{height:190px}.batov.mini .bside img{width:80px;height:80px}
+.batov.mini.min .barena,.batov.mini.min .blog,.batov.mini.min .bmaster{display:none}
+@media(max-width:520px){.barena{height:210px}.bside img{width:84px;height:84px}.binfo{min-width:130px;font-size:12px}.bmoves{grid-template-columns:1fr}}
+/* ===== evolução ===== */
+.evoov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#000c}
+.ebox{background:#f8f8f0;border:4px solid #202020;border-radius:10px;padding:18px 22px;text-align:center;font-family:"Pixelify Sans",system-ui,sans-serif;max-width:min(460px,92vw)}
+.estage{position:relative;width:180px;height:180px;margin:0 auto}.estage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.e1{animation:evo1 2.8s forwards}.e2{opacity:0;animation:evo2 2.8s forwards}
+@keyframes evo1{0%,15%{filter:none;opacity:1}20%,30%,40%,50%,60%,70%{filter:brightness(0) invert(1)}25%,45%,65%{opacity:.4}85%,100%{opacity:0;filter:brightness(0) invert(1)}}
+@keyframes evo2{0%,70%{opacity:0;filter:brightness(0) invert(1)}85%{opacity:1;filter:brightness(0) invert(1)}100%{opacity:1;filter:none}}
+.ebox .e3{opacity:0;animation:fadein .5s 2.8s forwards}@keyframes fadein{to{opacity:1}}
+.ebox button{font:inherit;border:3px solid #202020;border-radius:8px;background:#fff;padding:6px 14px;cursor:pointer;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.e1{animation:none;opacity:0}.e2{animation:none;opacity:1}.ebox .e3{animation:none;opacity:1}.bhp i,.bside img{transition:none}}
+/* ===== equipe, PC e jornada ===== */
+.plist{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.plist li{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:10px}
+.plist img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;grid-row:span 2}
+.plist .pn small{display:block;opacity:.75}.plist .pa{display:flex;flex-wrap:wrap;gap:4px}
+.plist .pa button{font:inherit;font-size:13px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;padding:3px 8px;cursor:pointer;min-height:32px}
+.plist .evb{border-color:#c79a00}.plist .evb.early{opacity:.75;border-style:dashed}
+.nkf{display:flex;gap:6px}.nkf input{flex:1;min-width:0}
+.jlist{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;font-size:14px}.jlist small{opacity:.6}
+.row2{display:grid;grid-template-columns:1fr 100px;gap:8px}

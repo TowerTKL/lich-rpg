@@ -91,7 +91,7 @@ C.hooks.bindCap=()=>{
   try{
    if(!free){const b=bagOf(t);if(b[bk]>0){b[bk]--;S.bag[t]=b;await FB.write('bag/'+t,b)}}
    await FB.write('live',{...L,st:'bola',ball:bk,by:t,shakes,ok:ok?1:0,flee:flee?1:0,t:Date.now()});
-   if(ok){await wait(3600);const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][L.n]=2;C.saveCache();await C.writeTrainer(t);
+   if(ok){await wait(3600);const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][L.n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(L.n).nm+' (nível '+L.lv+')');
     const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};if(!tr.lvs[L.n]){tr.lvs[L.n]=L.lv;await C.saveTr(t)}}
     C.render()}
    if(flee){await wait(3000);await FB.write('live',null).catch(()=>{})}
@@ -159,7 +159,7 @@ async function approve(k){
  move(x.from,x.to,x.give);move(x.to,x.from,x.want);C.saveCache();
  const w=[C.writeTrainer(x.from),C.writeTrainer(x.to)];
  try{await Promise.all(w);for(const[pth,v]of eqWrites)await FB.writeOpen(pth,v).catch(()=>{});await C.saveTr(x.from);await C.saveTr(x.to);
-  await FB.writeOpen('trade/'+k,{...x,st:'feita',t:Date.now()});SFX.trade();toast('Troca feita!');C.render()}catch(e){toast('Não deu para concluir a troca. Confira a conexão.')}
+  await FB.writeOpen('trade/'+k,{...x,st:'feita',t:Date.now()});SFX.trade();if(C.journal){C.journal(x.from,'tro','Trocou '+byNo(x.give).nm+(x.want?' por '+byNo(x.want).nm:'')+' com '+tname(x.to));C.journal(x.to,'tro','Recebeu '+byNo(x.give).nm+' de '+tname(x.from))}toast('Troca feita!');C.render()}catch(e){toast('Não deu para concluir a troca. Confira a conexão.')}
 }
 function notifyTrades(old){const me=C.ME();if(!C.isP()||!me)return;for(const[k,x]of Object.entries(S.trade)){const o=old[k];if(x.to===me&&x.st==='proposta'&&!o){SFX.trade();toast(`${tname(x.from)} quer trocar com você! Veja na aba Treinador.`)}if(x.from===me&&o&&o.st!==x.st&&x.st==='feita'){SFX.trade();toast('A sua troca foi feita!')}}}
 
