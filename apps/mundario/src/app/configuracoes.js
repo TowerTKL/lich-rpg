@@ -21,7 +21,7 @@ export function renderSettings(m){
         <div class="field"><label>Meta diária de palavras</label><input type="number" id="st_g" min="0" value="${S.dailyGoal||0}"></div></div>
     </section>
     <section class="setcard"><h3>💾 Seus dados</h3>
-      <p class="muted" style="font-size:13px;margin-top:0">Tudo fica guardado <b>neste navegador, neste computador</b> — sem conta, sem servidor. Outro navegador, outro computador ou a janela anônima <b>não</b> enxergam estes dados.</p>
+      <p class="muted" style="font-size:13px;margin-top:0">Tudo fica guardado <b>neste navegador</b>. Sem entrar na conta do Mestre (☁ no topo), outro navegador, outro computador ou a janela anônima <b>não</b> enxergam estes dados; com a conta, tudo sincroniza sozinho.</p>
       <div class="kvline"><span>Último backup</span><b>${lb}</b></div>
       <div class="kvline"><span>Espaço usado</span><b id="st_use">calculando…</b></div>
       <div class="kvline"><span>Proteção contra limpeza automática</span><b id="st_per">verificando…</b></div>
