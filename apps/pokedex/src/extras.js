@@ -5,7 +5,7 @@ export function installExtras(C){
 const {$,esc,st,r,byNo,img,toast,FB,spMod,TC}=C;
 const BALLS=[['pb','Pokébola',0],['gb','Great Ball',3],['ub','Ultra Ball',6],['mb','Master Ball',99]];
 const ITEMS=[['pot','Poção',20],['spot','Super Poção',50],['hpot','Hiper Poção',200],['rev','Reviver',0]];
-const S={live:null,bag:{},hp:{},trade:{}};
+const S={live:null,bag:{},hp:{},trade:{},lastRes:''};
 let seenLive='',seenThrow=0,busy=false;
 try{seenLive=sessionStorage.getItem('dexLiveSeen')||''}catch(e){}
 
@@ -76,7 +76,7 @@ C.hooks.capExtra=()=>{
  <div><label for="lvb">Bola (da mochila)</label><select id="lvb"></select></div>
  <div><label for="lvs">Situação</label><select id="lvs"><option value="0">Vida cheia</option><option value="3">Vida até 50% (+3)</option><option value="6">Vida até 20% (+6)</option><option value="9">Até 20% e dormindo ou paralisado (+9)</option><option value="3">Dormindo ou paralisado (+3)</option></select></div>
  <div><label for="lvh">Habilidade + Captura</label><input id="lvh" type="number" value="3"></div></div>
- <button type="button" class="go" id="lvthrow">Jogar a bola!</button> <button type="button" id="lvend">Encerrar encontro</button><p class="note" id="lvres"></p></div>`;
+ <button type="button" class="go" id="lvthrow">Jogar a bola!</button> <button type="button" id="lvend">Encerrar encontro</button><p class="note" id="lvres">${esc(S.lastRes||'')}</p></div>`;
 };
 C.hooks.bindCap=()=>{
  const tsel=$('lvt');if(!tsel)return;
@@ -87,7 +87,7 @@ C.hooks.bindCap=()=>{
   const t=tsel.value,raw=$('lvb').value,free=raw==='pb!',bk=free?'pb':raw,bonusB=(BALLS.find(b=>b[0]===bk)||BALLS[0])[2];
   const dc=8+Math.floor(L.lv/2)+spMod(L.n)+(L.sh?2:0),bonus=(bonusB===99?0:bonusB)+(+$('lvs').value)+(+$('lvh').value||0),d=r(20);
   const ok=bonusB===99||(d!==1&&d+bonus>=dc),flee=!ok&&d===1,shakes=ok?3:flee?0:Math.min(2,Math.max(0,Math.floor((d+bonus-dc+8)/4)));
-  $('lvres').textContent=bonusB===99?'Master Ball: captura garantida.':`d20 = ${d} + ${bonus} = ${d+bonus} contra dificuldade ${dc}: ${ok?'capturado!':flee?'1 natural, fugiu.':'escapou.'}`;
+  S.lastRes=bonusB===99?'Master Ball: captura garantida.':`d20 = ${d} + ${bonus} = ${d+bonus} contra dificuldade ${dc}: ${ok?'capturado!':flee?'1 natural, fugiu.':'escapou.'}`;$('lvres').textContent=S.lastRes;
   try{
    if(!free){const b=bagOf(t);if(b[bk]>0){b[bk]--;S.bag[t]=b;await FB.write('bag/'+t,b)}}
    await FB.write('live',{...L,st:'bola',ball:bk,by:t,shakes,ok:ok?1:0,flee:flee?1:0,t:Date.now()});
@@ -148,12 +148,18 @@ C.hooks.bindTrainer=id=>{
 };
 async function approve(k){
  const x=S.trade[k];if(!x||!C.canEdit())return;const TR=C.TREG(),T=C.TR();
- const move=async(from,to,n)=>{if(!n)return;if(!TR[from]||TR[from][n]!==2){throw new Error(tname(from)+' não tem mais esse Pokémon')}
-  TR[from][n]=1;if(!TR[to])TR[to]={};TR[to][n]=2;
-  const lvFrom=(T[from]&&T[from].lvs||{})[n];if(T[to]&&lvFrom){T[to].lvs={...(T[to].lvs||{}),[n]:lvFrom}}
-  const eq=C.teamOf(from).filter(m=>m!==n);await FB.writeOpen('eqp/'+from,eq.length?eq:null).catch(()=>{})};
- try{await move(x.from,x.to,x.give);await move(x.to,x.from,x.want);C.saveCache();await C.writeTrainer(x.from);await C.writeTrainer(x.to);await C.saveTr(x.from);await C.saveTr(x.to);
-  await FB.writeOpen('trade/'+k,{...x,st:'feita',t:Date.now()});SFX.trade();toast('Troca feita!');C.render()}catch(e){toast('Não deu para trocar: '+e.message)}
+ const has=(t,n)=>TR[t]&&TR[t][n]===2;
+ if(!has(x.from,x.give))return toast(`Não deu para trocar: ${tname(x.from)} não tem mais esse Pokémon.`);
+ if(x.want&&!has(x.to,x.want))return toast(`Não deu para trocar: ${tname(x.to)} não tem mais esse Pokémon.`);
+ // Tudo muda de uma vez, antes de qualquer espera, para nenhuma atualização do banco desfazer a troca no meio.
+ const eqWrites=[];
+ const move=(from,to,n)=>{if(!n)return;TR[from][n]=1;if(!TR[to])TR[to]={};TR[to][n]=2;
+  const lvFrom=(T[from]&&T[from].lvs||{})[n];if(T[to]&&lvFrom)T[to].lvs={...(T[to].lvs||{}),[n]:lvFrom};
+  const eq=C.teamOf(from).filter(m=>m!==n);eqWrites.push(['eqp/'+from,eq.length?eq:null])};
+ move(x.from,x.to,x.give);move(x.to,x.from,x.want);C.saveCache();
+ const w=[C.writeTrainer(x.from),C.writeTrainer(x.to)];
+ try{await Promise.all(w);for(const[pth,v]of eqWrites)await FB.writeOpen(pth,v).catch(()=>{});await C.saveTr(x.from);await C.saveTr(x.to);
+  await FB.writeOpen('trade/'+k,{...x,st:'feita',t:Date.now()});SFX.trade();toast('Troca feita!');C.render()}catch(e){toast('Não deu para concluir a troca. Confira a conexão.')}
 }
 function notifyTrades(old){const me=C.ME();if(!C.isP()||!me)return;for(const[k,x]of Object.entries(S.trade)){const o=old[k];if(x.to===me&&x.st==='proposta'&&!o){SFX.trade();toast(`${tname(x.from)} quer trocar com você! Veja na aba Treinador.`)}if(x.from===me&&o&&o.st!==x.st&&x.st==='feita'){SFX.trade();toast('A sua troca foi feita!')}}}
 

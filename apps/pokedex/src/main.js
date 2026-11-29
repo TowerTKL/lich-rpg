@@ -300,16 +300,27 @@ let tt=0;function toast(msg,n){const el=$('toast');el.innerHTML='';const sp=docu
  el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,6000)}
 
 /* ---------- Sincronização pelo Firebase (versão arquivo, sem conta Claude) ---------- */
-const FB={url:'https://pokedex-lich-default-rtdb.firebaseio.com/pkx',key:'AIzaSyC4tdyVJ3Wsbh3ZIOkWMtvLOekrKyRZOXw',tok:null,exp:0,
+const FB={url:'https://pokedex-lich-default-rtdb.firebaseio.com/pkx',appUrl:'https://pokedex-lich-default-rtdb.firebaseio.com/pkxapp',
+ async writeApp(path,val){const tk=await FB.token();if(!tk)throw new Error('sem login');const r=await fetch(FB.appUrl+'/'+path+'.json?auth='+encodeURIComponent(tk),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status)},key:'AIzaSyC4tdyVJ3Wsbh3ZIOkWMtvLOekrKyRZOXw',tok:null,exp:0,
  rt:()=>LS.get('dexFBrt'),
  async signIn(email,password){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'erro');FB.tok=j.idToken;FB.exp=Date.now()+(+j.expiresIn-60)*1000;LS.set('dexFBrt',j.refreshToken);return true},
  async token(){if(FB.tok&&Date.now()<FB.exp)return FB.tok;const rt=FB.rt();if(!rt)return null;try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});const j=await r.json();if(!r.ok){if(r.status==400)LS.set('dexFBrt','');return null}FB.tok=j.id_token;FB.exp=Date.now()+(+j.expires_in-60)*1000;return FB.tok}catch(e){return null}},
  signOut(){FB.tok=null;FB.exp=0;LS.set('dexFBrt','')},
  async writeOpen(path,val){const tk=await FB.token();const r=await fetch(FB.url+'/'+path+'.json'+(tk?'?auth='+encodeURIComponent(tk):''),{method:val===null?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status)},
  async write(path,val){const tk=await FB.token();if(!tk)throw new Error('sem login');const r=await fetch(FB.url+(path?'/'+path:'')+'.json?auth='+encodeURIComponent(tk),{method:val===null?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:val===null?undefined:JSON.stringify(val)});if(!r.ok)throw new Error('HTTP '+r.status)},
- stream(path,cb,onerr){let state=null;const setAt=(obj,parts,v)=>{if(!parts.length)return v;obj=(obj&&typeof obj=='object')?{...obj}:{};const[k,...rest]=parts;const nv=setAt(obj[k],rest,v);if(nv===null||nv===undefined)delete obj[k];else obj[k]=nv;return obj};
-  const es=new EventSource(FB.url+'/'+path+'.json');const h=e=>{try{const m=JSON.parse(e.data);const parts=m.path.split('/').filter(Boolean);if(e.type=='put')state=setAt(state,parts,m.data);else{for(const k in m.data)state=setAt(state,[...parts,...k.split('/').filter(Boolean)],m.data[k])}cb(state)}catch(err){}};
-  es.addEventListener('put',h);es.addEventListener('patch',h);es.addEventListener('cancel',()=>onerr&&onerr());es.onerror=()=>{if(es.readyState===2&&onerr)onerr()};return()=>es.close()}};
+ // Uma única conexão ao vivo com /pkx (o navegador limita as conexões por site); cada parte assina o seu pedaço.
+ hub:null,
+ stream(path,cb,onerr){const parts=String(path).split('/').filter(Boolean);
+  if(!FB.hub){const H={state:undefined,subs:new Set(),es:null};FB.hub=H;
+   const setAt=(obj,ps,v)=>{if(!ps.length)return v;obj=(obj&&typeof obj=='object')?{...obj}:{};const[k,...rest]=ps;const nv=setAt(obj[k],rest,v);if(nv===null||nv===undefined)delete obj[k];else obj[k]=nv;return obj};
+   const emit=()=>{for(const s of H.subs)s.push()};
+   const open=()=>{const es=new EventSource(FB.url+'.json');H.es=es;
+    const h=e=>{try{const m=JSON.parse(e.data);const ps=m.path.split('/').filter(Boolean);if(e.type=='put')H.state=setAt(H.state,ps,m.data);else{for(const k in m.data)H.state=setAt(H.state,[...ps,...k.split('/').filter(Boolean)],m.data[k])}if(H.state===undefined)H.state=null;emit()}catch(err){}};
+    es.addEventListener('put',h);es.addEventListener('patch',h);es.addEventListener('cancel',()=>{for(const s of H.subs)s.err&&s.err()});
+    es.onerror=()=>{if(es.readyState===2){for(const s of H.subs)s.err&&s.err();setTimeout(open,4000)}}};
+   open()}
+  const H=FB.hub,sub={last:Symbol(),err:onerr,push(){if(H.state===undefined)return;const v=parts.reduce((o,k)=>o&&typeof o=='object'?o[k]:undefined,H.state);const val=v===undefined?null:v;if(val===sub.last)return;sub.last=val;cb(val)}};
+  H.subs.add(sub);sub.push();return()=>H.subs.delete(sub)}};
 const arr2obj=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,x]).filter(([i,x])=>x!=null)):(v&&typeof v=='object'?v:{});
 function fbDB(){const snapOf=o=>({metadata:{fromCache:false},docs:Object.entries(arr2obj(o)).map(([id,v])=>({id,data:()=>v}))});
  return{collection:c=>({onSnapshot:(cb,err)=>FB.stream(c,s=>cb(snapOf(s)),err)}),
@@ -325,19 +336,19 @@ const IDB={open:()=>new Promise((res,rej)=>{const r=indexedDB.open('pokedex-app'
 function swapTo(html){document.open();document.write(html);document.close()}
 async function selfUpdate(){
  try{const c=await IDB.get('app');if(c&&c.v>APPV&&c.html){swapTo(c.html);return true}}catch(e){}
- try{const v=await (await fetch(FB.url+'/app/v.json')).json();if(!(v>APPV))return false;
-  const n=await (await fetch(FB.url+'/app/n.json')).json();if(!(n>0))return false;
+ try{const v=await (await fetch(FB.appUrl+'/v.json')).json();if(!(v>APPV))return false;
+  const n=await (await fetch(FB.appUrl+'/n.json')).json();if(!(n>0))return false;
   toast('Atualizando a Pokédex para a versão nova…');
-  const parts=await Promise.all([...Array(n).keys()].map(i=>fetch(FB.url+'/app/c/'+i+'.json').then(r=>r.json())));
+  const parts=await Promise.all([...Array(n).keys()].map(i=>fetch(FB.appUrl+'/c/'+i+'.json').then(r=>r.json())));
   if(parts.some(x=>typeof x!='string'))return false;const html=parts.join('');
   if(!html.startsWith('<!DOCTYPE html>')||!html.includes('name="pkx-version" content="'+v+'"'))return false;
   try{await IDB.set('app',{v,html})}catch(e){}
   swapTo(html);return true}catch(e){return false}}
 async function publishApp(){if(!FBMODE||!own)return;try{let SRC=PAGE_SRC,AV=APPV;if(!IS_FILE){const r=await fetch(import.meta.env.BASE_URL+'pokedex-arquivo.html',{cache:'no-store'});if(!r.ok)return;SRC=await r.text();const m=SRC.match(/name="pkx-version" content="(\d+)"/);if(!m)return;AV=+m[1]}
- const v=await (await fetch(FB.url+'/app/v.json')).json();if(v>=AV)return;
+ const v=await (await fetch(FB.appUrl+'/v.json')).json();if(v>=AV)return;
  const sz=2000000,n=Math.ceil(SRC.length/sz);toast('Enviando esta versão da Pokédex para os jogadores…');
- for(let i=0;i<n;i++)await FB.write('app/c/'+i,SRC.slice(i*sz,(i+1)*sz));
- await FB.write('app/n',n);await FB.write('app/v',AV);toast('Pronto: quem usa o arquivo recebe esta versão ao abrir a Pokédex.')}catch(e){toast('Não deu para enviar a versão nova agora. Tento de novo da próxima vez.')}}
+ for(let i=0;i<n;i++)await FB.writeApp('c/'+i,SRC.slice(i*sz,(i+1)*sz));
+ await FB.writeApp('n',n);await FB.writeApp('v',AV);await FB.write('app',null).catch(()=>{});toast('Pronto: quem usa o arquivo recebe esta versão ao abrir a Pokédex.')}catch(e){toast('Não deu para enviar a versão nova agora. Tento de novo da próxima vez.')}}
 async function boot(){
  let C=window.claude;if(!C||typeof C.use!='function'){await new Promise(r=>setTimeout(r,1500));C=window.claude}
  if(!C||typeof C.use!='function'){if(typeof EventSource=='undefined'){offline=true;MODE=sess.get()?'mestre':'jogador';syncS='off';loadCache();applyMode();return}
