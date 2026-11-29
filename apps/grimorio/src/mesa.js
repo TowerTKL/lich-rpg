@@ -25,12 +25,11 @@ function feed(){
  const list=Object.values(REV||{}).sort((a,b)=>(b.t||0)-(a.t||0));$('empty').hidden=list.length>0;
  $('items').innerHTML=list.map((x,i)=>`<li class="${esc(x.k)}" style="--r:${((i*37)%5-2)*.4}deg">${card(x)}<div class="when">${new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></li>`).join('');
  const nw=list.filter(x=>(x.t||0)>seen);
- if(REV!==null&&nw.length&&seen){const x=nw[0];$('paper').className='paper '+esc(x.k);$('paper').innerHTML=card(x,1);$('reveal').hidden=false;AMB.chime();$('rvclose').focus()}
+ if(REV!==null&&nw.length&&seen){const x=nw[0];$('paper').className='paper '+esc(x.k);$('paper').innerHTML=card(x,1);$('reveal').hidden=false;AMB.unfold();$('rvclose').focus()}
  const mx=Math.max(seen,...list.map(x=>x.t||0));if(!seen)seen=mx||1;else seen=mx;save('mesaSeen',seen)
 }
 $('rvclose').onclick=()=>{$('reveal').hidden=true};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('reveal').hidden=true});
-$('amb').onclick=()=>{const on=AMB.toggle();$('amb').setAttribute('aria-pressed',on);$('amb').textContent=on?'🌧 Som ligado':'🌧 Som'};
 let got=0;const ok=()=>{if(++got>=2){$('sync').textContent='Sincronizado';$('sync').classList.add('ok')}};
 FB.stream('bey',v=>{BEY=v&&typeof v=='object'?v:{};if(me&&!BEY[me])me=null;sheet();ok()});
 FB.stream('rev',v=>{const first=REV===null;REV=v&&typeof v=='object'?v:{};if(first&&!seen){const l=Object.values(REV).map(x=>x.t||0);seen=Math.max(1,...l)}feed();ok()});

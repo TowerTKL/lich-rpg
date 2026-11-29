@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mundo da campanha</title>
+<meta name="theme-color" content="#2b2520">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="jogadores.webmanifest">
+</head>
+<body>
+<header class="jh"><div class="jwrap"><p class="kicker">Mundo da campanha</p><h1 id="wname">Carregando…</h1><p id="wdesc"></p><p class="today" id="today" hidden></p>
+ <div class="jtools"><span class="sync" id="sync">Conectando…</span><button type="button" id="swap" hidden>Trocar de mundo</button></div></div></header>
+<nav class="jnav" aria-label="Seções"><div class="jwrap"><div class="tabs" role="tablist" id="tabs"></div><input id="q" type="search" placeholder="Buscar…" aria-label="Buscar no mundo"></div></nav>
+<main class="jwrap" id="main"><p class="muted">Conectando ao mundo…</p></main>
+<div class="jmodal" id="det" hidden role="dialog" aria-modal="true" aria-labelledby="dett"><div class="jbox"><button type="button" class="jx" id="detx" aria-label="Fechar">×</button><div id="detb"></div></div></div>
+<div class="jtoast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/jogadores.js"></script>
+</body>
+</html>

@@ -1,13 +1,20 @@
-// Som ambiente gerado no navegador: chuva fina e vela crepitando. Mais o sino da revelação.
-let ac=null,nodes=null,on=false;
+// Som de página virando, gerado no navegador (nenhum arquivo de áudio).
+// Um sopro de ruído filtrado que sobe e desce, mais o "estalo" seco do papel no fim.
+let ac=null;
 const A=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume();return ac};
-function start(){const a=A();if(!a||nodes)return;const len=a.sampleRate*4,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;
- for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.12}
- const src=a.createBufferSource();src.buffer=buf;src.loop=true;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;
- const g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.35,a.currentTime+2);src.connect(hp).connect(lp).connect(g).connect(a.destination);src.start();
- const crack=()=>{if(!nodes)return;const n=a.createBuffer(1,a.sampleRate*.03,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
-  const s=a.createBufferSource(),cg=a.createGain(),bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1200+Math.random()*2500;cg.gain.value=.05+Math.random()*.12;s.buffer=n;s.connect(bp).connect(cg).connect(a.destination);s.start();nodes.t=setTimeout(crack,60+Math.random()*700)};
- nodes={src,g,t:0};crack()}
-function stop(){if(!nodes)return;const a=ac;nodes.g.gain.linearRampToValueAtTime(0,a.currentTime+.8);const n=nodes;nodes=null;clearTimeout(n.t);setTimeout(()=>{try{n.src.stop()}catch(e){}},900)}
-export const AMB={get on(){return on},toggle(){on=!on;on?start():stop();return on},
- chime(){const a=A();if(!a)return;[784,1175,1568].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,a.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.12,a.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+i*.12+1.6);o.connect(g).connect(a.destination);o.start(a.currentTime+i*.12);o.stop(a.currentTime+i*.12+1.7)})}};
+function leaf(a,t0,vol){
+ const dur=.42,len=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+ let last=0;for(let i=0;i<len;i++){const x=i/len;const env=Math.sin(Math.PI*Math.min(1,x*1.15))**1.6;const w=(Math.random()*2-1);last=last*.55+w*.45;d[i]=last*env*(.6+.4*Math.sin(x*38))}
+ const s=a.createBufferSource();s.buffer=buf;
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(900,t0);bp.frequency.linearRampToValueAtTime(3200,t0+dur*.55);bp.frequency.linearRampToValueAtTime(1400,t0+dur);
+ const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=380;
+ const g=a.createGain();g.gain.value=.55*vol;s.connect(bp).connect(hp).connect(g).connect(a.destination);s.start(t0);
+ // estalo do papel assentando
+ const n=Math.floor(a.sampleRate*.045),cb=a.createBuffer(1,n,a.sampleRate),c=cb.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+ const cs=a.createBufferSource(),cf=a.createBiquadFilter(),cg=a.createGain();cs.buffer=cb;cf.type='bandpass';cf.frequency.value=2200;cg.gain.value=.22*vol;cs.connect(cf).connect(cg).connect(a.destination);cs.start(t0+dur*.86)}
+export const AMB={
+ // n folhas, uma atrás da outra (mesmo ritmo da animação: 0,16 s)
+ page(n=1){const a=A();if(!a)return;try{for(let k=0;k<n;k++)leaf(a,a.currentTime+.02+k*.16,k?0.75:1)}catch(e){}},
+ // papel desdobrando (revelação na mesa): duas folhas mais lentas
+ unfold(){const a=A();if(!a)return;try{leaf(a,a.currentTime+.02,.9);leaf(a,a.currentTime+.3,.7)}catch(e){}}
+};

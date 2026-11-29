@@ -1,3 +1,4 @@
+import {AMB} from './ambiente.js';
 import './style.css';
 import CAMINHOS from './data/caminhos.json';
 import {installMestre} from './mestre.js';
@@ -83,13 +84,13 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur=null;
 const tome=$('tome'),openEl=$('open'),book=document.querySelector('.book');
 const wide=()=>innerWidth>860;
-function show(open,anim){$('closed').hidden=open;openEl.hidden=!open;openEl.classList.remove('leaving');if(open&&anim){openEl.classList.remove('appear');void openEl.offsetWidth;openEl.classList.add('appear')}S.set('open',open)}
+function show(open,anim){$('closed').hidden=open;openEl.hidden=!open;openEl.classList.remove('leaving');if(anim)AMB.page(1);if(open&&anim){openEl.classList.remove('appear');void openEl.offsetWidth;openEl.classList.add('appear')}S.set('open',open)}
 function ink(v){const c=$(v);c.classList.remove('ink');void c.offsetWidth;c.classList.add('ink');setTimeout(()=>c.classList.remove('ink'),1500)}
 function flip(dir,n){if(reduce||!wide())return;for(let k=0;k<n;k++){const l=document.createElement('div');l.className='leaf '+dir;l.setAttribute('aria-hidden','true');l.innerHTML='<i class="f"></i><i class="b"></i>';
   l.style.animationDelay=(k*.16)+'s';l.querySelectorAll('i').forEach(x=>x.style.setProperty('animation-delay',(k*.16)+'s'));book.appendChild(l);l.addEventListener('animationend',e=>{if(e.target===l)l.remove()})}
  const c=document.createElement('div');c.className='cast '+dir;c.style.animationDelay=((n-1)*.16)+'s';book.appendChild(c);c.addEventListener('animationend',()=>c.remove())}
 function route(anim){const h=(location.hash||'').slice(1);const v=ids.includes(h)?h:(cur||'sumario');
- if(anim&&cur&&v!==cur){const d=ids.indexOf(v)-ids.indexOf(cur);flip(d>0?'fwd':'bwd',Math.min(3,Math.abs(d)));ink(v)}
+ if(anim&&cur&&v!==cur){const d=ids.indexOf(v)-ids.indexOf(cur);AMB.page(Math.min(3,Math.abs(d)));flip(d>0?'fwd':'bwd',Math.min(3,Math.abs(d)));ink(v)}
  ids.forEach(i=>$(i).hidden=i!==v);document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v));cur=v;S.set('ch',v)}
 /* fitas, sumário, fólios, cantos e marcas d'água */
 const RS=['Sumário','Encontro','Preparo','Iniciativa','Regras','Sanidade','Caminhos','Bestiário','Artefatos','Tabelas','Presságios'];

@@ -2,16 +2,19 @@
   "name": "lich-rpg",
   "private": true,
   "type": "module",
-  "description": "Ferramentas de Mestre para as campanhas do LICH RPG: Pokédex (Pokémon Clássico) e Grimório (Lord of Mysteries).",
+  "description": "Ferramentas de Mestre para as campanhas do LICH RPG: Mundário (o mundo), Pokédex (Pokémon Clássico) e Grimório (Lord of Mysteries).",
   "scripts": {
     "dev:pokedex": "vite apps/pokedex --config apps/pokedex/vite.config.js",
     "dev:grimorio": "vite apps/grimorio --config apps/grimorio/vite.config.js",
     "build": "node scripts/build.mjs",
-    "preview": "vite preview --outDir dist --base /lich-rpg/"
+    "preview": "vite preview --outDir dist --base /lich-rpg/",
+    "dev:mundario": "vite apps/mundario --config apps/mundario/vite.config.js",
+    "test": "vitest run --config apps/mundario/vite.config.js"
   },
   "devDependencies": {
     "vite": "^6.0.0",
     "vite-plugin-pwa": "^0.21.0",
-    "vite-plugin-singlefile": "^2.1.0"
+    "vite-plugin-singlefile": "^2.1.0",
+    "vitest": "^3.2.7"
   }
 }

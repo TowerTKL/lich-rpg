@@ -10,7 +10,6 @@ export function installMestre(CAMINHOS){
  const playerLink=()=>location.protocol.startsWith('http')?new URL('mesa.html',location.href).href:SITE;
 
  const bt=document.createElement('button');bt.type='button';bt.className='mesabtn';bt.textContent='🎭 Mesa';bt.setAttribute('aria-haspopup','dialog');document.body.appendChild(bt);
- const sb=document.createElement('button');sb.type='button';sb.className='ambbtn';const lbl=()=>{sb.textContent=AMB.on?'🌧 Som ligado':'🌧 Som';sb.setAttribute('aria-pressed',AMB.on)};lbl();sb.onclick=()=>{AMB.toggle();lbl()};document.body.appendChild(sb);
 
  const md=document.createElement('div');md.className='mesamd';md.hidden=true;md.setAttribute('role','dialog');md.setAttribute('aria-modal','true');md.setAttribute('aria-labelledby','mesat');
  md.innerHTML=`<div class="mbox"><div class="mhead"><h2 id="mesat">Mesa dos jogadores</h2><button type="button" class="mx" aria-label="Fechar">×</button></div><div class="mbody" id="mesab"></div></div>`;
@@ -55,7 +54,7 @@ export function installMestre(CAMINHOS){
   $('mbey').onsubmit=async e=>{e.preventDefault();const m=Math.max(1,+$('bs').value||10);const v={nome:$('bn').value.trim(),cam:$('bc').value,seq:9,san:m,sanM:m,dig:0};if(!v.nome)return;
    try{await FB.write('bey/b'+Date.now().toString(36),v);toast('Beyonder cadastrado.')}catch(err){toast('Não deu para cadastrar.')}};
  }
- async function reveal(v){try{await FB.write('rev/r'+Date.now().toString(36),v);AMB.chime();toast('Revelado aos jogadores.');const f=$('mrev');if(f)f.reset()}catch(e){toast(own?'Não deu para revelar. Confira a internet.':'Entre na conta de Mestre (botão 🎭 Mesa) para revelar.')}}
+ async function reveal(v){try{await FB.write('rev/r'+Date.now().toString(36),v);AMB.unfold();toast('Revelado aos jogadores.');const f=$('mrev');if(f)f.reset()}catch(e){toast(own?'Não deu para revelar. Confira a internet.':'Entre na conta de Mestre (botão 🎭 Mesa) para revelar.')}}
  function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.82);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',.82);res(u)};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 
  // Presságios: mostrar a carta tirada aos jogadores.
