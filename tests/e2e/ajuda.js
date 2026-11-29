@@ -1,0 +1,29 @@
+import { FIREBASE_FALSO } from './firebase-falso.js';
+/* contexto novo com o Firebase falso; erros de página viram falha no fim do teste */
+export async function novoContexto(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  await ctx.addInitScript(FIREBASE_FALSO);
+  ctx.erros = [];
+  ctx.on('page', p => p.on('pageerror', e => ctx.erros.push(e.message)));
+  return ctx;
+}
+export const banco = page => page.evaluate(() => JSON.parse(localStorage.__fbmock || '{}'));
+/* Mundário com a campanha pronta de Lord of Mysteries carregada */
+export async function mundarioComLotM(ctx, { logado = false } = {}) {
+  const m = await ctx.newPage();
+  await m.goto('mundario/');
+  await m.waitForSelector('#nav');
+  await m.evaluate(() => document.getElementById('modalbg').classList.remove('open'));
+  if (logado) {
+    await m.click('#cloudbtn'); await m.fill('#lge', 'mestre@teste'); await m.fill('#lgp', 'x'); await m.click('#lgf button.primary');
+    await m.waitForFunction(() => /Sincronizado/.test(document.getElementById('cloudbtn').textContent));
+  }
+  await m.click('#ov_lc'); await m.click('[data-lc="lotm"]');
+  await m.waitForFunction(() => document.getElementById('projlabel').textContent.includes('Lord of Mysteries'));
+  return m;
+}
+export async function abrirFicha(m, tipo, nome) {
+  await m.click(`[data-view="type:${tipo}"]`);
+  await m.locator('#list .litem', { hasText: nome }).first().click();
+  await m.waitForSelector('.sheet');
+}

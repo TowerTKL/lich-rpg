@@ -36,7 +36,7 @@ export const entByTitle=t=>S.entities.find(e=>e.title.trim().toLowerCase()===Str
 /* recarrega os dados do projeto aberto sem mexer no que está selecionado (usado quando chega mudança da nuvem) */
 export async function refreshProject(){
   S.projects=await getAll('projects');
-  if(!S.projects.find(p=>p.id===S.projectId)){if(S.projects.length)await loadProject(S.projects[0].id);return;}
+  if(!S.projects.find(p=>p.id===S.projectId)){if(S.projects.length)await loadProject([...S.projects].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id);return;}
   const pid=S.projectId;
   S.entities=(await byIndex('entities','projectId',pid)).sort((a,b)=>b.updatedAt-a.updatedAt);
   S.links=await byIndex('links','projectId',pid);

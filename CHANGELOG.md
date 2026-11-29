@@ -1,5 +1,18 @@
 # 📝 Histórico de mudanças
 
+## 28/11/2026, madrugada: fichas novas, Sessão 1 e testes de ponta a ponta
+
+- **Mundário: fichas.**
+  - A ficha virou página, com um modelo para cada tipo: personagem, lugar, facção, item e lore.
+  - Edição no lugar e rolagens clicáveis (`2d6+1`, `CD 13`).
+  - Espiada lateral, para consultar sem sair do modo mesa.
+  - “Aparece em” e “Para completar”.
+- **Lord of Mysteries.** A Sessão 1 está pronta dentro da campanha, com cenas, NPCs, lugares, segredos e relógios. O ensaio está em `docs/ensaio-sessao-1.md`.
+- **Testes.**
+  - 12 testes de ponta a ponta (Playwright) cobrindo Mundário, página dos jogadores, Pokédex e Grimório, com um Firebase de mentira.
+  - Roteiro manual em `docs/testes-manuais.md` e workflow próprio no GitHub Actions.
+- **Correção.** Num aparelho novo, o Mundário abre o mundo editado mais recentemente, não o primeiro da lista.
+
 ## 28/11/2026, noite: campanhas completas e repositório caprichado
 
 - **Mundário: campanha.**

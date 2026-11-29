@@ -274,3 +274,8 @@ docs/               guias e imagens
 Projeto de fã, feito para mesas de RPG entre amigos e sem fins comerciais. *Pokémon* e seus personagens são marcas da Nintendo, Game Freak e The Pokémon Company. *Lord of Mysteries* é uma obra de Cuttlefish That Loves Diving. Os nomes são usados só como referência para as campanhas. As regras, textos e adaptações para mesa são originais.
 
 Feito com carinho para as mesas do [LICH RPG](https://lichrpg.com.br).
+
+
+## Testes
+
+`npm test` roda os testes de unidade. `npm run build && npm run test:e2e` roda os testes de ponta a ponta no navegador, com um Firebase de mentira. O roteiro manual para antes das sessões está em [docs/testes-manuais.md](docs/testes-manuais.md).

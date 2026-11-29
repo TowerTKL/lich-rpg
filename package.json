@@ -9,9 +9,12 @@
     "build": "node scripts/build.mjs",
     "preview": "vite preview --outDir dist --base /lich-rpg/",
     "dev:mundario": "vite apps/mundario --config apps/mundario/vite.config.js",
-    "test": "vitest run --config apps/mundario/vite.config.js"
+    "test": "vitest run --config apps/mundario/vite.config.js",
+    "test:e2e": "playwright test",
+    "test:tudo": "npm test && npm run build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "vite": "^6.0.0",
     "vite-plugin-pwa": "^0.21.0",
     "vite-plugin-singlefile": "^2.1.0",

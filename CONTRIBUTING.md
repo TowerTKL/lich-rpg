@@ -29,3 +29,8 @@ npm test
 - Mensagens no imperativo e em português, dizendo o que muda para quem usa (“Pokédex: batalha ao vivo…”).
 - A `main` publica o site sozinha depois dos testes. Confira `npm test` e `npm run build` antes de enviar.
 - Se mudar as regras do Firebase, atualize `database.rules.json` e publique as regras no console.
+
+
+## Testes
+
+Antes de mandar uma mudança, rode `npm run test:tudo`. Veja [docs/testes-manuais.md](docs/testes-manuais.md).
