@@ -10,6 +10,7 @@ import { renderMain, renderNav } from '../ui/shell.js';
 import { $, closeModal, debounce, esc, modal, now, toast, uid } from '../util.js';
 import { fmtCal, PRESETS, TERRESTRE } from './calendario.js';
 import { genName } from './nomes.js';
+import { bindDice, openPeek, rich } from './ficha.js';
 
 export const TONES=['Mistério','Horror','Aventura','Intriga','Ação','Exploração','Drama','Humor','Épico','Sobrevivência'];
 export const SYSTEMS=['1d20 + ATR + BONUS (LICH)','Pokémon d20 (LICH)','D&D 5e','Tormenta20','Ordem Paranormal','Call of Cthulhu','Sistema próprio'];
@@ -53,7 +54,7 @@ export function renderCampHome(el,c,go){
   el.querySelectorAll('[data-tone]').forEach(b=>b.addEventListener('click',async()=>{const t=b.dataset.tone;c.tone=c.tone.includes(t)?c.tone.filter(x=>x!==t):[...c.tone,t];await save(c);b.classList.toggle('on');b.setAttribute('aria-pressed',c.tone.includes(t));}));
   el.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,b.dataset.sel)));
   el.querySelectorAll('[data-mesa]').forEach(b=>b.addEventListener('click',()=>tableMode(c,c.logs.find(l=>l.id===b.dataset.mesa),()=>go('home'))));
-  el.querySelectorAll('[data-ent]').forEach(b=>b.addEventListener('click',()=>openEnt(b.dataset.ent)));
+  el.querySelectorAll('[data-ent]').forEach(b=>b.addEventListener('click',()=>openPeek(b.dataset.ent)));
   if($('#ch_newsess'))$('#ch_newsess').addEventListener('click',async()=>{const x=newSession(c);await save(c);go("logs",x.id);});
 }
 const fieldOf=(e,k)=>((e.fields||[]).find(f=>(f.k||'').toLowerCase()===k.toLowerCase())||{}).v;
@@ -69,7 +70,7 @@ export function sessionPrepHTML(c,x){
   return `<div class="prep">
    <p class="muted prephelp">Prepare o que importa, não um roteiro: um começo forte, cenas possíveis, segredos que os jogadores podem descobrir de vários jeitos, quem e onde.</p>
    <div class="field"><label>1 · Começo forte — a primeira cena, já com algo acontecendo</label><textarea id="sp_ini" style="min-height:70px" placeholder="Ex.: A sessão abre com um grito na Rua Daffodil: a senhoria encontrou pegadas molhadas que entram e não saem.">${esc(x.inicio||'')}</textarea></div>
-   <div class="field"><label>2 · Cenas possíveis — marque as que aconteceram</label><div class="clist">${(x.cenas||[]).map(s=>`<div class="citem ${s.done?'done':''}" data-scene="${s.id}"><input type="checkbox" data-stog ${s.done?'checked':''}><div class="ctext">${mdInline(s.t)}</div><button class="btn sm ghost" data-sdel>✕</button></div>`).join('')}</div>
+   <div class="field"><label>2 · Cenas possíveis — marque as que aconteceram</label><div class="clist">${(x.cenas||[]).map(s=>`<div class="citem ${s.done?'done':''}" data-scene="${s.id}"><input type="checkbox" data-stog ${s.done?'checked':''}><div class="ctext">${rich(s.t)}</div><button class="btn sm ghost" data-sdel>✕</button></div>`).join('')}</div>
      <div class="inline" style="margin-top:6px"><input id="sp_scene" placeholder="Nova cena — Enter adiciona (aceita [[links]])"><button class="btn sm" id="sp_sadd">Adicionar</button></div></div>
    <div class="field"><label>3 · Segredos e pistas — o que dá para descobrir nesta sessão</label><div class="clist">${sec.map(s=>secretRow(s)).join('')||'<p class="muted" style="font-size:13px">Nenhuma pista ligada a esta sessão.</p>'}</div>
      <div class="inline" style="margin-top:6px"><input id="sp_sec" placeholder="Novo segredo — Enter adiciona"><button class="btn sm" id="sp_secadd">Adicionar</button>${pend.length?`<button class="btn sm ghost" id="sp_secpull" title="Pistas que ainda não foram descobertas em outras sessões">↧ Trazer ${pend.length} ainda escondida(s)</button>`:''}</div></div>
@@ -82,6 +83,7 @@ export function sessionPrepHTML(c,x){
 }
 const secretRow=s=>`<div class="citem secrow ${s.rev?'done':''}" data-sec="${s.id}"><button class="btn sm ${s.rev?'':'primary'}" data-srev title="${s.rev?'Esconder de novo':'Marcar como descoberto: aparece para os jogadores'}">${s.rev?'👁 descoberto':'🔒 revelar'}</button><div class="ctext">${mdInline(s.text)}</div><button class="btn sm ghost" data-secdel>✕</button></div>`;
 export function bindSessionPrep(c,x,rr){
+  bindDice($('#ced'));
   const touch=()=>saveDeb(c);
   $('#sp_ini').addEventListener('input',e=>{x.inicio=e.target.value;touch();});
   $('#sp_rec').addEventListener('input',e=>{x.recomp=e.target.value;touch();});
@@ -115,10 +117,10 @@ export function tableMode(c,x,after){
   if(!x)return;ensure(c);
   const draw=()=>{const sec=c.secrets.filter(s=>s.sess===x.id),others=c.secrets.filter(s=>!s.rev&&s.sess!==x.id);
     modal(`<div class="tablemode"><div class="cph"><h3>▶ Sessão ${x.num}${x.title?' — '+esc(x.title):''}</h3><button class="btn ghost" id="mc">Fechar</button></div>
-     ${x.inicio?`<div class="tmstart"><b>Começo forte</b><p>${mdInline(x.inicio)}</p></div>`:''}
-     <div class="tmgrid"><div><h4>Cenas</h4>${(x.cenas||[]).map(s=>`<label class="tmrow ${s.done?'done':''}"><input type="checkbox" data-tsc="${s.id}" ${s.done?'checked':''}> <span>${mdInline(s.t)}</span></label>`).join('')||'<p class="muted">—</p>'}
-       <h4>Pistas desta sessão</h4>${sec.map(s=>`<div class="tmrow ${s.rev?'done':''}"><button class="btn sm ${s.rev?'':'primary'}" data-tsr="${s.id}">${s.rev?'👁':'revelar'}</button> <span>${mdInline(s.text)}</span></div>`).join('')||'<p class="muted">—</p>'}
-       ${others.length?`<details><summary>Outras ${others.length} pistas escondidas</summary>${others.map(s=>`<div class="tmrow"><button class="btn sm" data-tsr="${s.id}">revelar</button> <span>${mdInline(s.text)}</span></div>`).join('')}</details>`:''}</div>
+     ${x.inicio?`<div class="tmstart"><b>Começo forte</b><p>${rich(x.inicio)}</p></div>`:''}
+     <div class="tmgrid"><div><h4>Cenas</h4>${(x.cenas||[]).map(s=>`<label class="tmrow ${s.done?'done':''}"><input type="checkbox" data-tsc="${s.id}" ${s.done?'checked':''}> <span>${rich(s.t)}</span></label>`).join('')||'<p class="muted">—</p>'}
+       <h4>Pistas desta sessão</h4>${sec.map(s=>`<div class="tmrow ${s.rev?'done':''}"><button class="btn sm ${s.rev?'':'primary'}" data-tsr="${s.id}">${s.rev?'👁':'revelar'}</button> <span>${rich(s.text)}</span></div>`).join('')||'<p class="muted">—</p>'}
+       ${others.length?`<details><summary>Outras ${others.length} pistas escondidas</summary>${others.map(s=>`<div class="tmrow"><button class="btn sm" data-tsr="${s.id}">revelar</button> <span>${rich(s.text)}</span></div>`).join('')}</details>`:''}</div>
       <div><h4>Quem pode aparecer</h4><div class="tmcards">${(x.npcs||[]).map(entById).filter(Boolean).map(e=>`<button type="button" class="tmcard" data-tent="${e.id}">${e.img?`<img src="${esc(e.img)}" alt="">`:''}<b>${esc(e.title)}</b><small>${esc(e.summary||'')}</small></button>`).join('')||'<p class="muted">—</p>'}</div>
        <h4>Onde</h4><div class="tmcards">${(x.lugares||[]).map(entById).filter(Boolean).map(e=>`<button type="button" class="tmcard" data-tent="${e.id}">${e.img?`<img src="${esc(e.img)}" alt="">`:''}<b>${esc(e.title)}</b><small>${esc(e.summary||'')}</small></button>`).join('')||'<p class="muted">—</p>'}</div>
        ${(x.encs||[]).length?`<h4>Encontros</h4><p>${(x.encs||[]).map(id=>c.encounters.find(k=>k.id===id)).filter(Boolean).map(k=>`⚔️ ${esc(k.title)}`).join('<br>')}</p>`:''}
@@ -129,7 +131,9 @@ export function tableMode(c,x,after){
     $('#mc').addEventListener('click',()=>{closeModal();after&&after();});
     $('#modal').querySelectorAll('[data-tsc]').forEach(i=>i.addEventListener('change',async()=>{const s=x.cenas.find(z=>z.id===i.dataset.tsc);s.done=i.checked;await save(c);i.closest('.tmrow').classList.toggle('done',s.done);}));
     $('#modal').querySelectorAll('[data-tsr]').forEach(b=>b.addEventListener('click',async()=>{const s=c.secrets.find(z=>z.id===b.dataset.tsr);s.rev=!s.rev;if(s.rev){s.revAt=now();s.sess=x.id;}await save(c);draw();}));
-    $('#modal').querySelectorAll('[data-tent]').forEach(b=>b.addEventListener('click',()=>openEnt(b.dataset.tent)));
+    $('#modal').querySelectorAll('[data-tent]').forEach(b=>b.addEventListener('click',()=>openPeek(b.dataset.tent)));
+    $('#modal').querySelectorAll('.wikilink').forEach(w=>w.addEventListener('click',()=>{const x=S.entities.find(e=>e.title.toLowerCase()===w.dataset.wiki.toLowerCase());if(x)openPeek(x.id);}));
+    bindDice($('#modal'));
     $('#tm_notes').addEventListener('input',e=>{x.summary=e.target.value;saveDeb(c);});
     $('#tm_done').addEventListener('click',async()=>{x.st='jogada';if(!x.date){const d=new Date();x.date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}await save(c);closeModal();toast('Sessão encerrada. Complete o diário quando quiser.');after&&after();});
   };draw();
@@ -180,7 +184,7 @@ export function renderParty(el,c,rr){
      <dl>${top(e).map(f=>`<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join('')}</dl></div><button class="btn sm ghost pcout" data-pcout="${e.id}" title="Tirar do grupo">✕</button></article>`).join('')}</div>
    <div class="inline" style="margin-top:14px;flex-wrap:wrap"><select id="pc_add" style="width:auto"><option value="">+ pôr um personagem no grupo…</option>${ents(['character']).filter(e=>!c.pcs.includes(e.id)).map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('')}</select>
      <span class="muted">ou crie:</span><input id="pc_name" placeholder="Nome do personagem" style="max-width:200px"><input id="pc_player" placeholder="Jogador" style="max-width:150px"><button class="btn" id="pc_new">Criar</button></div>`;
-  el.querySelectorAll('[data-ent]').forEach(b=>b.addEventListener('click',()=>openEnt(b.dataset.ent)));
+  el.querySelectorAll('[data-ent]').forEach(b=>b.addEventListener('click',()=>openPeek(b.dataset.ent)));
   el.querySelectorAll('[data-pcout]').forEach(b=>b.addEventListener('click',async()=>{c.pcs=c.pcs.filter(i=>i!==b.dataset.pcout);await save(c);rr();}));
   $('#pc_add').addEventListener('change',async e=>{if(!e.target.value)return;c.pcs.push(e.target.value);await save(c);rr();});
   $('#pc_new').addEventListener('click',async()=>{const n=$('#pc_name').value.trim();if(!n)return toast('Escreva o nome do personagem.');const e=await createPC(n,$('#pc_player').value.trim());c.pcs.push(e.id);await save(c);rr();});

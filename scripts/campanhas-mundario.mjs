@@ -46,12 +46,25 @@ const fmt = (d, m, y, era) => `${d} de ${TERRESTRE[m - 1][0].toLowerCase()} de $
     const [, , name, txt] = m; const clima = (txt.match(/\*\*Clima:\*\*\s*(.+)/) || [])[1] || '';
     const quem = (txt.match(/\*\*Quem está lá:\*\*\s*(.+)/) || [])[1] || '', cena = (txt.match(/\*\*Cena forte:\*\*\s*(.+)/) || [])[1] || '', testes = (txt.match(/\*\*Testes:\*\*\s*(.+)/) || [])[1] || '', leva = (txt.match(/\*\*Leva a:\*\*\s*(.+)/) || [])[1] || '';
     const title = name.replace(/\s*\(.*\)$/, '').trim();
-    ent('location', title, { summary: clima.split('.')[0] + '.', body: `${clima}\n\n**Quem está lá:** ${quem}\n\n%%**Cena forte:** ${cena}\n\n**Testes:** ${testes}%%`, fields: [{ k: 'Leva a', v: leva, s: true }], tags: [Number(m[1]) <= 8 ? 'Tingen' : 'fora de Tingen'] });
+    const tipo = /Rua|Docas/.test(title) ? 'rua' : /Cemitério|Clube|Catedral|Universidade|Segurança|Bar/.test(title) ? 'prédio' : /Backlund|Bayam|Vilarejo/.test(title) ? 'cidade' : /sonhos/.test(title) ? 'sonho' : /Ruínas/.test(title) ? 'ruína' : 'região';
+    const n = Number(m[1]);
+    ent('location', title, { summary: clima.split('.')[0] + '.', body: '', tags: [n <= 8 ? 'Tingen' : 'fora de Tingen'],
+      fields: [{ k: 'Tipo de lugar', v: tipo }, ...(n <= 8 ? [{ k: 'Fica em', v: 'Tingen' }] : []), { k: 'Perigo', v: String(/Ruínas|sonhos|Cemitério/.test(title) ? 2 : /Docas|Bar|Bayam/.test(title) ? 1 : 0) },
+        { k: 'Primeira impressão', v: clima }, { k: 'Quem está lá', v: quem }, { k: 'Cena forte', v: cena, s: true }, { k: 'Testes', v: testes.split(/;\s*/).join('\n'), s: true }, { k: 'Leva a', v: leva.split(/,\s*/).join('\n'), s: true }] });
   }
   // facções
+  const tipoF = n => /Igreja/.test(n) ? 'igreja' : /Seita|Ordem Aurora|Parasita/.test(n) ? 'culto' : /Escola|Alquimistas|Ordem Secreta/.test(n) ? 'ordem secreta' : /Falcões/.test(n) ? 'ordem secreta' : /Contrabandistas/.test(n) ? 'gangue' : 'guilda';
+  const att = { 'Falcões Noturnos': 1, 'Ordem Aurora': -2, 'Seita Demoníaca': -2, 'Parasita de Amon': -3 };
   for (const [nome, quem, quer, contato] of table(section(rot, /^## Facções e antagonistas/m)))
-    ent('faction', nome, { summary: quem, fields: [{ k: 'O que querem', v: quer, s: true }, { k: 'Primeiro contato', v: contato, s: true }], body: '' });
+    ent('faction', nome, { summary: quem, body: '', fields: [{ k: 'Tipo de grupo', v: tipoF(nome) }, { k: 'Com o grupo', v: String(att[nome] ?? 0) }, { k: 'Força', v: String(/Igreja/.test(nome) ? 4 : /Parasita/.test(nome) ? 5 : 2) }, { k: 'Objetivos', v: quer, s: true }, { k: 'Primeiro contato', v: contato, s: true }] });
   // NPCs (fichas do LICH)
+  const MESA = {
+    'Dunn Smith': { 'Onde está': 'Segurança Espinho Negro', 'Facção': 'Falcões Noturnos', Aparência: 'Cabelo escuro recuando nas têmporas, olhos cinzentos fundos, sobretudo preto. Sempre sem o guarda-chuva que jurou trazer.', Voz: 'Falcões Noturnos não abandonam ninguém. Nem quem já se foi.', Maneirismo: 'Esfrega a têmpora quando esquece alguma coisa, e esquece muito.', Personalidade: 'Calmo, protetor, de poucas palavras.', Quer: 'Proteger Tingen do sobrenatural sem que a cidade saiba do que está sendo protegida.', Teme: 'Perder outro membro da equipe por causa de uma decisão dele.', Segredo: 'O Caminho da Escuridão está levando a memória dele aos poucos. Ele anota tudo num caderninho para não esquecer nomes.', Sabe: 'O que são os Beyonders e as regras de sigilo\nO caso do caderno: quatro mortos sorrindo em uma semana', Oferece: 'Contrato: 3 libras por semana\nUma fórmula de Sequência 9 depois de seis meses (ou agora, se o caso for resolvido)' },
+    'Rozanne': { 'Onde está': 'Segurança Espinho Negro', Aparência: 'Jovem, laço de fita no cabelo, sempre com um saquinho de doces na gaveta.', Voz: 'O último novato durou três semanas. Vocês parecem mais espertos. Um pouquinho.', Maneirismo: 'Oferece um doce antes de contar uma fofoca.', Personalidade: 'Falante, curiosa, leal ao escritório.', Quer: 'Saber de tudo o que acontece na Rua Zouteland.', Teme: 'Que descubram que ela já leu documentos que não devia.', Sabe: 'Quem entrou e saiu do escritório na semana\nOs rumores da Rua Zouteland' },
+    'Velho Neil': { 'Onde está': 'Segurança Espinho Negro', 'Facção': 'Falcões Noturnos', Aparência: 'Barba grisalha, dedos manchados de tinta e tabaco, cheiro de café requentado.', Voz: 'Ritual tem receita, igual bolo. Erre a medida e o bolo te come.', Maneirismo: 'Reclama do salário antes de ajudar, e sempre ajuda.', Personalidade: 'Rabugento, generoso com quem quer aprender.', Quer: 'Ensinar os novatos a não morrer e, em segredo, trazer a esposa de volta.', Teme: 'Que alguém descubra os livros escondidos debaixo da biblioteca.', Segredo: 'Estuda rituais proibidos para trazer a esposa morta de volta, e isso pode fazê-lo perder o controle.', Oferece: 'Ensina um ritual (1 semana e 1 libra em ingredientes; Ritualística CD 12)\nPrepara as poções da equipe' },
+    'Leonard Mitchell': { 'Onde está': 'Segurança Espinho Negro', 'Facção': 'Falcões Noturnos', Aparência: 'Cabelo preto despenteado, olhos verdes, casaco aberto mesmo no frio.', Voz: 'A noite é um poema que ninguém lê até o fim.', Maneirismo: 'Recita versos nas horas mais impróprias.', Personalidade: 'Boêmio, corajoso até a imprudência.', Quer: 'Provar que não é só um poeta com uma arma.', Teme: 'Que o sussurro que ele ouve seja loucura.', Segredo: 'Carrega um "avô" invisível, um ser antigo que às vezes sussurra respostas para ele.' },
+    'Frye': { 'Onde está': 'Catedral de Santa Selena', 'Facção': 'Falcões Noturnos', Aparência: 'Pálido, roupas escuras, cheiro de formol.', Voz: '…', Maneirismo: 'Responde com uma palavra só, depois de um silêncio longo demais.', Personalidade: 'Silencioso, meticuloso.', Quer: 'Que os mortos fiquem mortos.', Sabe: 'O que a autópsia mística revela: os quatro mortos sorriram depois de morrer' },
+  };
   const parts = [['NPCs - Parte I - Tingen', 'Falcões Noturnos de Tingen', '#6366f1', 'Parte I'], ['NPCs - Parte II - Backlund', 'Backlund, 1350', '#b45309', 'Parte II'], ['NPCs - Parte III - Mar de Sonia', 'Mar de Sonia, 1350', '#0e7490', 'Parte III']];
   for (const [dir, gname, color, tag] of parts) {
     const members = [];
@@ -60,7 +73,10 @@ const fmt = (d, m, y, era) => `${d} de ${TERRESTRE[m - 1][0].toLowerCase()} de $
         for (const it of d.character_items || []) ent('item', it.name, { summary: (it.description || '').split('.')[0] + '.', body: '%%' + (it.description || '') + '%%', tags: ['Artefato Selado', 'Portão de Chanis'] });
         continue;
       }
-      const e = fromLich(d); e.tags = [tag, 'NPC']; members.push(ent('character', e.title, e));
+      const e = fromLich(d); e.tags = [tag, 'NPC'];
+      const extra = MESA[e.title]; if (extra) { e.fields = [...e.fields, ...Object.entries(extra).map(([k, v]) => ({ k, v, ...(k === 'Segredo' ? { s: true } : {}) }))]; }
+      e.fields.push({ k: 'Situação', v: 'vivo' });
+      members.push(ent('character', e.title, e));
     }
     group(gname, color, members);
   }
@@ -101,7 +117,42 @@ const fmt = (d, m, y, era) => `${d} de ${TERRESTRE[m - 1][0].toLowerCase()} de $
       quests.push({ id: id('q'), title: `${parte} · ${arco}`, status: 'oculta', giver: '', place: '', reward: '', desc: `${oque}\n\n%%Vilão: ${vilao}. ${quando}, ${sess} sessões.%%`, objectives: [] });
   const enc = { id: id('n'), title: 'Sessão 1 — Armazém das Docas', place: byTitle('Docas do Rio Tussock')?.id || '', diff: 'difícil', played: false, notes: 'O Lobisomem fica oculto até o segundo turno.', round: 1, turn: 0,
     combatants: [1, 2, 3].map(i => ({ id: id('k'), name: 'Cultista da Ordem Aurora ' + i, bonus: 2, init: null, hp: 26, max: 26 })).concat([{ id: id('k'), name: 'Lobisomem Fora de Controle', bonus: 3, init: null, hp: 65, max: 65 }]) };
-  P.campaigns.push({ id: id('c'), projectId: pid, name: 'Lord of Mysteries RPG', system: '1d20 + ATR + BONUS', notes: 'Sistema e regras no Grimório do Mestre. Fichas dos jogadores no LICH.', quests, encounters: [enc], logs: [], createdAt: T0, updatedAt: T0 });
+  // a primeira aventura: o caderno, a Sessão 1 preparada, as pistas e as ameaças
+  const caderno = ent('item', 'O Caderno da Família Antigonus', { summary: 'Um caderno da Quarta Época. Quem lê morre sorrindo.', tags: ['Quarta Época', 'Sessão 1'],
+    fields: [{ k: 'Onde está', v: 'Com o professor sumido; depois, com os cultistas no armazém das docas', s: true }, { k: 'Efeito', v: 'Quem lê ouve sussurros; em uma semana, morre com o mesmo sorriso', s: true }],
+    body: 'Capa de couro gasta, páginas amareladas com uma escrita antiga. Uma das páginas foi arrancada.\n\n%%É uma das peças que a família Antigonus deixou para trás. Quem o leu sonha com uma névoa cinzenta acima das nuvens.%%' });
+  const B_ = t => byTitle(t)?.id || '';
+  const sess = { id: id('s'), num: 1, date: '', title: 'O Caderno da Família Antigonus', players: '', summary: '', loot: '', st: 'planejada',
+    inicio: 'Os personagens acordam num quarto trancado da Rua Daffodil, ao lado de um amigo morto com um sorriso no rosto. No chão, uma vela de prata apagada, um pentagrama de giz e uma página arrancada: "Todos vão morrer, incluindo eu". (Vontade CD 12 ao ler a página; falha: -1d4 Sanidade.)',
+    cenas: [
+      'O quarto trancado na [[Rua Daffodil]]: a vela, o pentagrama e a página arrancada',
+      'O recrutamento: [[Dunn Smith]] leva o grupo à [[Segurança Espinho Negro]] e oferece o contrato (3 libras por semana)',
+      'Investigação na [[Universidade de Khoy e Universidade de Tingen|universidade]]: o professor sumiu (Investigação CD 13)',
+      'O mercado subterrâneo no [[Rua Cruz de Ferro e Bar do Dragão Maligno|Bar do Dragão Maligno]]: quem vendeu o caderno (Persuasão ou Intimidação CD 14)',
+      'O [[Clube de Adivinhação]]: um vidente amador ouviu sussurros (Adivinhação CD 12)',
+      'A poção: quem aceitar bebe a Sequência 9 (Vontade CD 12; falha: alucinações e -1d6 Sanidade). Dê 1 ponto na árvore',
+      'O armazém nas [[Docas do Rio Tussock|docas]]: 3 cultistas e o professor que virou Lobisomem',
+    ].map(t => ({ id: id('k'), t, done: false })),
+    npcs: ['Dunn Smith', 'Rozanne', 'Velho Neil', 'Leonard Mitchell'].map(B_).filter(Boolean),
+    lugares: ['Rua Daffodil', 'Segurança Espinho Negro', 'Universidade de Khoy e Universidade de Tingen', 'Rua Cruz de Ferro e Bar do Dragão Maligno', 'Clube de Adivinhação', 'Docas do Rio Tussock'].map(B_).filter(Boolean),
+    encs: [enc.id], recomp: '10 libras para cada um, filiação oficial aos Falcões Noturnos, +20 de Digestão para quem atuou bem. 1 ponto na árvore depois da poção.' };
+  const secrets = [
+    ['O professor de história da Universidade de Khoy comprou o caderno no mercado subterrâneo', sess.id],
+    ['Quatro pessoas que leram o caderno morreram em uma semana, todas com o mesmo sorriso', sess.id],
+    ['O vendedor do Bar do Dragão Maligno entregou o caderno a "homens de roupa comum com um pingente de olho no triângulo" (a Ordem Aurora)', sess.id],
+    ['O vidente do Clube de Adivinhação ouviu, nos sussurros, o barulho do rio e de correntes de navio: as docas', sess.id],
+    ['O professor perdeu o controle depois de ler o caderno e agora é o Lobisomem do armazém', sess.id],
+    ['Um dos cultistas usa um monóculo. Ele não morre: o corpo cai e o monóculo some (primeira pista do Parasita de Amon)', ''],
+    ['Quem leu o caderno sonha com uma névoa cinzenta acima das nuvens', ''],
+  ].map(([text, s]) => ({ id: id('x'), text, rev: false, sess: s }));
+  const clocks = [
+    { id: id('r'), name: 'O ritual da Ordem Aurora nas docas', seg: 6, fill: 2, desc: 'Os cultistas completam o ritual com o caderno e algo atravessa para Tingen.', ent: B_('Ordem Aurora'), pub: false },
+    { id: id('r'), name: 'Mais um leitor morre sorrindo', seg: 4, fill: 1, desc: 'Mais uma vítima aparece; a polícia fecha a Rua Daffodil e o caso vira notícia.', ent: '', pub: false },
+  ];
+  link(caderno, byTitle('Ordem Aurora'), 'cobiçado pela');
+  P.campaigns.push({ id: id('c'), projectId: pid, name: 'Lord of Mysteries RPG', system: '1d20 + ATR + BONUS (LICH)', notes: 'Sistema e regras no Grimório do Mestre. Fichas dos jogadores no LICH.',
+    pitch: 'Tingen, 1349. Pessoas comuns acordam num quarto trancado ao lado de um amigo morto com um sorriso, e descobrem que o mundo tem Beyonders, igrejas que caçam o sobrenatural e deuses que não deviam ser lembrados.',
+    tone: ['Mistério', 'Horror', 'Intriga'], pcs: [], secrets, clocks, quests, encounters: [enc], logs: [sess], createdAt: T0, updatedAt: T0 });
   writeFileSync(join(OUT, 'lotm.json'), JSON.stringify(P));
   console.log(G, P.entities.length, 'fichas,', P.events.length, 'eventos,', quests.length, 'missões');
 }

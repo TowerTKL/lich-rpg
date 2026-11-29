@@ -28,7 +28,7 @@ export function md(text,opt={}){
     const one=(ln,secret)=>{if(!ln)return'';const h=mdInline(ln,opt);return secret?`<span class="secret" title="só o Mestre vê">${h}</span>`:h;};
     let pieces=[];parts.forEach((p,i)=>{if(i>0)sec=!sec;pieces.push([p,sec]);});
     const whole=pieces.map(([p])=>p).join('');
-    const mk=(strip)=>pieces.map(([p,s2],i)=>one(i===0?p.replace(strip,''):p,s2)).join('');
+    const mk=(strip)=>{let done=false;return pieces.map(([p,s2])=>{let q=p;if(!done&&q.trim()){q=q.replace(strip,'');done=true;}return one(q,s2);}).join('');};
     let ln=whole;
     if(/^\s*[-*]\s+/.test(ln)){if(!inList){out.push('<ul>');inList=true;}out.push('<li>'+mk(/^\s*[-*]\s+/)+'</li>');continue;}
     closeL();

@@ -6,6 +6,7 @@ import { renderMain, renderNav } from '../ui/shell.js';
 import { $, closeModal, debounce, esc, fmtDate, modal, now, shrinkImage, toast, uid } from '../util.js';
 import { maybeEntSnap, openEntHistory } from './fichas-historico.js';
 import { exportToLich, importLichFiles } from '../app/lich-ui.js';
+import { bindSheet, entityDatalist, sheetHTML } from './ficha.js';
 
 
 /* ---- type list + editor ---- */
@@ -80,16 +81,32 @@ export function renderType(m,type){
   if(S.sel&&entById(S.sel)&&entById(S.sel).type===type){highlightList();openEditor(entById(S.sel));}
   else{$('#editor').innerHTML='<div class="empty"><div class="big">'+t.icon+'</div>Selecione à esquerda ou crie um novo.</div>';}
 }
-export function litem(e){return `<div class="litem ${e.id===S.sel?'active':''} ${e.img?'withimg':''}" data-id="${e.id}">${e.img?`<img class="lthumb" src="${esc(e.img)}" alt="">`:''}<div class="t">${e.pub?'<span class="eye" title="os jogadores veem">👁</span> ':''}${esc(e.title||'(sem título)')}</div><div class="s">${esc(e.summary||'')}</div></div>`;}
+export function litem(e){const sub=listSub(e);return `<div class="litem t-${e.type} ${e.id===S.sel?'active':''}" data-id="${e.id}" style="--tc:${TYPES[e.type].color}">${e.img?`<img class="lav" src="${esc(e.img)}" alt="">`:`<span class="lav" aria-hidden="true">${esc((e.title||'?').trim()[0]||'?')}</span>`}<div class="t">${e.pub?'<span class="eye" title="os jogadores veem">👁</span> ':''}${esc(e.title||'(sem título)')}</div><div class="s">${esc(sub)}</div></div>`;}
+const fv=(e,...ks)=>{for(const k of ks){const f=(e.fields||[]).find(x=>(x.k||'').toLowerCase()===k);if(f&&String(f.v).trim()&&!f.s)return f.v;}return'';};
+export function listSub(e){
+  if(e.type==='character')return [fv(e,'papel'),fv(e,'jogador')?'jogador: '+fv(e,'jogador'):''].filter(Boolean).join(' · ')||e.summary||'';
+  if(e.type==='location')return [fv(e,'tipo de lugar'),fv(e,'fica em')].filter(Boolean).join(' · ')||e.summary||'';
+  if(e.type==='faction')return [fv(e,'tipo de grupo'),fv(e,'líder')].filter(Boolean).join(' · ')||e.summary||'';
+  if(e.type==='item')return [fv(e,'tipo de item'),fv(e,'grau')].filter(Boolean).join(' · ')||e.summary||'';
+  return e.summary||'';}
 export function highlightList(){document.querySelectorAll('#list .litem').forEach(li=>li.classList.toggle('active',li.dataset.id===S.sel));}
 export function openEditor(e){
+  if(e&&S.formFor!==e.id){
+    if(V.openEntId&&V.openEntId!==e.id){const prev=entById(V.openEntId);if(prev)maybeEntSnap(prev,false);}V.openEntId=e.id;
+    const ed=$('#editor');ed.classList.add('sheetmode');ed.innerHTML=sheetHTML(e)+entityDatalist();
+    bindSheet(ed,e,{rerender:()=>{const li=document.querySelector(`#list .litem[data-id="${e.id}"]`);if(li){li.querySelector('.t').lastChild.textContent=e.title||'(sem título)';}openEditor(e);},
+      openForm:()=>{S.formFor=e.id;openEditor(e);},openHist:()=>openEntHistory(e),toLich:()=>exportToLich(e)});
+    return;}
+  return openForm(e);
+}
+export function openForm(e){
   if(!e){$('#editor').innerHTML='';return;}
   if(V.openEntId&&V.openEntId!==e.id){const prev=entById(V.openEntId);if(prev)maybeEntSnap(prev,false);}
-  V.openEntId=e.id;
+  V.openEntId=e.id;$('#editor').classList.remove('sheetmode');
   const others=S.entities.filter(x=>x.id!==e.id).sort((a,b)=>a.title.localeCompare(b.title));
   const outLinks=S.links.filter(l=>l.fromId===e.id);
   const inLinks=S.links.filter(l=>l.toId===e.id);
-  $('#editor').innerHTML=`
+  $('#editor').innerHTML=`<div class="formbar"><button class="btn sm" id="backsheet">← Voltar para a ficha</button><span class="muted">Formulário completo: tipo, tags, grupos, campos, modelos e conexões.</span></div>
    <div class="enthead">
      <button class="portrait ${e.img?'has':''}" id="f_img" title="Retrato: clique para escolher, ou cole/arraste uma imagem">${e.img?`<img src="${esc(e.img)}" alt="">`:'<span>🖼️<br>retrato</span>'}</button>
      <input type="file" id="f_imgfile" accept="image/*" hidden>
@@ -148,6 +165,7 @@ export function openEditor(e){
   });
   $('#tplsave').addEventListener('click',()=>saveTemplateModal(e));
   renderMentions(e);
+  $('#backsheet').addEventListener('click',()=>{S.formFor=null;openEditor(e);});
   const setImg=async file=>{if(!file||!/^image\//.test(file.type))return;try{e.img=await shrinkImage(file);await saveSel();openEditor(e);const li=document.querySelector(`#list .litem[data-id="${e.id}"]`);if(li)renderMain();}catch{toast('Não consegui ler essa imagem.');}};
   $('#f_img').addEventListener('click',()=>$('#f_imgfile').click());
   $('#f_imgfile').addEventListener('change',ev=>setImg(ev.target.files[0]));

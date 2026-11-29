@@ -90,6 +90,9 @@ Cada campanha tem um **painel** com a premissa, o tom, a próxima sessão e quan
 
 ### O mundo
 
+<img src="docs/img/mundario-ficha-npc.webp" alt="Ficha de personagem em página: Na mesa, O que move, Num relance e Na ficha de jogo" width="100%">
+
+- **Fichas que se leem como uma página**, cada tipo com o próprio modelo (veja o [ensaio da Sessão 1](docs/ensaio-sessao-1.md)): personagem com voz, maneirismo, o que quer e o segredo; lugar com “leia em voz alta” e sentidos; facção com objetivos, força e atitude com o grupo; item com efeito e custo. Clique no texto para editar; `CD 12` e `1d6` viram rolagens; **espiada lateral** abre a ficha sem sair do modo mesa; **Aparece em** mostra as sessões, missões e pistas.
 - **Fichas** de personagens, locais, facções, itens e lore. Têm retrato, campos livres, modelos e `[[links]]` entre fichas, além de histórico de versões e menções (onde a ficha é citada). Podem ser vistas em lista ou em **galeria**.
 - **Segredos do Mestre:**
   - 👁 escolhe se a ficha aparece para os jogadores;
@@ -261,6 +264,7 @@ docs/               guias e imagens
 ## Documentação
 
 - 📘 [Guia do Mestre](docs/guia-do-mestre.md): como usar cada ferramenta numa sessão de verdade.
+- 🎬 [Ensaio da Sessão 1 de LotM](docs/ensaio-sessao-1.md): o que travou na mesa e como cada tipo de ficha se organiza.
 - 🧱 [Arquitetura](docs/arquitetura.md): como os aplicativos são montados e sincronizam.
 - 🗄️ [Dados no Firebase](docs/dados-firebase.md): cada caminho do banco, quem lê e quem grava.
 - 🤝 [Como contribuir](CONTRIBUTING.md) · 📝 [Histórico de mudanças](CHANGELOG.md)
