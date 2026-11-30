@@ -1,5 +1,20 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, manhã: batalha em grupo, BOSS e tela clássica
+
+- **Grupo:**
+  - até 4 jogadores na mesma batalha, cada um com o próprio Pokémon em campo;
+  - a ordem de cada rodada sai da Agilidade e aparece no painel do Mestre;
+  - quem perde todos os Pokémon sai, e o grupo continua.
+- **BOSS:**
+  - Vida ×2 a ×5 e 1 a 3 ações por rodada;
+  - o Mestre escolhe o alvo de cada ataque (ou sorteia);
+  - não dá para fugir;
+  - a captura no fim é opcional e mais difícil.
+- **Visual clássico:** fundo claro com listras e plataformas ovais, caixas de PS, bolinhas do time, caixa de texto azul e menu LUTAR / MOCHILA / POKÉMON / FUGIR com cursor ▶. Mochila e equipe abrem por cima do campo.
+- **Equipe:** só o jogador monta e muda a própria equipe. Corrige o jogador que não conseguia equipar.
+- O dano dos golpes agora aparece como dado (2d8).
+
 ## 30/11/2026: Pokédex vira RPG de batalha
 
 - **Tela de batalha em tela cheia**, no formato dos jogos:

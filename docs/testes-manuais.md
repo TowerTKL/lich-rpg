@@ -80,6 +80,11 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
   - [ ] O Mestre controla o adversário pelo menu de baixo.
 - [ ] Batalha selvagem: a Poké Bola usada na batalha sai da mochila, e o Pokémon capturado aparece na Pokédex do jogador.
 - [ ] Quando um Pokémon desmaia, o jogador escolhe o próximo. No fim, o Mestre sobe o nível do vencedor.
+- [ ] Batalha em grupo contra BOSS: dois jogadores em celulares diferentes.
+  - [ ] Cada um age na sua vez, e o ▼ vermelho mostra de quem é a vez.
+  - [ ] O Mestre escolhe em quem o BOSS bate.
+  - [ ] Quem perde todos os Pokémon sai, e o grupo continua.
+- [ ] Equipe: só o jogador consegue montar e mudar a equipe dele; na tela do Mestre, ela aparece só para ver.
 - [ ] O fundo da Pokédex troca de imagem a cada ~15 s.
 - [ ] Captura, troca, batalha e evolução com duas pessoas reais em aparelhos diferentes.
 - [ ] Desconectar o Wi-Fi do jogador por 30 s e reconectar. Ele volta a receber os eventos.

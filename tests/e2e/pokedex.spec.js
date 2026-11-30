@@ -73,14 +73,14 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '4');
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]?.[0]).toBe(4);
   await m.click('.keys [data-t=cap]');
-  await m.selectOption('#art', ids['Ana']); await m.selectOption('#ark', 'trein'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
+  await m.selectOption('#ark', 'trein'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
   await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible(); await expect(m.locator('.arena .ar-gm')).toBeVisible();
   await expect(a.locator('.ar-hud.foe')).toContainText('Geodude');
   for (let i = 0; i < 30; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
-    if (bat.need === 'A') { const t = a.locator('.tmb:not([disabled])').first(); if (await t.count()) await t.click(); }
-    else if (bat.turn === 'A') { const f = a.locator('.cmd.c-fight'); if (await f.count()) { await f.click(); await a.locator('.mvbtn', { hasText: 'Dano' }).first().click(); } }
+    if ((bat.need || []).length) { const t = a.locator('.ar-over .tmb:not([disabled])').first(); if (await t.count()) await t.click(); }
+    else if (bat.turn === 'p0') { const f = a.locator('.cmd[data-m="fight"]'); if (await f.count()) { await f.click(); await a.locator('.mvbtn', { hasText: 'Dano' }).first().click(); } }
     else { const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
     await m.waitForTimeout(1500);
   }
@@ -118,13 +118,56 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   for (let i = 0; i < 8; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
     if (bat.turn === 'B') { const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
-    else { const b = a.locator('.cmd.c-bag'); if (await b.count()) { await b.click(); await a.click('.bgi.i-mb'); } }
+    else { const b = a.locator('.cmd[data-m="bag"]'); if (await b.count()) { await b.click(); await a.click('.ar-over .bgi.i-mb'); } }
     await m.waitForTimeout(2000);
   }
   await expect.poll(async () => (await banco(m)).pkx?.bat?.end, { timeout: 20000 }).toBe('cap');
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[id]?.mb).toBe(4);
   await expect.poll(async () => JSON.stringify((await banco(m)).pkx?.trainers?.[id] || '')).toContain('19');
   await expect(a.locator('.ar-end')).toContainText('Capturado', { timeout: 30000 });
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  const ids = {}, pags = {};
+  for (const [nome, pin, n] of [['Ana', '1234', '25'], ['Bia', '5678', '4']]) {
+    await m.click('#gbtn'); await expect(m.locator('#gnome')).toBeVisible();
+    await expect.poll(async () => { if (!(await m.locator('#gerr').textContent()).includes('Cadastrado: ' + nome)) { await m.fill('#gnome', nome); await m.fill('#gpin', pin); await m.evaluate(() => document.getElementById('gadd').requestSubmit()); await m.waitForTimeout(1200); } return m.locator('#gerr').textContent(); }, { timeout: 25000 }).toContain('Cadastrado: ' + nome);
+    await m.click('#gclose');
+    ids[nome] = await m.locator('#tgt option', { hasText: nome }).getAttribute('value'); await m.selectOption('#tgt', ids[nome]);
+    await m.fill('#q', n); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
+  }
+  for (const [nome, pin, n] of [['Ana', '1234', '25'], ['Bia', '5678', '4']]) {
+    const p = await ctx.newPage(); await p.goto('pokedex/'); await p.waitForSelector('#q'); await entrarJogador(p, nome, pin);
+    await p.click('.keys [data-t=trein]'); await p.locator(`[data-toteam="${n}"]`).click();
+    await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids[nome]]).toEqual([+n]); pags[ids[nome]] = p;
+  }
+  await m.bringToFront(); await m.click('.keys [data-t=cap]');
+  await m.check(`[data-pt="${ids.Ana}"]`); await m.check(`[data-pt="${ids.Bia}"]`);
+  await m.selectOption('#ark', 'boss'); await m.fill('#arn', 'Mewtwo'); await m.fill('#arv', '6'); await m.selectOption('#arbx', '2'); await m.selectOption('#arba', '2');
+  await m.click('#argo');
+  for (const p of Object.values(pags)) { await expect(p.locator('.arena')).toBeVisible(); await expect(p.locator('.ar-hud.foe .ar-who')).toHaveText('BOSS'); await expect(p.locator('.ar-ahuds .ar-hud')).toHaveCount(2); }
+  const bat0 = (await banco(m)).pkx.bat; expect(bat0.P).toHaveLength(2); expect(bat0.ord.filter(k => k === 'B')).toHaveLength(2);
+  let alvo = false;
+  for (let i = 0; i < 40; i++) {
+    const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
+    const need = bat.need || [];
+    if (need.length) { const p = pags[bat.P[+need[0].slice(1)].t]; const t = p.locator('.ar-over .tmb:not([disabled])').first(); if (await t.count()) await t.click(); }
+    else if (bat.turn === 'B') { const mv = m.locator('.ar-menu .mvbtn', { hasText: 'Dano' }).first(); if (await mv.count()) { await mv.click(); const tg = m.locator('[data-tg="0"]'); if (await tg.count()) { await tg.click(); alvo = true; } } }
+    else { const p = pags[bat.P[+bat.turn.slice(1)].t]; const f = p.locator('.cmd[data-m="fight"]'); if (await f.count()) { await f.click(); await p.locator('.mvbtn', { hasText: 'Dano' }).first().click(); } }
+    await m.waitForTimeout(1500);
+  }
+  const bat = (await banco(m)).pkx.bat;
+  expect(alvo).toBe(true);
+  expect(bat.log.some(l => l.fx && l.fx.s === 'p0' && /usou/.test(l.tx))).toBe(true);
+  expect(bat.log.some(l => l.fx && l.fx.s === 'p1' && /usou/.test(l.tx))).toBe(true);
+  expect(bat.log.some(l => l.fx && l.fx.s === 'B' && l.fx.d === 'p0')).toBe(true);
   expect(ctx.erros).toEqual([]);
 });
 
