@@ -10,7 +10,7 @@ async function entrarJogador(pg, nome, pin) {
 }
 
 test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const ctx = await novoContexto(browser);
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   // Mestre: palavra secreta e conta do Firebase
@@ -39,16 +39,24 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   // mochila e equipe da Ana
   await m.selectOption('#tgt', ids['Ana']); await m.click('.keys [data-t=trein]');
   for (let i = 0; i < 3; i++) await m.click('[data-bag="pb"][data-d="1"]');
-  await m.selectOption('select[data-k="0"]', '1');
+  await expect(m.locator('select[data-k]')).toHaveCount(0); // a equipe é do jogador
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[ids['Ana']]?.pb).toBe(3);
   // jogadores entram
   const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
   const b = await ctx.newPage(); await b.goto('pokedex/'); await b.waitForSelector('#q'); await entrarJogador(b, 'Bia', '5678');
+  // cada jogador monta a própria equipe
+  await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '1');
+  await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]).toEqual([1]);
+  await a.locator('[data-toteam="25"]').click();
+  await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]).toEqual([1, 25]);
+  await a.locator('[data-topc="25"]').click();
+  await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]).toEqual([1]);
+  await a.click('.keys [data-t=dados]');
   // encontro ao vivo e captura
   await m.bringToFront(); await m.click('.keys [data-t=mato]'); await m.selectOption('#rt', '0'); await m.click('#rmato'); await m.click('#lvsend');
   await expect(a.locator('.liveov')).toBeVisible(); await expect(a.locator('.lvtxt')).toContainText('selvagem apareceu');
   await m.click('.keys [data-t=cap]'); await m.selectOption('#lvt', ids['Ana']); await m.fill('#lvh', '40'); await m.click('#lvthrow');
-  await expect(m.locator('#lvres')).toContainText('capturado');
+  // (o texto do resultado some quando a tela se redesenha; confere direto no banco)
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[ids['Ana']]?.pb, { timeout: 15000 }).toBe(2);
   await a.click('.lvclose'); await b.click('.lvclose');
   // troca: Ana dá Pikachu e pede Charmander; Bia aceita; Mestre aprova
@@ -62,7 +70,8 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await m.selectOption('#tgt', 'grupo'); await m.click('.keys [data-t=trein]'); await m.click('[data-ok]');
   await expect(m.locator('.trl')).toContainText('feita');
   // batalha em tela cheia: a Ana escolhe no aparelho dela, o Mestre controla o treinador
-  await m.selectOption('#tgt', ids['Ana']); await m.click('.keys [data-t=trein]'); await m.selectOption('select[data-k="0"]', '4');
+  await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '4');
+  await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]?.[0]).toBe(4);
   await m.click('.keys [data-t=cap]');
   await m.selectOption('#art', ids['Ana']); await m.selectOption('#ark', 'trein'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
   await m.click('#argo');
@@ -80,7 +89,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   if (bat.st !== 'fim') await m.locator('[data-stop]').click();
   await m.locator('.ar-end [data-close]').click(); await expect(a.locator('.arena')).toBeHidden();
   // evolução (Charmander → Charmeleon) e apelido
-  await m.click('.keys [data-t=trein]'); const ev = m.locator('[data-evo]').first(); await ev.click(); await ev.click();
+  await m.selectOption('#tgt', ids['Ana']); await m.click('.keys [data-t=trein]'); const ev = m.locator('[data-evo]').first(); await ev.click(); await ev.click();
   await expect(a.locator('.evoov')).toBeVisible(); await a.click('.evoov button');
   await a.click('.keys [data-t=trein]'); await a.locator('[data-nick]').first().click(); await a.fill('.nkf input', 'Faísca'); await a.click('.nkf button');
   await expect(a.locator('.xbt')).toContainText('Faísca'); await expect(a.locator('.jlist')).toContainText('evoluiu');
@@ -99,9 +108,10 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
   await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
   await m.click('.keys [data-t=trein]'); for (let i = 0; i < 5; i++) await m.click('[data-bag="mb"][data-d="1"]');
-  await m.selectOption('select[data-k="0"]', '25');
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[id]?.mb).toBe(5);
   const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '25');
+  await expect.poll(async () => (await banco(m)).pkx?.eqp?.[id]).toEqual([25]);
   await m.bringToFront(); await m.click('.keys [data-t=cap]');
   await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible();

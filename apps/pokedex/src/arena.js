@@ -300,7 +300,7 @@ export function installArena(C) {
      <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
      <label for="arter">Terreno</label><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
      <button type="button" class="main" id="argo">⚔️ Começar a batalha</button>
-     <p class="note">A tela de batalha abre para todos. Cada jogador escolhe Lutar, Mochila, Pokémon ou Fugir no próprio celular e o seu aparelho rola os dados. Você controla o adversário.</p>` : '<p class="note">Cadastre um treinador e monte a equipe dele (aba Treinador) para batalhar.</p>'}</div>`;
+     <p class="note">A tela de batalha abre para todos. Cada jogador escolhe Lutar, Mochila, Pokémon ou Fugir no próprio celular e o seu aparelho rola os dados. Você controla o adversário.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
   };
   C.hooks.bindCap = () => {
     prevBC(); const op = $('aropen'); if (op) op.onclick = () => { S.min = false; visible(true); };

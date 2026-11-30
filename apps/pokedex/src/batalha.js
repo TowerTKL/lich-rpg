@@ -55,7 +55,7 @@ C.hooks.trainerExtra=(id,edit)=>{
  const eq=C.teamOf(id),pc=C.capOf(id).filter(n=>!eq.includes(n));
  const row=(n,inTeam)=>{const p=byNo(n),lv=lvOf(id,n),evs=evolutionsOf(p).map(e=>({...e,to:C.P.find(q=>q.nm===e.nm)})).filter(e=>e.to);
   return `<li><img src="${img(n)}" alt=""><span class="pn"><b>${esc(label(id,n))}</b>${nickOf(id,n)?` <small>(${esc(p.nm)})</small>`:''}<small>Nv ${lv}${inTeam?` · ${hpOf(id,n)}/${maxHp(id,n)} de Vida`:''}</small></span>
-   <span class="pa">${owner||master?`<button type="button" data-nick="${n}" title="Dar apelido">✏️</button>`:''}${(owner||master)&&!inTeam&&eq.length<6?`<button type="button" data-toteam="${n}">→ Equipe</button>`:''}${(owner||master)&&inTeam?`<button type="button" data-topc="${n}">→ PC</button>`:''}
+   <span class="pa">${owner||master?`<button type="button" data-nick="${n}" title="Dar apelido">✏️</button>`:''}${owner&&!inTeam&&eq.length<6?`<button type="button" data-toteam="${n}">→ Equipe</button>`:''}${owner&&inTeam?`<button type="button" data-topc="${n}">→ PC</button>`:''}
    ${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
  return base+`<div class="xbt"><h3 class="th">Equipe e PC de Bill</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
