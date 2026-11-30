@@ -1,5 +1,24 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026: Pokédex vira RPG de batalha
+
+- **Tela de batalha em tela cheia**, no formato dos jogos:
+  - o adversário fica em cima e o seu Pokémon embaixo, cada um com sua caixa de PS;
+  - a caixa de texto vai escrevendo e o menu tem **Lutar / Mochila / Pokémon / Fugir**;
+  - tem animações de entrada, golpe, dano, desmaio e bola balançando, e sons próprios;
+  - seis cenários desenhados: grama, caverna, água, ginásio, cidade e noite.
+- **Jogador:** joga a batalha do próprio celular. Escolhe golpes, usa Poções, Reviver e Poké Bolas da mochila, troca de Pokémon e tenta fugir.
+- **Mestre:**
+  - Vê a mesma tela, com um painel ao lado: ajustar PS, narrar, trocar o terreno, bônus de captura, passar a vez, rolagens detalhadas e "escolher pelo jogador".
+  - Controla o adversário, que pode ser um Pokémon selvagem ou um treinador com até 6 Pokémon.
+  - No fim, sobe o nível do vencedor com um clique.
+- **Regras** em `apps/pokedex/src/regras-batalha.js`, com 12 testes de unidade:
+  - desmaio obriga a trocar de Pokémon;
+  - o treinador do Mestre manda o próximo sozinho;
+  - não dá para fugir de treinador nem capturar o Pokémon dele;
+  - a captura fica mais fácil com pouca Vida.
+- **Fundo da Pokédex:** o vídeo deu lugar a cinco cenários de floresta que vão trocando com transição suave.
+
 ## 29/11/2026: campanhas prontas à vista
 
 - As campanhas de Lord of Mysteries e Pokémon agora aparecem em quatro lugares:

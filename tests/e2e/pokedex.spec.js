@@ -46,28 +46,69 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[ids['Ana']]?.pb, { timeout: 15000 }).toBe(2);
   await a.click('.lvclose'); await b.click('.lvclose');
   // troca: Ana dá Pikachu e pede Charmander; Bia aceita; Mestre aprova
-  await a.click('.keys [data-t=trein]'); await a.selectOption('#tg', '25'); await a.selectOption('#tt', ids['Bia']); await a.selectOption('#tw', '4'); await a.click('#tprop');
+  await a.click('.keys [data-t=trein]');
+  // a tela do treinador se redesenha quando chegam dados; repete a proposta até ela chegar ao banco
+  await expect.poll(async () => {
+    if (!Object.keys((await banco(m)).pkx?.trade || {}).length) { await a.selectOption('#tg', '25'); await a.selectOption('#tt', ids['Bia']); await a.selectOption('#tw', '4'); await a.click('#tprop'); await a.waitForTimeout(800); }
+    return Object.keys((await banco(m)).pkx?.trade || {}).length;
+  }, { timeout: 20000 }).toBe(1);
   await b.click('.keys [data-t=trein]'); await expect(b.locator('.trl')).toContainText('Pikachu'); await b.click('[data-st="aceita"]');
   await m.selectOption('#tgt', 'grupo'); await m.click('.keys [data-t=trein]'); await m.click('[data-ok]');
   await expect(m.locator('.trl')).toContainText('feita');
-  // batalha ao vivo: o golpe da Ana é escolhido no aparelho dela
+  // batalha em tela cheia: a Ana escolhe no aparelho dela, o Mestre controla o treinador
   await m.selectOption('#tgt', ids['Ana']); await m.click('.keys [data-t=trein]'); await m.selectOption('select[data-k="0"]', '4');
   await m.click('.keys [data-t=cap]');
-  const opt = await m.locator('#bta option', { hasText: 'Ana' }).first().getAttribute('value');
-  await m.selectOption('#bta', opt); await m.selectOption('#btb', 'esp'); await m.fill('#btn', 'Geodude'); await m.fill('#btl', '6'); await m.click('#btgo');
-  await expect(a.locator('.batov')).toBeVisible();
-  for (let i = 0; i < 6; i++) {
+  await m.selectOption('#art', ids['Ana']); await m.selectOption('#ark', 'trein'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
+  await m.click('#argo');
+  await expect(a.locator('.arena')).toBeVisible(); await expect(m.locator('.arena .ar-gm')).toBeVisible();
+  await expect(a.locator('.ar-hud.foe')).toContainText('Geodude');
+  for (let i = 0; i < 30; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
-    if (bat.turn === 'A') { const bt = a.locator('.batov .bmoves button').first(); if (await bt.count()) await bt.click(); await a.waitForTimeout(1500); }
-    else { await m.click('.batov [data-rand]'); await m.waitForTimeout(800); }
+    if (bat.need === 'A') { const t = a.locator('.tmb:not([disabled])').first(); if (await t.count()) await t.click(); }
+    else if (bat.turn === 'A') { const f = a.locator('.cmd.c-fight'); if (await f.count()) { await f.click(); await a.locator('.mvbtn', { hasText: 'Dano' }).first().click(); } }
+    else { const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
+    await m.waitForTimeout(1500);
   }
-  const bat = (await banco(m)).pkx.bat; expect(bat.log.length).toBeGreaterThan(2);
-  await m.click('.batov [data-end]'); await expect(a.locator('.batov')).toBeHidden();
+  const bat = (await banco(m)).pkx.bat; expect(bat.log.length).toBeGreaterThan(4); expect(bat.log.some(l => /usou/.test(l.tx))).toBe(true);
+  await expect(a.locator('.ar-end')).toBeVisible({ timeout: 30000 });
+  if (bat.st !== 'fim') await m.locator('[data-stop]').click();
+  await m.locator('.ar-end [data-close]').click(); await expect(a.locator('.arena')).toBeHidden();
   // evolução (Charmander → Charmeleon) e apelido
   await m.click('.keys [data-t=trein]'); const ev = m.locator('[data-evo]').first(); await ev.click(); await ev.click();
   await expect(a.locator('.evoov')).toBeVisible(); await a.click('.evoov button');
   await a.click('.keys [data-t=trein]'); await a.locator('[data-nick]').first().click(); await a.fill('.nkf input', 'Faísca'); await a.click('.nkf button');
   await expect(a.locator('.xbt')).toContainText('Faísca'); await expect(a.locator('.jlist')).toContainText('evoluiu');
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await m.click('#gbtn'); await m.fill('#gnome', 'Ana'); await m.fill('#gpin', '1234'); await m.evaluate(() => document.getElementById('gadd').requestSubmit());
+  await expect(m.locator('#gerr')).toContainText('Cadastrado'); await m.click('#gclose');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
+  await m.click('.keys [data-t=trein]'); for (let i = 0; i < 5; i++) await m.click('[data-bag="mb"][data-d="1"]');
+  await m.selectOption('select[data-k="0"]', '25');
+  await expect.poll(async () => (await banco(m)).pkx?.bag?.[id]?.mb).toBe(5);
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await m.bringToFront(); await m.click('.keys [data-t=cap]');
+  await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
+  await expect(a.locator('.arena')).toBeVisible();
+  for (let i = 0; i < 8; i++) {
+    const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
+    if (bat.turn === 'B') { const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
+    else { const b = a.locator('.cmd.c-bag'); if (await b.count()) { await b.click(); await a.click('.bgi.i-mb'); } }
+    await m.waitForTimeout(2000);
+  }
+  await expect.poll(async () => (await banco(m)).pkx?.bat?.end, { timeout: 20000 }).toBe('cap');
+  await expect.poll(async () => (await banco(m)).pkx?.bag?.[id]?.mb).toBe(4);
+  await expect.poll(async () => JSON.stringify((await banco(m)).pkx?.trainers?.[id] || '')).toContain('19');
+  await expect(a.locator('.ar-end')).toContainText('Capturado', { timeout: 30000 });
   expect(ctx.erros).toEqual([]);
 });
 

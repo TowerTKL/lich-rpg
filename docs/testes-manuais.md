@@ -75,6 +75,12 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
 - [ ] Mestre: palavra secreta e login no Firebase.
 - [ ] Jogador entra com PIN no celular dele.
 - [ ] Encontro ao vivo: a animação aparece para todos e o grito do Pokémon toca.
+- [ ] Batalha de treinador (aba Captura → ⚔️ Batalha): a tela cheia abre no celular do jogador.
+  - [ ] O jogador escolhe Lutar, Mochila, Pokémon e Fugir.
+  - [ ] O Mestre controla o adversário pelo menu de baixo.
+- [ ] Batalha selvagem: a Poké Bola usada na batalha sai da mochila, e o Pokémon capturado aparece na Pokédex do jogador.
+- [ ] Quando um Pokémon desmaia, o jogador escolhe o próximo. No fim, o Mestre sobe o nível do vencedor.
+- [ ] O fundo da Pokédex troca de imagem a cada ~15 s.
 - [ ] Captura, troca, batalha e evolução com duas pessoas reais em aparelhos diferentes.
 - [ ] Desconectar o Wi-Fi do jogador por 30 s e reconectar. Ele volta a receber os eventos.
 

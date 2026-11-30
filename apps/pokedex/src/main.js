@@ -1,12 +1,14 @@
 import './style.css';
 import {installExtras} from './extras.js';
 import {installBattle} from './batalha.js';
+import {installArena} from './arena.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
-import {pokeImg,KANTO,POSTER,VIDEO} from '@assets';
+import {pokeImg,KANTO,POSTER} from '@assets';
+import {startFundo} from './fundo.js';
 const IS_FILE=import.meta.env.MODE==='arquivo';
 document.documentElement.style.setProperty('--poster','url("'+POSTER+'")');
-{const v=document.getElementById('bgvid');if(v){v.poster=POSTER;const s=document.createElement('source');s.src=VIDEO;s.type='video/mp4';v.appendChild(s);try{v.load()}catch(e){}}}
+startFundo();
 {
 const APPV=+import.meta.env.VITE_APPV||0;const PAGE_SRC=IS_FILE?(()=>{try{return '<!DOCTYPE html>\n'+document.documentElement.outerHTML}catch(e){return ''}})():'';
 const D=DATA;const XD=EXT;const MV=XD.MV,XX=XD.X;
@@ -382,7 +384,7 @@ $('fbform').addEventListener('submit',async e=>{e.preventDefault();$('fberr').te
 $('meta').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;save('dexF',c.textContent.trim());setT('lista')});
 lvl.value=L;applyMode();boot();
 /* vídeo de fundo: parado para quem prefere menos movimento */
-{const v=$('bgvid');if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}else{const p=v.play();if(p&&p.catch)p.catch(()=>{})}}
+
 /* abertura ao carregar */
 {const dex=$('dex');const fit=()=>{const rw=$('rwrap').offsetWidth,hg=dex.querySelector('.hinge').offsetWidth;dex.style.setProperty('--shift',((rw+hg)/2)+'px')};
  const zoom=()=>{if(innerWidth<=700){dex.style.zoom='';return}const cs=getComputedStyle(document.body),avail=document.documentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);dex.style.zoom=Math.min(1,avail/1160).toFixed(4)};
@@ -391,6 +393,6 @@ lvl.value=L;applyMode();boot();
 const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,
  FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
  MV,XX,knownIdx,mult,SPEC:D.S,P,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
-installExtras(X);installBattle(X);
+installExtras(X);installBattle(X);installArena(X);
 
 }

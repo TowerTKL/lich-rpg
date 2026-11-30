@@ -23,6 +23,11 @@ const lvOf=(t,n)=>((C.TR()[t]||{}).lvs||{})[n]||5;
 const maxHp=(t,n)=>st(byNo(n),lvOf(t,n)).vida;
 const hpOf=(t,n)=>{const v=(S.hp[t]||{})[n];return v==null?maxHp(t,n):Math.max(0,Math.min(maxHp(t,n),+v))};
 const tname=t=>(C.TR()[t]||{}).nome||'?';
+/* usado pela tela de batalha */
+C.bagOf=bagOf;
+C.setBag=async(t,b)=>{S.bag[t]=b;await FB.write('bag/'+t,b)};
+C.registerCapture=async(t,n,lv)=>{const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(n).nm+' (nível '+lv+')');
+ const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};if(!tr.lvs[n]){tr.lvs[n]=lv;await C.saveTr(t)}}C.render()};
 
 /* ---------- encontro ao vivo: tela sobreposta ---------- */
 const ov=document.createElement('div');ov.className='liveov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-live','polite');
