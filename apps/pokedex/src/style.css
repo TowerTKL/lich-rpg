@@ -161,7 +161,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .evo .unk{width:72px;height:72px;display:grid;place-items:center;font:700 34px "Pixelify Sans";color:#ffffff30}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:30;padding:16px}
 .box{background:var(--red);color:#fff;width:min(400px,100%);padding:22px;box-shadow:inset 0 0 0 4px var(--edge),0 20px 50px #000a}
-.box h2{font:700 24px "Pixelify Sans";margin:0 0 6px}.msub{margin:0 0 12px;color:#ffe3e6;font-size:15px}
+.box h2{font:700 24px "Pixelify Sans";margin:0 0 6px}.msub{margin:0 0 12px;color:#fff;font-size:15px}
 .box label{display:block;font:600 14px Rubik;margin:10px 0 4px}
 .box input[type=password]{width:100%;background:#4caf50;border:0;box-shadow:inset 0 0 0 4px #2d7a31;color:#0b2a0d;font:700 20px "Pixelify Sans";padding:10px;min-height:46px}
 .box .rem{display:flex;gap:8px;align-items:center;font-weight:400}.box .rem input{width:20px;height:20px}
@@ -598,3 +598,45 @@ img.shiny{filter:hue-rotate(var(--shue,160deg)) saturate(1.35) brightness(1.06)}
 .cen-tx{margin:0;min-height:3.2em;padding:14px 18px;background:#284858;color:#fff;font-size:19px;line-height:1.45;border-top:5px solid #c8a858;text-shadow:2px 2px 0 #0006}
 .cen-close{display:block;margin:10px auto 14px;font:700 16px "Pixelify Sans",system-ui,sans-serif;background:#fff;border:3px solid #383838;border-radius:8px;padding:6px 18px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.cen-slots i,.cen-machine.heal .cen-screen,.ar-mon.sparkle::after{animation:none!important}}
+
+/* ===== localidade do grupo ===== */
+.locchip{font:700 14px Rubik,system-ui,sans-serif;background:#1f6f43;color:#fff;border:2px solid #fff4;border-radius:99px;padding:6px 12px;cursor:pointer}
+.locchip[hidden]{display:none}
+.kmap .khere{position:absolute;translate:-50% -100%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.kmap .khere i{width:14px;height:14px;background:#d8232a;border:2px solid #fff;border-radius:50% 50% 50% 0;rotate:-45deg;box-shadow:0 2px 4px #0008;animation:khere 1.2s ease-in-out infinite}
+.kmap .khere b{order:-1;font:700 9px Rubik,system-ui,sans-serif;background:#d8232a;color:#fff;padding:1px 5px;border-radius:5px;white-space:nowrap;margin-bottom:2px}
+@keyframes khere{50%{translate:0 -4px}}
+.lochere{background:#1f6f4333;border-radius:8px;padding:6px 10px}
+.locpanel input{width:100%;box-sizing:border-box}
+/* a viagem */
+.loc-ov{position:fixed;inset:0;z-index:98;background:#000;display:grid;place-items:center;overflow:hidden;cursor:pointer;font-family:"Pixelify Sans",system-ui,sans-serif}
+.loc-ov[hidden]{display:none}
+.loc-ov.in{animation:locFade .5s ease}@keyframes locFade{from{opacity:0}}
+.loc-ov.out{opacity:0;transition:opacity .45s}
+.loc-map{position:absolute;left:50%;top:50%;width:max(min(160vw,1600px),215vh);aspect-ratio:4/3;--x:50;--y:50;transform:translate(calc(var(--x) * -1%),calc(var(--y) * -1%)) scale(1);transform-origin:calc(var(--x) * 1%) calc(var(--y) * 1%);transition:transform 1.9s cubic-bezier(.5,0,.3,1),filter .6s;filter:brightness(.55) saturate(.8)}
+.loc-ov.go .loc-map{filter:brightness(.9) saturate(1)}
+.loc-ov.arrive .loc-map{filter:brightness(.45) blur(1px)}
+.loc-map img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.loc-map svg{position:absolute;inset:0;width:100%;height:100%}
+.loc-map line{stroke:#fff;stroke-width:.5;stroke-dasharray:1.2 1;opacity:.9}
+.loc-dot{position:absolute;translate:-50% -50%;width:1.4%;aspect-ratio:1;border-radius:50%;border:2px solid #fff}
+.loc-dot.from{background:#888}.loc-dot.to{background:#d8232a;box-shadow:0 0 0 0 #d8232a;animation:locPulse 1.2s infinite}
+@keyframes locPulse{70%{box-shadow:0 0 0 18px #d8232a00}}
+.loc-trav{position:absolute;translate:-50% -90%;font-size:clamp(26px,3vw,40px);transition:left 1.9s cubic-bezier(.5,0,.3,1),top 1.9s cubic-bezier(.5,0,.3,1);filter:drop-shadow(0 3px 2px #0009)}
+/* a placa do lugar, como nos jogos de portátil */
+.loc-sign{position:absolute;left:clamp(10px,3vw,40px);top:clamp(10px,3vh,40px);min-width:min(80vw,420px);background:#f8f0d8;border:5px solid #5a3c22;border-radius:6px;box-shadow:inset 0 0 0 3px #c8a060,inset 0 0 0 6px #f8f0d8,0 10px 30px #000a;padding:14px 22px 16px;color:#3a2814;translate:0 -160%;transition:translate .55s cubic-bezier(.2,1.3,.4,1)}
+.loc-sign::before,.loc-sign::after{content:"";position:absolute;top:-14px;width:8px;height:14px;background:#5a3c22}
+.loc-sign::before{left:20%}.loc-sign::after{right:20%}
+.loc-sign small{display:block;font-size:clamp(13px,1.6vw,17px);letter-spacing:.12em;text-transform:uppercase;color:#7a5a32}
+.loc-sign b{display:block;font-size:clamp(26px,4.4vw,48px);line-height:1.1;text-shadow:2px 2px 0 #d8c8a0}
+.loc-ov.arrive .loc-sign{translate:0 0}
+.loc-note{position:absolute;left:50%;bottom:clamp(20px,8vh,80px);translate:-50% 20px;opacity:0;width:min(90vw,720px);margin:0;background:#284858;color:#fff;border:4px solid #c8a858;border-radius:10px;padding:14px 20px;font-size:clamp(17px,2vw,22px);text-shadow:2px 2px 0 #0006;transition:all .5s .4s}
+.loc-ov.arrive .loc-note{opacity:1;translate:-50% 0}
+.loc-skip{position:absolute;right:14px;bottom:10px;margin:0;color:#fff8;font-size:13px}
+@media(prefers-reduced-motion:reduce){.loc-map,.loc-trav,.loc-sign{transition:none}.loc-dot.to,.kmap .khere i{animation:none}}
+
+/* contraste: o fundo com imagens claras ganha uma sombra, e o topo um fundo escuro atrás do texto */
+.bgslides::after{content:"";position:absolute;inset:0;background:linear-gradient(#000000b0,#00000055 28%,#00000033 60%,#00000066)}
+#ttl,.lead{text-shadow:0 2px 0 #0b1a28,0 0 12px #000c,2px 2px 0 #0b1a28}
+.lead{background:#0b1a28a8;border-radius:10px;padding:8px 12px;box-sizing:border-box;width:fit-content;max-width:min(1200px,calc(100% - 24px))}
+.kmap .kc b{color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}

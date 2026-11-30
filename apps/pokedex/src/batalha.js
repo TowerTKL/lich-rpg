@@ -29,7 +29,7 @@ const writeO=(p,v)=>FB.writeOpen(p,v).catch(()=>toast('Não deu para salvar. Con
 
 /* ---------- jornada ---------- */
 C.journal=(t,k,tx)=>{if(!t||!C.canEdit())return;writeM(`hist/${t}/h${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`,{k,tx,t:Date.now()})};
-const ICON={cap:'🔴',ins:'🏅',evo:'✨',tro:'🔁',bat:'⚔️',cen:'🏥'};
+const ICON={cap:'🔴',ins:'🏅',evo:'✨',tro:'🔁',bat:'⚔️',cen:'🏥',loc:'📍'};
 
 /* ---------- evolução (animação para todos) ---------- */
 const eo=document.createElement('div');eo.className='evoov';eo.hidden=true;eo.setAttribute('role','dialog');eo.setAttribute('aria-live','polite');document.body.appendChild(eo);

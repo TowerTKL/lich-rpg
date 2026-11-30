@@ -31,6 +31,7 @@ export const SFX={
  lose(){[392,349,330,262].forEach((f,i)=>tone(f,i*.22,.2,{type:'triangle',vol:.06}))},
  shine(){[1568,2093,2637,2093,2637,3136].forEach((f,i)=>tone(f,i*.07,.09,{type:'triangle',vol:.045}))},
  centro(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.16,.15,{type:'triangle',vol:.06}));tone(1568,1.15,.5,{type:'triangle',vol:.05})},
+ local(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,.14,{type:'square',vol:.04}))},
  ping(){tone(1760,0,.08,{type:'triangle',vol:.05})},
  menu(){tone(1800,0,.03,{vol:.035})},
  heal(){[784,988,1175,988,1175,1568].forEach((f,i)=>tone(f,i*.12,.12,{type:'triangle',vol:.06}))},

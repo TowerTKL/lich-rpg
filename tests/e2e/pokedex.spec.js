@@ -206,6 +206,26 @@ test('Pokédex: Pokémon sem Vida, pedido de Centro Pokémon e shiny capturado',
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem', async ({ browser }) => {
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ana', '1234');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await m.bringToFront(); await m.click('.keys [data-t=mapa]');
+  await m.selectOption('#locto', 'Mt. Moon'); await m.selectOption('#locby', 'bike'); await m.fill('#locnote', 'Um eco estranho vem da caverna.'); await m.click('#locgo');
+  await expect(a.locator('.loc-ov')).toBeVisible();
+  await expect(a.locator('.loc-sign b')).toHaveText('Mt. Moon');
+  await expect(a.locator('.loc-note')).toContainText('eco estranho');
+  await expect(a.locator('.locchip')).toContainText('Mt. Moon');
+  await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
+  await expect(a.locator('.kmap .khere')).toBeVisible();
+  await m.click('.keys [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');

@@ -354,7 +354,7 @@ export function installArena(C) {
      <div id="ar_trein"><label for="arnm">Nome do treinador</label><input id="arnm" maxlength="30" placeholder="Ex.: Líder Brock"><label for="artm">Pokémon do treinador (um por linha ou separados por vírgula)</label><textarea id="artm" rows="3" placeholder="Geodude 12&#10;Onix 14"></textarea></div>
      <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
      <label class="arp" id="ar_shw"><input type="checkbox" id="arsh"> ✦ Shiny (brilhante, raro)</label>
-     <label for="arter">Terreno</label><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+     <label for="arter">Terreno</label><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}" ${C.locTerrain && C.locTerrain() === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
      <button type="button" class="main" id="argo">⚔️ Começar a batalha</button>
      <p class="note">A tela de batalha abre para todos. Cada jogador escolhe LUTAR, MOCHILA, POKÉMON ou FUGIR no próprio celular, na ordem da Agilidade, e o seu aparelho rola os dados. Você controla o adversário e escolhe o alvo de cada ataque do BOSS.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
   };

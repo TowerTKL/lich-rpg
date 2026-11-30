@@ -1,5 +1,18 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, meio-dia: mudança de lugar e contraste
+
+- **Lugar do grupo:**
+  - O Mestre leva o grupo para uma cidade ou rota pela aba Mapa, escolhendo como viajam (a pé, de bicicleta, voando, surfando, de barco ou de trem) e uma frase de chegada.
+  - Todos veem a viagem pelo mapa de Kanto e a placa com o nome do lugar.
+  - No mapa aparece "Vocês estão aqui", e o topo mostra 📍 com o lugar atual.
+  - O Mato rola nesse lugar, e a batalha já sugere o cenário que combina com ele.
+- **Contraste:**
+  - O fundo da Pokédex ganhou uma sombra, e o texto do topo um fundo escuro, para ler sobre as imagens claras.
+  - Os textos das janelas vermelhas ficaram brancos.
+  - O tema claro do Mundário ganhou cores mais escuras (destaque, rótulos, tons, avisos).
+  - Novo teste automático de contraste (axe) na Pokédex, no Mundário (escuro e claro), no Grimório e no site.
+
 ## 30/11/2026, tarde: Centro Pokémon, Vida à vista e shiny
 
 - **Minha equipe:** uma faixa sempre visível no topo da Pokédex do jogador, com a Vida de cada Pokémon.
