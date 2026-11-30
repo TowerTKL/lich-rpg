@@ -9,6 +9,16 @@ async function entrarJogador(pg, nome, pin) {
   await expect(pg.locator('#tmodal')).toBeHidden();
 }
 
+async function cadastrar(m, nome, pin) {
+  await m.click('#gbtn'); await expect(m.locator('#gnome')).toBeVisible();
+  const existe = () => m.locator('#tgt option', { hasText: nome }).count();
+  await expect.poll(async () => {
+    if (!(await existe())) { await m.fill('#gnome', nome); await m.fill('#gpin', pin); await m.evaluate(() => document.getElementById('gadd').requestSubmit()); await m.waitForTimeout(1500); }
+    return existe();
+  }, { timeout: 25000 }).toBeGreaterThan(0);
+  await m.click('#gclose');
+}
+
 test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) => {
   test.setTimeout(300_000);
   const ctx = await novoContexto(browser);
@@ -19,16 +29,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   // treinadores
   for (const [nome, pin] of [['Ana', '1234'], ['Bia', '5678']]) {
-    await m.click('#gbtn'); await expect(m.locator('#gnome')).toBeVisible();
-    // em máquina lenta a janela ainda pode estar abrindo: repete até o cadastro aparecer
-    await expect.poll(async () => {
-      if (!(await m.locator('#gerr').textContent()).includes('Cadastrado: ' + nome)) {
-        await m.fill('#gnome', nome); await m.fill('#gpin', pin);
-        await m.evaluate(() => document.getElementById('gadd').requestSubmit()); await m.waitForTimeout(1200);
-      }
-      return m.locator('#gerr').textContent();
-    }, { timeout: 25000 }).toContain('Cadastrado: ' + nome);
-    await m.click('#gclose');
+    await cadastrar(m, nome, pin);
   }
   const ids = await m.evaluate(() => Object.fromEntries([...document.querySelectorAll('#tgt option')].map(o => [o.textContent, o.value])));
   // registro: Ana tem Pikachu e Bulbasaur; Bia tem Charmander
@@ -103,8 +104,7 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
   await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
-  await m.click('#gbtn'); await m.fill('#gnome', 'Ana'); await m.fill('#gpin', '1234'); await m.evaluate(() => document.getElementById('gadd').requestSubmit());
-  await expect(m.locator('#gerr')).toContainText('Cadastrado'); await m.click('#gclose');
+  await cadastrar(m, 'Ana', '1234');
   const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
   await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
   await m.click('.keys [data-t=trein]'); for (let i = 0; i < 5; i++) await m.click('[data-bag="mb"][data-d="1"]');
@@ -137,9 +137,7 @@ test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => 
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   const ids = {}, pags = {};
   for (const [nome, pin, n] of [['Ana', '1234', '25'], ['Bia', '5678', '4']]) {
-    await m.click('#gbtn'); await expect(m.locator('#gnome')).toBeVisible();
-    await expect.poll(async () => { if (!(await m.locator('#gerr').textContent()).includes('Cadastrado: ' + nome)) { await m.fill('#gnome', nome); await m.fill('#gpin', pin); await m.evaluate(() => document.getElementById('gadd').requestSubmit()); await m.waitForTimeout(1200); } return m.locator('#gerr').textContent(); }, { timeout: 25000 }).toContain('Cadastrado: ' + nome);
-    await m.click('#gclose');
+    await cadastrar(m, nome, pin);
     ids[nome] = await m.locator('#tgt option', { hasText: nome }).getAttribute('value'); await m.selectOption('#tgt', ids[nome]);
     await m.fill('#q', n); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
   }
@@ -168,6 +166,43 @@ test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => 
   expect(bat.log.some(l => l.fx && l.fx.s === 'p0' && /usou/.test(l.tx))).toBe(true);
   expect(bat.log.some(l => l.fx && l.fx.s === 'p1' && /usou/.test(l.tx))).toBe(true);
   expect(bat.log.some(l => l.fx && l.fx.s === 'B' && l.fx.d === 'p0')).toBe(true);
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: Pokémon sem Vida, pedido de Centro Pokémon e shiny capturado', async ({ browser }) => {
+  test.setTimeout(200_000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ricardo', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ricardo' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '1'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
+  await m.click('.keys [data-t=trein]'); await m.click('[data-bag="mb"][data-d="1"]');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ricardo', '1234');
+  await a.click('.keys [data-t=trein]'); if (await a.locator('[data-toteam="1"]').count()) await a.locator('[data-toteam="1"]').click();
+  await expect(a.locator('.myteam .mt-m')).toHaveCount(1);
+  // o Bulbasaur perde toda a Vida (o Mestre ajusta), e o jogador vê na hora
+  await m.evaluate(id => fetch('https://pokedex-lich-default-rtdb.firebaseio.com/pkx/hp/' + id + '/1.json?auth=TOK', { method: 'PUT', body: '0' }), id);
+  await expect(a.locator('.myteam .mt-m.ko')).toContainText('Sem Vida');
+  await expect(a.locator('.myteam .mt-warn')).toContainText('sem Vida');
+  await a.click('.mt-ask'); await expect(a.locator('.mt-ok')).toBeVisible();
+  await expect(m.locator('.cen-req')).toContainText('Ricardo');
+  await m.click('.cen-req [data-cure]');
+  await expect(a.locator('.cen-ov')).toBeVisible(); await expect(a.locator('.cen-tx')).toContainText('Vida cheia', { timeout: 15000 });
+  await expect(a.locator('.myteam .mt-m.ko')).toHaveCount(0);
+  await a.click('.cen-close');
+  // Pikachu shiny selvagem capturado com Master Ball
+  await m.click('.keys [data-t=cap]'); await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Pikachu'); await m.fill('#arv', '5'); await m.check('#arsh'); await m.click('#argo');
+  await expect(a.locator('.ar-hud.foe')).toContainText('✦');
+  for (let i = 0; i < 6; i++) {
+    const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
+    if (bat.turn === 'B') { const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
+    else { const b = a.locator('.cmd[data-m="bag"]'); if (await b.count()) { await b.click(); await a.click('.ar-over .bgi.i-mb'); } }
+    await m.waitForTimeout(2000);
+  }
+  await expect.poll(async () => (await banco(m)).pkx?.trainers?.[id]?.sh?.[25] || (await banco(m)).pkx?.trainers?.[id]?.sh?.['25'], { timeout: 20000 }).toBe(1);
   expect(ctx.erros).toEqual([]);
 });
 

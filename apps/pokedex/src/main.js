@@ -2,6 +2,7 @@ import './style.css';
 import {installExtras} from './extras.js';
 import {installBattle} from './batalha.js';
 import {installArena} from './arena.js';
+import {installCentro} from './centro.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
 import {pokeImg,KANTO,POSTER} from '@assets';
@@ -17,6 +18,8 @@ const T=Object.keys(TC),P=D.P,$=id=>document.getElementById(id);
 const byN=n=>P.find(p=>p.nm==n),byNo=n=>P[n-1];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=pokeImg;
+/* shiny: a mesma imagem com outra paleta (cor fixa por espécie) */
+const shHue=n=>40+(n*67)%280;const shStyle=n=>`--shue:${shHue(n)}deg`;
 const chip=t=>`<span class="chip" style="background:${TC[t]}">${esc(t)}</span>`;
 const st=(p,L)=>{const[h,a,d,sa,sd,sp]=p.b;return{vida:Math.floor(2*h*L/100)+L+10,FOR:1+Math.floor(a/25)+Math.floor(L/10),INT:1+Math.floor(sa/25)+Math.floor(L/10),VIG:1+Math.floor(d/25),AGI:1+Math.floor(sp/25),HAB:Math.max(1,Math.floor(L/5)),CD:10+Math.floor((d+sd)/50)+Math.floor(L/10)}};
 const mult=(t,defs)=>defs.reduce((m,d)=>m*((D.E[t]||{})[d]??1),1);
@@ -91,7 +94,7 @@ const spMod=n=>Math.round((255-XX[n].cr)/255*10);
 const xpAt=(g,lv)=>((XD.XP[g]||[])[lv]||0);
 const SORTS=[['Número',x=>x.n],['Nome',null],['Vida (PS)',x=>-x.b[0]],['Ataque',x=>-x.b[1]],['Defesa',x=>-x.b[2]],['Ataque especial',x=>-x.b[3]],['Velocidade',x=>-x.b[5]],['Total dos atributos',x=>-x.b.reduce((a,b)=>a+b,0)],['Mais fácil de capturar',x=>-XX[x.n].cr]];
 function sortP(a){const o=SORTS[+load('dexO')||0]||SORTS[0];const kn=a.filter(x=>known(x.n)),un=a.filter(x=>!known(x.n));if(o[0]=='Nome')kn.sort((x,y)=>x.nm.localeCompare(y.nm));else kn.sort((x,y)=>o[1](x)-o[1](y)||x.n-y.n);return o[0]=='Número'?a:kn.concat(un)}
-const H={onMato(){},capExtra:()=>'',bindCap(){},trainerExtra:()=>'',rosterExtra:()=>'',bindTrainer(){}};
+const H={monInfo:()=>null,onMato(){},capExtra:()=>'',bindCap(){},trainerExtra:()=>'',rosterExtra:()=>'',bindTrainer(){}};
 const V={},SCR={};const LEG=[144,145,146,150,151];
 V.dados=p=>{const s=st(p,L),lab=['PS','Ataque','Defesa','At. esp.','Def. esp.','Veloc.'];
  return `<h2>Ficha no nível ${L}</h2><div class="scroll">${statRow(s)}</div><p class="sub" style="margin:14px 0 6px">Base do jogo original (soma ${p.b.reduce((a,b)=>a+b,0)})</p>${p.b.map((v,i)=>`<div class="sb"><span>${lab[i]}</span><b><i style="width:${Math.min(100,v/1.6)}%"></i></b><span class="n">${v}</span></div>`).join('')}<p class="note">${p.ev?'Evolui: '+esc(p.ev)+'. ':''}Na mesa, a Defesa do token é a CD.</p>${isP()?'':(()=>{const x=XX[p.n],nx=Math.min(100,L+1),need=xpAt(x.gr,nx)-xpAt(x.gr,L),w=Math.floor(x.bx*L/7);return `<div class="xpbox"><h3 class="th">Experiência <small>(só o Mestre vê)</small></h3><table><tr><td>Ritmo de crescimento</td><td class="n">${{1:'Lento',2:'Médio',3:'Rápido',4:'Médio-lento'}[x.gr]}</td></tr><tr><td>Experiência total no nível ${L}</td><td class="n">${xpAt(x.gr,L).toLocaleString('pt-BR')}</td></tr><tr><td>Falta para o nível ${nx}</td><td class="n">${need.toLocaleString('pt-BR')}</td></tr><tr><td>Quem derrota ${esc(p.nm)} nível ${L} ganha</td><td class="n">${w.toLocaleString('pt-BR')} (de treinador: ${Math.floor(w*1.5).toLocaleString('pt-BR')})</td></tr></table><p class="note">Conta dos jogos originais, só como referência. Quem decide quando o Pokémon sobe é você.</p></div>`})()}`};
@@ -122,13 +125,14 @@ const BADGE=[['Rocha','Brock','#9c8a5a','M12 3l8 5v8l-8 5-8-5V8z'],['Cascata','M
 const badgeSvg=(b,on)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b[3]}" fill="${on?b[2]:'#0000'}" stroke="${on?'#1a1a1a':'#8a8a8a'}" stroke-width="1.4" stroke-dasharray="${on?'':'2 2'}"/></svg>`;
 async function setTeam(id,k,n){const eq=teamOf(id).slice();if(n&&eq.includes(n)&&eq.indexOf(n)!==k){toast('Esse Pokémon já está na equipe.');render();return}eq[k]=n;const nx=eq.filter(Boolean).slice(0,6);
  if(FBMODE){EQP[id]=nx;render();try{await FB.writeOpen('eqp/'+id,nx.length?nx:null)}catch(e){toast('Não deu para salvar a equipe. Confira a internet.')}}else{TR[id].eq=nx;render();await saveTr(id)}}
-async function saveTr(id){const x=TR[id];if(!x)return;saveCache();if(db){try{await db.doc('trainers/'+id).set({nome:x.nome,salt:x.salt,pinh:x.pinh,ins:x.ins|0,eq:x.eq||[],lvs:x.lvs||{}})}catch(e){toast('Não deu para salvar agora. Tente de novo.')}}}
+async function saveTr(id){const x=TR[id];if(!x)return;saveCache();if(db){try{await db.doc('trainers/'+id).set({nome:x.nome,salt:x.salt,pinh:x.pinh,ins:x.ins|0,eq:x.eq||[],lvs:x.lvs||{},sh:x.sh||{}})}catch(e){toast('Não deu para salvar agora. Tente de novo.')}}}
 const capOf=id=>Object.entries(TREG[id]||{}).filter(([n,s])=>s==2).map(([n])=>+n).sort((a,b)=>a-b);
 let EQP={};const teamOf=id=>(EQP[id]||(TR[id]&&TR[id].eq)||[]).filter(n=>n>=1&&n<=151).slice(0,6);
 function trCard(id,edit,tedit){if(tedit===undefined)tedit=edit;const x=TR[id],ins=x.ins|0,eq=teamOf(id),caps=capOf(id),nb=BADGE.filter((b,i)=>ins>>i&1).length;
  const bl=BADGE.map((b,i)=>{const on=!!(ins>>i&1);return edit?`<button type="button" class="bdg" data-b="${i}" aria-pressed="${on}" title="Insígnia ${b[0]} (${b[1]})">${badgeSvg(b,on)}<span>${b[0]}</span></button>`:`<span class="bdg ${on?'':'off'}" title="Insígnia ${b[0]} (${b[1]})">${badgeSvg(b,on)}<span>${b[0]}</span></span>`}).join('');
- const slots=[0,1,2,3,4,5].map(k=>{const n=eq[k];if(tedit){return `<label class="slot"><span class="sr">Vaga ${k+1}</span>${n?`<button type="button" class="op" data-n="${n}" title="Abrir ${esc(byNo(n).nm)}"><img src="${img(n)}" alt=""></button><span class="nv">${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>`:'<span class="unk">·</span>'}<select data-k="${k}"><option value="">—</option>${caps.map(c=>`<option value="${c}" ${c==n?'selected':''}>${esc(byNo(c).nm)}</option>`).join('')}</select></label>`}
-  return n?`<button type="button" class="slot" data-n="${n}"><img src="${img(n)}" alt=""><span>${esc(byNo(n).nm)}</span><span class="nv">${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span></button>`:`<span class="slot empty"><span class="unk">·</span><span>vaga</span></span>`}).join('');
+ const slots=[0,1,2,3,4,5].map(k=>{const n=eq[k];if(tedit){return `<label class="slot"><span class="sr">Vaga ${k+1}</span>${n?(()=>{const mi=H.monInfo(id,n),sh=(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;return `<button type="button" class="op${mi&&mi.hp<=0?' ko':''}" data-n="${n}" title="Abrir ${esc(byNo(n).nm)}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"></button><span class="nv">${sh?'✦ ':''}${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}`})():'<span class="unk">·</span>'}<select data-k="${k}"><option value="">—</option>${caps.map(c=>`<option value="${c}" ${c==n?'selected':''}>${esc(byNo(c).nm)}</option>`).join('')}</select></label>`}
+  const mi=n&&H.monInfo(id,n),sh=n&&(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;
+  return n?`<button type="button" class="slot${mi&&mi.hp<=0?' ko':''}" data-n="${n}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"><span>${sh?'✦ ':''}${esc(mi?mi.nm:byNo(n).nm)}</span><span class="nv">${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}</button>`:`<span class="slot empty"><span class="unk">·</span><span>vaga</span></span>`}).join('');
  return `<h2>${esc(x.nome)}</h2><p class="sub" style="margin-top:0">${nb} de 8 insígnias · ${caps.length} Pokémon capturados</p><h3 class="th">Insígnias</h3><div class="bdgs">${bl}</div><h3 class="th">Equipe</h3><div class="team">${slots}</div>${!isP()&&FBMODE?'<p class="note">Só o jogador monta e muda a equipe, no aparelho dele. Aqui você vê como ela está.</p>':''}${tedit&&!caps.length?(isP()?'<p class="note">Assim que você capturar Pokémon, eles aparecem aqui para montar a sua equipe.</p>':'<p class="note">A equipe só aceita Pokémon que este treinador já capturou. Marque “Capturado” para ele primeiro.</p>'):''}${tedit&&isP()&&caps.length?'<p class="note">Monte a sua equipe com até 6 dos Pokémon que você já capturou. O Mestre vê na hora.</p>':''}${edit?'<p class="note">Clique numa insígnia para dar ou tirar. Para mudar o nível de um Pokémon dele, abra o Pokémon (toque na imagem) e use − e + embaixo: com este treinador escolhido, o nível fica salvo para ele. Tudo aparece para o jogador.</p>':''}${H.trainerExtra(id,isP()?false:edit)}`}
 V.trein=p=>{const ids=Object.keys(TR).sort((a,b)=>TR[a].nome.localeCompare(TR[b].nome));
  if(isP()){if(ME&&TR[ME])return trCard(ME,false,FBMODE);return `<h2>Treinador</h2><p>Entre com o seu nome e PIN para ver as suas insígnias e a sua equipe.</p>`}
@@ -170,7 +174,8 @@ function render(){syncLevel();const p=byNo(cur);const g=isP()?gate(p):null;out.i
  if(tab=='mapa'){$('scrx').querySelectorAll('.loc').forEach(g=>{g.onclick=()=>{save('dexMap',g.dataset.m);render()}})}
  if(tab=='trein'){const id=curT();if(!isP()&&TR[id]&&canEdit()){out.querySelectorAll('.bdg[data-b]').forEach(b=>b.onclick=async()=>{TR[id].ins=(TR[id].ins|0)^(1<<+b.dataset.b);if(TR[id].ins>>(+b.dataset.b)&1){X.SFX&&X.SFX.badge();X.journal&&X.journal(id,'ins','Ganhou a Insígnia '+BADGE[+b.dataset.b][0]+' ('+BADGE[+b.dataset.b][1]+')')}render();await saveTr(id)});if(!FBMODE)out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(id,+s.dataset.k,+s.value||0))}
  if(tab=='trein'&&isP()&&FBMODE&&ME&&TR[ME]){out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(ME,+s.dataset.k,+s.value||0))}
- if(tab=='trein')H.bindTrainer(isP()?ME:curT());}
+ if(tab=='trein')H.bindTrainer(isP()?ME:curT());
+ H.afterRender&&H.afterRender();}
  if(tab=='mato'){$('rt').onchange=e=>save('dexR',e.target.value);$('bu').onchange=e=>save('dexB',e.target.value);
   $('rmato').onclick=()=>{const R=D.R[+$('rt').value],nat=r(100),bu=Math.max(0,Math.min(10,+$('bu').value||0)),v=nat==100?100:Math.min(99,nat+bu);
    const col=v==100?0:v<=45?0:v<=75?1:v<=92?2:v<=97?3:4,nm=R[2][col],[lo,hi]=R[1].split('–').map(Number),lv=col==4?hi:lo+Math.floor(Math.random()*(hi-lo+1)),q=byN(nm);
@@ -368,7 +373,7 @@ async function boot(){
  const fin=m=>{if(!m.fromCache){clearTimeout(timer);syncS='ok'}};
  db.collection('dex').onSnapshot(snap=>{const prev={...REG},nx={};snap.docs.forEach(x=>{const v=(x.data()||{}).s;const n=+x.id;if((v===1||v===2)&&n>=1&&n<=151)nx[n]=v});
    fin(snap.metadata);GROUP=nx;const f=!got.dex;got.dex=1;after(prev,f||first)},err=>{clearTimeout(timer);syncS='err';syncUI()});
- db.collection('trainers').onSnapshot(snap=>{const prev={...REG},nx={};snap.docs.forEach(x=>{const d=x.data()||{};if(typeof d.nome=='string'&&typeof d.pinh=='string')nx[x.id]={nome:d.nome.slice(0,24),salt:String(d.salt||''),pinh:d.pinh,ins:(+d.ins||0)&255,eq:Array.isArray(d.eq)?d.eq.filter(x=>x!=null).map(Number).filter(n=>n>=1&&n<=151).slice(0,6):[],lvs:Object.fromEntries(Object.entries(arr2obj(d.lvs)).map(([k,v])=>[+k,Math.round(+v)]).filter(([k,v])=>k>=1&&k<=151&&v>=1&&v<=100))}});
+ db.collection('trainers').onSnapshot(snap=>{const prev={...REG},nx={};snap.docs.forEach(x=>{const d=x.data()||{};if(typeof d.nome=='string'&&typeof d.pinh=='string')nx[x.id]={nome:d.nome.slice(0,24),salt:String(d.salt||''),pinh:d.pinh,ins:(+d.ins||0)&255,eq:Array.isArray(d.eq)?d.eq.filter(x=>x!=null).map(Number).filter(n=>n>=1&&n<=151).slice(0,6):[],lvs:Object.fromEntries(Object.entries(arr2obj(d.lvs)).map(([k,v])=>[+k,Math.round(+v)]).filter(([k,v])=>k>=1&&k<=151&&v>=1&&v<=100)),sh:Object.fromEntries(Object.entries(arr2obj(d.sh)).filter(([k,v])=>v&&+k>=1&&+k<=151).map(([k])=>[+k,1]))}});
    fin(snap.metadata);TR=nx;got.tr=1;after(prev,true)},()=>{});
  if(FBMODE)FB.stream('eqp',s=>{const o={};for(const[k,v]of Object.entries(s&&typeof s=='object'?s:{}))o[k]=Object.values(arr2obj(v)).map(Number).filter(n=>n>=1&&n<=151).slice(0,6);EQP=o;if(tab=='trein'&&!document.activeElement?.matches?.('select[data-k]'))render()},()=>{});
  db.collection('reg').onSnapshot(snap=>{const prev={...REG},nx={};snap.docs.forEach(x=>{const R=decReg((x.data()||{}).r);if(R)nx[x.id]=R});for(const k in nx)if((wpend[k]||wdirty[k])&&TREG[k])nx[k]=TREG[k];
@@ -390,9 +395,9 @@ lvl.value=L;applyMode();boot();
  const zoom=()=>{if(innerWidth<=700){dex.style.zoom='';return}const cs=getComputedStyle(document.body),avail=document.documentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);dex.style.zoom=Math.min(1,avail/1160).toFixed(4)};
  zoom();fit();addEventListener('resize',()=>{zoom();fit()});openDex(true);
 }
-const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,
+const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,shStyle,
  FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
  MV,XX,knownIdx,mult,SPEC:D.S,P,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
-installExtras(X);installBattle(X);installArena(X);
+installExtras(X);installBattle(X);installArena(X);installCentro(X);
 
 }

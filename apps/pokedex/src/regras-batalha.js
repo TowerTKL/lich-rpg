@@ -67,7 +67,7 @@ export function newBattle(C, { P, A, B, kind, ter = 'grama', capB = 3 }) {
   const bat = { id: 'b' + Date.now().toString(36), st: 'on', kind, ter, round: 1, need: [], end: null, P, B, capB, lc: Date.now(), t: Date.now(), log: [] };
   const b0 = act(B);
   if (kind === 'boss') { B.boss = true; B.team.forEach(x => { x.boss = true; }); }
-  push(bat, kind === 'boss' ? `${B.nm || b0.nm} apareceu! É um BOSS!` : kind === 'trein' ? `${B.nm} quer batalhar!` : `Um ${b0.nm.replace(/ selvagem$/, '')} selvagem apareceu!`, { k: 'in', s: 'B' });
+  push(bat, kind === 'boss' ? `${B.nm || b0.nm}${b0.sh ? ' ✦ brilhante' : ''} apareceu! É um BOSS!` : kind === 'trein' ? `${B.nm} quer batalhar!` : `Um ${b0.nm.replace(/ selvagem$/, '')} selvagem${b0.sh ? ' ✦ brilhante' : ''} apareceu!`, { k: 'in', s: 'B' });
   if (kind === 'trein') push(bat, `${B.nm} enviou ${b0.nm}!`, { k: 'out', s: 'B' });
   P.forEach((p, j) => push(bat, P.length > 1 ? `${p.nm}: vai, ${act(p).nm}!` : `Vai, ${act(p).nm}!`, { k: 'out', s: 'p' + j }));
   bat.ord = roundOrder(C, bat); bat.k = 0; bat.turn = bat.ord[0];
@@ -159,7 +159,7 @@ export function step(C, bat, ac, rnd = Math.random) {
       const f = act(b.B), cr = captureRoll(C, f, it, b.capB ?? 3, rnd);
       fx.push({ k: 'bag', t: me.t, it, d: -1 });
       push(b, `${me.nm} usou ${BALLS[it][0]}!`, { k: 'ball', s: side, it, ok: cr.ok, shakes: cr.shakes, roll: cr.bonus === 0 && cr.ok ? 'Master Ball' : `d20 ${cr.r} + ${cr.bonus} contra ${cr.dc}` });
-      if (cr.ok) { b.st = 'fim'; b.end = 'cap'; b.capBy = side; push(b, `Peguei! ${f.nm.replace(/ selvagem$/, '')} foi capturado por ${me.nm}!`, { k: 'cap' }); fx.push({ k: 'cap', t: me.t, n: f.n, lv: f.lv }); }
+      if (cr.ok) { b.st = 'fim'; b.end = 'cap'; b.capBy = side; push(b, `Peguei! ${f.nm.replace(/ selvagem$/, '')} foi capturado por ${me.nm}!`, { k: 'cap' }); fx.push({ k: 'cap', t: me.t, n: f.n, lv: f.lv, ...(f.sh ? { sh: 1 } : {}) }); }
       else if (cr.flee) { b.st = 'fim'; b.end = 'fuga'; push(b, 'Ah, não! O Pokémon escapou e fugiu!', { k: 'flee', s: 'B' }); }
       else { push(b, ['Ah, não! O Pokémon escapou!', 'Quase! Estava quase lá!', 'Droga! Foi por pouco!'][cr.shakes] || 'Escapou!'); advance(C, b); }
       return done();

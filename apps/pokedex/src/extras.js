@@ -26,8 +26,8 @@ const tname=t=>(C.TR()[t]||{}).nome||'?';
 /* usado pela tela de batalha */
 C.bagOf=bagOf;
 C.setBag=async(t,b)=>{S.bag[t]=b;await FB.write('bag/'+t,b)};
-C.registerCapture=async(t,n,lv)=>{const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(n).nm+' (nível '+lv+')');
- const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};if(!tr.lvs[n]){tr.lvs[n]=lv;await C.saveTr(t)}}C.render()};
+C.registerCapture=async(t,n,lv,sh)=>{const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(n).nm+(sh?' ✦ shiny':'')+' (nível '+lv+')');
+ const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};let ch=false;if(!tr.lvs[n]){tr.lvs[n]=lv;ch=true}if(sh){tr.sh={...(tr.sh||{}),[n]:1};ch=true}if(ch)await C.saveTr(t)}C.render()};
 
 /* ---------- encontro ao vivo: tela sobreposta ---------- */
 const ov=document.createElement('div');ov.className='liveov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-live','polite');
@@ -96,8 +96,8 @@ C.hooks.bindCap=()=>{
   try{
    if(!free){const b=bagOf(t);if(b[bk]>0){b[bk]--;S.bag[t]=b;await FB.write('bag/'+t,b)}}
    await FB.write('live',{...L,st:'bola',ball:bk,by:t,shakes,ok:ok?1:0,flee:flee?1:0,t:Date.now()});
-   if(ok){await wait(3600);const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][L.n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(L.n).nm+' (nível '+L.lv+')');
-    const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};if(!tr.lvs[L.n]){tr.lvs[L.n]=L.lv;await C.saveTr(t)}}
+   if(ok){await wait(3600);const TR=C.TREG();if(!TR[t])TR[t]={};TR[t][L.n]=2;C.saveCache();await C.writeTrainer(t);C.journal&&C.journal(t,'cap','Capturou '+byNo(L.n).nm+(L.sh?' ✦ shiny':'')+' (nível '+L.lv+')');
+    const tr=C.TR()[t];if(tr){tr.lvs={...(tr.lvs||{})};let ch=false;if(!tr.lvs[L.n]){tr.lvs[L.n]=L.lv;ch=true}if(L.sh){tr.sh={...(tr.sh||{}),[L.n]:1};ch=true}if(ch)await C.saveTr(t)}
     C.render()}
    if(flee){await wait(3000);await FB.write('live',null).catch(()=>{})}
   }catch(e){toast('Não deu para registrar a jogada. Confira a conexão.')}
@@ -149,7 +149,7 @@ C.hooks.bindTrainer=id=>{
    try{await FB.writeOpen('trade/'+k,v);toast('Troca proposta. Agora o outro treinador precisa aceitar.')}catch(e){toast('Não deu para propor a troca.')}}}
  root.querySelectorAll('[data-tr]').forEach(bt=>bt.onclick=async()=>{const k=bt.dataset.tr,x=S.trade[k];if(!x)return;const v={...x,st:bt.dataset.st,t:Date.now()};S.trade[k]=v;C.render();try{await FB.writeOpen('trade/'+k,v)}catch(e){toast('Não deu para salvar.')}});
  root.querySelectorAll('[data-ok]').forEach(bt=>bt.onclick=()=>approve(bt.dataset.ok));
- const cen=$('centro');if(cen)cen.onclick=async()=>{try{await FB.write('hp',null);S.hp={};SFX.heal();toast('Centro Pokémon: todos curados!');C.render()}catch(e){toast('Não deu para curar agora.')}};
+ const cen=$('centro');if(cen)cen.onclick=async()=>{if(C.centro){S.hp={};await C.centro('todos');C.render();return}try{await FB.write('hp',null);S.hp={};SFX.heal();toast('Centro Pokémon: todos curados!');C.render()}catch(e){toast('Não deu para curar agora.')}};
 };
 async function approve(k){
  const x=S.trade[k];if(!x||!C.canEdit())return;const TR=C.TREG(),T=C.TR();

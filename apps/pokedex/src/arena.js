@@ -68,7 +68,8 @@ export function installArena(C) {
     const sd = sideOf(b, k), x = sd && sd.team[i]; if (!x) return;
     const el = mon(k), im = el.querySelector('img'), h = hud(k);
     if (im.dataset.n != x.n) { im.src = img(x.n); im.dataset.n = x.n; im.alt = byNo(x.n).nm; }
-    h.querySelector('b').textContent = x.nm; h.querySelector('.ar-lv').innerHTML = `<small>Nv</small>${x.lv}`;
+    im.classList.toggle('shiny', !!x.sh); im.style.cssText = x.sh ? C.shStyle(x.n) : '';
+    h.querySelector('b').textContent = (x.sh ? '✦ ' : '') + x.nm; h.querySelector('.ar-lv').innerHTML = `<small>Nv</small>${x.lv}`;
     h.querySelector('.ar-who').textContent = k === 'B' ? (b.kind === 'boss' ? 'BOSS' : '') : (b.P.length > 1 ? sd.nm : '');
     drawBalls(k, b);
     disp[k] = { i, hp: disp[k] && disp[k].i === i ? disp[k].hp : hp, max: x.max };
@@ -109,8 +110,8 @@ export function installArena(C) {
       const e = queue.shift(), b = S.bat, fast = queue.length > 6 || root.hidden, fx = e.fx || {};
       if (!e.h || !e.h.P) continue;
       try {
-        if (fx.k === 'in') { setSide('B', b, e.ib, e.h.B, true); mon('B').classList.remove('gone'); if (!fast) { await anim(mon('B'), 'enter', 700); SFX.cry && SFX.cry(b.B.team[e.ib].n); } hud('B').classList.remove('gone'); }
-        if (fx.k === 'out') { const k = fx.s; setSide(k, b, idxAt(e, k), hpAt(e, k), true); mon(k).classList.remove('gone', 'ko'); hud(k).classList.remove('gone'); if (!fast) { SFX.ballOut && SFX.ballOut(); await anim(mon(k), 'sendout', 600); SFX.cry && SFX.cry(sideOf(b, k).team[idxAt(e, k)].n); } }
+        if (fx.k === 'in') { setSide('B', b, e.ib, e.h.B, true); mon('B').classList.remove('gone'); if (!fast) { await anim(mon('B'), 'enter', 700); SFX.cry && SFX.cry(b.B.team[e.ib].n); if (b.B.team[e.ib].sh) { SFX.shine && SFX.shine(); await anim(mon('B'), 'sparkle', 1100); } } hud('B').classList.remove('gone'); }
+        if (fx.k === 'out') { const k = fx.s; setSide(k, b, idxAt(e, k), hpAt(e, k), true); mon(k).classList.remove('gone', 'ko'); hud(k).classList.remove('gone'); if (!fast) { SFX.ballOut && SFX.ballOut(); await anim(mon(k), 'sendout', 600); SFX.cry && SFX.cry(sideOf(b, k).team[idxAt(e, k)].n); if (sideOf(b, k).team[idxAt(e, k)].sh) { SFX.shine && SFX.shine(); await anim(mon(k), 'sparkle', 1100); } } }
         if (fx.k === 'back') { if (!fast) await anim(mon(fx.s), 'recall', 450); mon(fx.s).classList.add('gone'); }
         await type(e.tx, fast);
         if (!fast) {
@@ -206,7 +207,7 @@ export function installArena(C) {
       const hd = m.querySelector('[data-hide]'); if (hd) hd.onclick = () => q('.ar-x').click();
       return;
     }
-    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && S.bcmd[C.ME()].ts > (b.lc || 0);
+    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && S.bcmd[C.ME()].k !== 'centro' && S.bcmd[C.ME()].ts > (b.lc || 0);
     if (k && !(mk && pend)) {
       const sd = sideOf(b, k), x = act(sd);
       if ((b.need || []).includes(k)) { m.innerHTML = `<div class="ar-ask">${k === 'B' ? esc(sd.nm) + ': próximo Pokémon' : 'Escolha o próximo Pokémon.'}</div>`; over(`<h4>${esc(sd.nm || '')}: quem entra agora?</h4>${teamHTML(sd, { forced: true })}`); }
@@ -225,7 +226,7 @@ export function installArena(C) {
     } else if (mk && pend) m.innerHTML = waitHTML('Comando enviado. O Mestre está resolvendo…');
     else {
       const ks = (b.need || []).length ? b.need : [b.turn], who = ks.map(z => z === 'B' ? act(b.B).nm : sideOf(b, z).nm).join(', ');
-      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t]) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
+      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && S.bcmd[sideOf(b, z).t].k !== 'centro') ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
       else m.innerHTML = waitHTML(`Vez de ${esc(who)}…`);
     }
     bindMenu(k);
@@ -267,7 +268,7 @@ export function installArena(C) {
       for (const f of r.fx) {
         if (f.k === 'hp') await writeM(`hp/${f.t}/${f.n}`, f.v);
         if (f.k === 'bag' && C.bagOf) { const bg = C.bagOf(f.t); bg[f.it] = Math.max(0, (bg[f.it] || 0) + f.d); await C.setBag(f.t, bg).catch(() => { }); }
-        if (f.k === 'cap' && C.registerCapture) await C.registerCapture(f.t, f.n, f.lv).catch(() => toast('Capturado, mas não deu para registrar. Marque na Pokédex.'));
+        if (f.k === 'cap' && C.registerCapture) await C.registerCapture(f.t, f.n, f.lv, f.sh).catch(() => toast('Capturado, mas não deu para registrar. Marque na Pokédex.'));
       }
       const b = r.bat;
       if (b.st === 'fim') {
@@ -279,7 +280,7 @@ export function installArena(C) {
   function checkCmd() {
     const b = S.bat; if (!master() || !b || b.st === 'fim' || busy) return;
     for (const k of pKeys(b)) {
-      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
+      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || c.k === 'centro' || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
       const ok = b.turn === k || ((b.need || []).includes(k) && c.k === 'troca'); if (!ok) continue;
       S.lastCmd[sd.t] = c.ts; writeM('bcmd/' + sd.t, null);
       resolve(k, { k: c.k || 'mv', mv: c.mv, it: c.it, j: c.j }); return;
@@ -352,6 +353,7 @@ export function installArena(C) {
        <div class="row2"><div><label for="arba">Ações por rodada</label><select id="arba"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div><div><label class="arp"><input type="checkbox" id="arbc" checked> Dá para capturar no fim</label></div></div></div>
      <div id="ar_trein"><label for="arnm">Nome do treinador</label><input id="arnm" maxlength="30" placeholder="Ex.: Líder Brock"><label for="artm">Pokémon do treinador (um por linha ou separados por vírgula)</label><textarea id="artm" rows="3" placeholder="Geodude 12&#10;Onix 14"></textarea></div>
      <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
+     <label class="arp" id="ar_shw"><input type="checkbox" id="arsh"> ✦ Shiny (brilhante, raro)</label>
      <label for="arter">Terreno</label><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
      <button type="button" class="main" id="argo">⚔️ Começar a batalha</button>
      <p class="note">A tela de batalha abre para todos. Cada jogador escolhe LUTAR, MOCHILA, POKÉMON ou FUGIR no próprio celular, na ordem da Agilidade, e o seu aparelho rola os dados. Você controla o adversário e escolhe o alvo de cada ataque do BOSS.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
@@ -359,7 +361,7 @@ export function installArena(C) {
   C.hooks.bindCap = () => {
     prevBC(); const op = $('aropen'); if (op) op.onclick = () => { S.min = false; visible(true); };
     const go = $('argo'); if (!go) return;
-    const kind = () => { const k = $('ark').value; $('ar_selv').hidden = !(k === 'selv' || k === 'boss'); $('ar_boss').hidden = k !== 'boss'; $('ar_trein').hidden = k !== 'trein'; };
+    const kind = () => { const k = $('ark').value; $('ar_shw').hidden = !(k === 'selv' || k === 'boss'); $('ar_selv').hidden = !(k === 'selv' || k === 'boss'); $('ar_boss').hidden = k !== 'boss'; $('ar_trein').hidden = k !== 'trein'; };
     kind(); $('ark').onchange = kind;
     document.querySelectorAll('.arpart select').forEach(s => { const f = [...s.options].find(o => !o.disabled); if (f) f.selected = true; });
     go.onclick = () => {
@@ -379,12 +381,12 @@ export function installArena(C) {
       } else if (k === 'boss') {
         const p = species(); if (!p) return toast('Escolha a espécie do BOSS.');
         const lv = Math.max(1, Math.min(100, +$('arv').value || 30)), max = C.st(byNo(p.n), lv).vida * (+$('arbx').value || 3), nm = $('arbn').value.trim() || p.nm;
-        B = { nm, i: 0, wild: $('arbc').checked, boss: true, acts: +$('arba').value || 1, team: [{ n: p.n, lv, hp: max, max, nm, boss: true }] };
+        B = { nm, i: 0, wild: $('arbc').checked, boss: true, acts: +$('arba').value || 1, team: [{ n: p.n, lv, hp: max, max, nm, boss: true, ...($('arsh').checked ? { sh: 1 } : {}) }] };
       } else {
         let n, lv, sh = false, live = false;
         if (k === 'live' && S.live) { n = S.live.n; lv = S.live.lv; sh = !!S.live.sh; live = true; }
-        else { const p = species(); if (!p) return toast('Escolha a espécie do Pokémon selvagem.'); n = p.n; lv = Math.max(1, Math.min(100, +$('arv').value || 10)); }
-        const max = C.st(byNo(n), lv).vida; B = { nm: 'Selvagem', i: 0, wild: true, live, team: [{ n, lv, hp: max, max, nm: byNo(n).nm + ' selvagem', sh }] };
+        else { const p = species(); if (!p) return toast('Escolha a espécie do Pokémon selvagem.'); n = p.n; lv = Math.max(1, Math.min(100, +$('arv').value || 10)); sh = $('arsh').checked; }
+        const max = C.st(byNo(n), lv).vida; B = { nm: 'Selvagem', i: 0, wild: true, live, team: [{ n, lv, hp: max, max, nm: byNo(n).nm + ' selvagem', ...(sh ? { sh: 1 } : {}) }] };
       }
       const b = newBattle(C, { kind: k === 'trein' ? 'trein' : k === 'boss' ? 'boss' : 'selv', ter: $('arter').value, P, B });
       S.min = false; S.closed = ''; onBat(b); for (const p of P) writeM('bcmd/' + p.t, null); writeM('bat', b);

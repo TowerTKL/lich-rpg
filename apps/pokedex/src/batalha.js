@@ -20,14 +20,16 @@ const label=(t,n)=>nickOf(t,n)||byNo(n).nm;
 const maxHp=(t,n)=>st(byNo(n),lvOf(t,n)).vida;
 const hpOf=(t,n)=>{const v=(S.hp[t]||{})[n];return v==null?maxHp(t,n):Math.max(0,Math.min(maxHp(t,n),+v))};
 /* ficha de batalha de um Pokémon do treinador (usada pela tela de batalha) */
-C.mon=(t,n)=>({n,lv:lvOf(t,n),hp:hpOf(t,n),max:maxHp(t,n),nm:label(t,n)});
+C.isShiny=(t,n)=>!!(((C.TR()[t]||{}).sh||{})[n]);
+C.mon=(t,n)=>({n,lv:lvOf(t,n),hp:hpOf(t,n),max:maxHp(t,n),nm:label(t,n),...(C.isShiny(t,n)?{sh:1}:{})});
+C.hooks.monInfo=(t,n)=>C.FBMODE()?C.mon(t,n):null;
 C.trainerName=tname;
 const writeM=(p,v)=>FB.write(p,v).catch(()=>toast(own?'Não deu para salvar. Confira a internet.':'Conecte a conta do Mestre (🔑) primeiro.'));
 const writeO=(p,v)=>FB.writeOpen(p,v).catch(()=>toast('Não deu para salvar. Confira a internet.'));
 
 /* ---------- jornada ---------- */
 C.journal=(t,k,tx)=>{if(!t||!C.canEdit())return;writeM(`hist/${t}/h${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`,{k,tx,t:Date.now()})};
-const ICON={cap:'🔴',ins:'🏅',evo:'✨',tro:'🔁',bat:'⚔️'};
+const ICON={cap:'🔴',ins:'🏅',evo:'✨',tro:'🔁',bat:'⚔️',cen:'🏥'};
 
 /* ---------- evolução (animação para todos) ---------- */
 const eo=document.createElement('div');eo.className='evoov';eo.hidden=true;eo.setAttribute('role','dialog');eo.setAttribute('aria-live','polite');document.body.appendChild(eo);
@@ -54,9 +56,10 @@ C.hooks.trainerExtra=(id,edit)=>{
  const owner=C.isP()&&C.ME()===id,master=!C.isP()&&C.canEdit();
  const eq=C.teamOf(id),pc=C.capOf(id).filter(n=>!eq.includes(n));
  const row=(n,inTeam)=>{const p=byNo(n),lv=lvOf(id,n),evs=evolutionsOf(p).map(e=>({...e,to:C.P.find(q=>q.nm===e.nm)})).filter(e=>e.to);
-  return `<li><img src="${img(n)}" alt=""><span class="pn"><b>${esc(label(id,n))}</b>${nickOf(id,n)?` <small>(${esc(p.nm)})</small>`:''}<small>Nv ${lv}${inTeam?` · ${hpOf(id,n)}/${maxHp(id,n)} de Vida`:''}</small></span>
+  const sh=C.isShiny(id,n);
+  return `<li class="${inTeam&&hpOf(id,n)<=0?'ko':''}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?C.shStyle(n):''}"><span class="pn"><b>${sh?'✦ ':''}${esc(label(id,n))}</b>${nickOf(id,n)?` <small>(${esc(p.nm)})</small>`:''}<small>Nv ${lv}${inTeam?(hpOf(id,n)<=0?' · <b class="sv">✖ Sem Vida</b>':` · ${hpOf(id,n)}/${maxHp(id,n)} de Vida`):''}</small></span>
    <span class="pa">${owner||master?`<button type="button" data-nick="${n}" title="Dar apelido">✏️</button>`:''}${owner&&!inTeam&&eq.length<6?`<button type="button" data-toteam="${n}">→ Equipe</button>`:''}${owner&&inTeam?`<button type="button" data-topc="${n}">→ PC</button>`:''}
-   ${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
+   ${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
  return base+`<div class="xbt"><h3 class="th">Equipe e PC de Bill</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
   ${pc.length?`<p class="sub" style="margin:10px 0 4px">No PC (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}
@@ -69,6 +72,7 @@ C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())retu
  const setTeam=async eq=>{C.setEQP(t,eq);C.render();await writeO('eqp/'+t,eq.length?eq:null)};
  root.querySelectorAll('[data-toteam]').forEach(b=>b.onclick=()=>{const eq=C.teamOf(t);if(eq.length>=6)return toast('A equipe já tem 6.');setTeam([...eq,+b.dataset.toteam])});
  root.querySelectorAll('[data-topc]').forEach(b=>b.onclick=()=>setTeam(C.teamOf(t).filter(n=>n!==+b.dataset.topc)));
+ root.querySelectorAll('[data-shiny]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.shiny,tr=C.TR()[t];if(!tr)return;tr.sh={...(tr.sh||{})};if(tr.sh[n])delete tr.sh[n];else tr.sh[n]=1;C.render();await C.saveTr(t)});
  root.querySelectorAll('[data-evo]').forEach(b=>b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmar evolução';return}evolve(t,+b.dataset.evo,+b.dataset.to)});
 };
 

@@ -1,5 +1,23 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, tarde: Centro Pokémon, Vida à vista e shiny
+
+- **Minha equipe:** uma faixa sempre visível no topo da Pokédex do jogador, com a Vida de cada Pokémon.
+  - Quem está sem Vida aparece em cinza, com ✖ e borda vermelha.
+  - Um aviso explica quem não pode lutar.
+  - As vagas da equipe na aba Treinador também mostram a Vida.
+- **Centro Pokémon:**
+  - O jogador toca em "🏥 Pedir o Centro Pokémon".
+  - O pedido chega na tela do Mestre, que cura a equipe ou responde "agora não".
+  - O jogador vê a cena da cura, com a máquina, as bolinhas piscando e a música.
+  - Na aba Treinador, o Mestre pode levar um treinador ao Centro, e o "curar todos" continua.
+  - A visita entra na Jornada.
+- **Shiny:**
+  - Pokémon brilhantes ganham outra cor (fixa por espécie), ✦ no nome e brilho com som ao entrar na batalha.
+  - O Mestre marca selvagem ou BOSS como shiny no preparo da batalha. O shiny do mato (1 em 100) continua.
+  - Capturado, o shiny fica salvo no treinador e entra na Jornada como "✦ shiny".
+  - O Mestre pode marcar ou desmarcar o shiny de um Pokémon com o botão ✦.
+
 ## 30/11/2026, manhã: batalha em grupo, BOSS e tela clássica
 
 - **Grupo:**
