@@ -640,3 +640,9 @@ img.shiny{filter:hue-rotate(var(--shue,160deg)) saturate(1.35) brightness(1.06)}
 #ttl,.lead{text-shadow:0 2px 0 #0b1a28,0 0 12px #000c,2px 2px 0 #0b1a28}
 .lead{background:#0b1a28a8;border-radius:10px;padding:8px 12px;box-sizing:border-box;width:fit-content;max-width:min(1200px,calc(100% - 24px))}
 .kmap .kc b{color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+
+/* botões com cor de letra explícita: no modo escuro do sistema o navegador pinta a letra dos botões de branco */
+.mvbtn,.ar-back,.ar-gmrow button,.ar-end button,.ar-tgts button,.bgi,.cmd,.cen-close,.cen-req button.cr-no,.ar-ovbox,.ar-menu{color:#383838}
+.ar-link{color:#2850a0}
+.ar-top button,.cen-req button,.mt-ask,.locchip,.ar-pill{color:#fff}
+.arena,.cen-ov,.loc-ov,.cen-req,.myteam{color-scheme:light}

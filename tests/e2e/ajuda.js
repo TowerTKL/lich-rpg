@@ -1,7 +1,7 @@
 import { FIREBASE_FALSO } from './firebase-falso.js';
 /* contexto novo com o Firebase falso; erros de página viram falha no fim do teste */
-export async function novoContexto(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+export async function novoContexto(browser, extra = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...extra });
   await ctx.addInitScript(FIREBASE_FALSO);
   ctx.erros = [];
   ctx.on('page', p => p.on('pageerror', e => ctx.erros.push(e.message)));

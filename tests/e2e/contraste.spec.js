@@ -9,8 +9,8 @@ const ruins = async (p) => {
   return r.violations.flatMap(v => v.nodes.map(n => `${n.target.join(' ')} (${n.any[0]?.data?.fgColor} em ${n.any[0]?.data?.bgColor} = ${n.any[0]?.data?.contrastRatio})`));
 };
 
-test('contraste: Pokédex do Mestre em todas as abas', async ({ browser }) => {
-  const ctx = await novoContexto(browser); const m = await ctx.newPage();
+for (const esquema of ['light', 'dark']) test(`contraste: Pokédex do Mestre em todas as abas (sistema ${esquema === 'dark' ? 'escuro' : 'claro'})`, async ({ browser }) => {
+  const ctx = await novoContexto(browser, { colorScheme: esquema }); const m = await ctx.newPage();
   await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
   const erros = [];
@@ -18,6 +18,33 @@ test('contraste: Pokédex do Mestre em todas as abas', async ({ browser }) => {
     const k = m.locator(`.keys [data-t=${t}]`); if (!(await k.count())) continue;
     await k.click(); await m.waitForTimeout(250); erros.push(...(await ruins(m)).map(x => t + ': ' + x));
   }
+  expect(erros).toEqual([]);
+});
+
+for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestre e jogador (sistema ${esquema === 'dark' ? 'escuro' : 'claro'})`, async ({ browser }) => {
+  const ctx = await novoContexto(browser, { colorScheme: esquema });
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await m.click('#gbtn'); await m.fill('#gnome', 'Ana'); await m.fill('#gpin', '1234'); await m.evaluate(() => document.getElementById('gadd').requestSubmit());
+  await expect(m.locator('#tgt option', { hasText: 'Ana' })).toHaveCount(1); await m.click('#gclose');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
+  await m.click('.keys [data-t=trein]'); await m.click('[data-bag="pot"][data-d="1"]');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await a.waitForTimeout(1200);
+  if (await a.evaluate(() => document.getElementById('tmodal').hidden)) await a.click('#whobtn');
+  await a.locator('#tlist [data-t]', { hasText: 'Ana' }).click(); await a.fill('#pin', '1234'); await a.click('#tpin button[type=submit]');
+  await a.click('.keys [data-t=trein]'); await a.locator('[data-toteam="25"]').click();
+  await m.bringToFront(); await m.click('.keys [data-t=cap]'); await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
+  await expect(m.locator('.arena')).toBeVisible(); await m.waitForTimeout(6000);
+  const erros = [];
+  const t = await m.evaluate(() => JSON.parse(localStorage.__fbmock).pkx.bat.turn);
+  if (t === 'B') { erros.push(...(await ruins(m)).map(x => 'mestre golpes: ' + x)); await m.locator('.ar-menu .mvbtn').first().click(); await m.waitForTimeout(4500); }
+  erros.push(...(await ruins(m)).map(x => 'mestre: ' + x));
+  erros.push(...(await ruins(a)).map(x => 'jogador: ' + x));
+  await a.click('.cmd[data-m="fight"]'); erros.push(...(await ruins(a)).map(x => 'jogador golpes: ' + x));
+  await a.click('.ar-menu .ar-back'); await a.click('.cmd[data-m="bag"]'); erros.push(...(await ruins(a)).map(x => 'jogador mochila: ' + x));
   expect(erros).toEqual([]);
 });
 
