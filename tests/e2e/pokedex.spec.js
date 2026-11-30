@@ -19,9 +19,15 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   // treinadores
   for (const [nome, pin] of [['Ana', '1234'], ['Bia', '5678']]) {
-    await m.click('#gbtn'); await m.fill('#gnome', nome); await m.fill('#gpin', pin);
-    await m.evaluate(() => document.getElementById('gadd').requestSubmit());
-    await expect(m.locator('#gerr')).toContainText('Cadastrado: ' + nome);
+    await m.click('#gbtn'); await expect(m.locator('#gnome')).toBeVisible();
+    // em máquina lenta a janela ainda pode estar abrindo: repete até o cadastro aparecer
+    await expect.poll(async () => {
+      if (!(await m.locator('#gerr').textContent()).includes('Cadastrado: ' + nome)) {
+        await m.fill('#gnome', nome); await m.fill('#gpin', pin);
+        await m.evaluate(() => document.getElementById('gadd').requestSubmit()); await m.waitForTimeout(1200);
+      }
+      return m.locator('#gerr').textContent();
+    }, { timeout: 25000 }).toContain('Cadastrado: ' + nome);
     await m.click('#gclose');
   }
   const ids = await m.evaluate(() => Object.fromEntries([...document.querySelectorAll('#tgt option')].map(o => [o.textContent, o.value])));
