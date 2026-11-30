@@ -646,3 +646,12 @@ img.shiny{filter:hue-rotate(var(--shue,160deg)) saturate(1.35) brightness(1.06)}
 .ar-link{color:#2850a0}
 .ar-top button,.cen-req button,.mt-ask,.locchip,.ar-pill{color:#fff}
 .arena,.cen-ov,.loc-ov,.cen-req,.myteam{color-scheme:light}
+/* status e efeitos na batalha */
+.ar-st{position:absolute;top:-11px;right:10px;display:flex;gap:3px}
+.ar-st i{font:700 10px "Pixelify Sans",system-ui,sans-serif;font-style:normal;color:#fff;padding:0 5px;border-radius:5px;border:1px solid #0005;background:#606878}
+.ar-st .s-qm{background:#d8501c}.ar-st .s-cg{background:#3890c8}.ar-st .s-pa{background:#b89000}.ar-st .s-ev{background:#8838a8}.ar-st .s-sn{background:#707080}.ar-st .s-cf{background:#c84878}.ar-st .s-mod{background:#2f6e48}
+.mvbtn em{font-style:normal;font-size:12px;color:#505050;line-height:1.25}
+.mvbtn:disabled{opacity:.5;cursor:not-allowed}
+.tbon{font-size:11px;font-weight:700;padding:0 4px;border-radius:4px}.tbon.up{background:#d8f0d8;color:#1d5a30}.tbon.dn{background:#f8dcd8;color:#8a2a20}
+.gmmod{background:#232a38;border-radius:5px;padding:1px 5px;color:#f3c623!important}
+.ar-gm .gmctl select{flex:1}

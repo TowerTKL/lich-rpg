@@ -1,5 +1,26 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, início da tarde: golpes fazem o que dizem e vantagens de terreno
+
+- **Os 79 efeitos dos 145 golpes funcionam na batalha.** Antes só o dano e o crítico com 19 eram aplicados.
+  - **Status:** queimado, congelado, paralisado (−4 AGI e 25% de perder a ação), envenenado, sono, confusão, preso e hesitar. Cada um tem o teste de Vigor ou Vontade escrito no golpe, e as imunidades por tipo valem.
+  - **Bônus e penalidades:** dano, CD, defesa especial, acertos, esquiva, Agilidade e crítico com 19. Névoa protege contra reduções e Neblina zera tudo.
+  - **Ataques especiais:** vários acertos, dano fixo, nível ÷ 3, metade da Vida, nocaute com 20 natural, dreno, recuo, dano ao errar, explosão, recarga, golpes de dois turnos (Raio Solar, Cavar), Fúria, Debater-se, Desabilitar, Semente Sanguessuga, Contra-ataque, Metrônomo, Golpe Espelho, Transformação, Conversão, Substituto, Reflexo, Tela de Luz, Descansar, Recuperação, Rugido, Teletransporte e Dia de Pagamento (as moedas vão para a mochila).
+  - **Precisão:** golpes com menos de 100% de precisão perdem 1 no acerto a cada 10% que faltam.
+  - Um teste falha se algum golpe da Pokédex ficar sem regra.
+- **Terreno:**
+  - Grama: Planta e Inseto +2.
+  - Água: Água +2, Fogo −2 e Elétrico +1.
+  - Caverna: Pedra e Terra +2, e golpes Voador −2 nos acertos.
+  - Noite: Fantasma e Psíquico +2, e −1 nos acertos para os outros tipos.
+  - Cidade: Elétrico e Normal +1. Ginásio é neutro.
+  - O bônus aparece na rolagem e no botão do golpe (▲/▼ terreno).
+- **Tela:**
+  - Status na caixa de PS (QUE, CON, PAR, ENV, DOR, CNF, PRESO, BONECO…).
+  - Cada golpe mostra o que faz.
+  - Golpes bloqueados aparecem com 🔒, e golpes de dois turnos viram "Continuar".
+  - O Mestre pode pôr ou tirar status no painel e vê os bônus de cada Pokémon.
+
 ## 30/11/2026, meio-dia: mudança de lugar e contraste
 
 - **Lugar do grupo:**

@@ -4,7 +4,7 @@
 // Todos veem a mesma batalha (/pkx/bat). Cada jogador manda o comando (/pkx/bcmd/<treinador>) e o aparelho
 // do Mestre resolve com as regras de regras-batalha.js. O Mestre tem um painel ao lado.
 import { SFX } from './sfx.js';
-import { BALLS, POTIONS, act, aliveIdx, isOut, newBattle, step, parseTeam, pKeys, sideOf, keyOfTrainer } from './regras-batalha.js';
+import { BALLS, POTIONS, STATUS, act, aliveIdx, isOut, newBattle, step, parseTeam, pKeys, sideOf, keyOfTrainer, movesOf, forcedMove, spOf, terrainMods } from './regras-batalha.js';
 
 const TERRENOS = { grama: 'Grama', caverna: 'Caverna', agua: 'Água', ginasio: 'Ginásio', cidade: 'Cidade', noite: 'Noite' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -52,7 +52,7 @@ export function installArena(C) {
     curId = b.id; S.menu = 'main'; S.gmFor = null; S.pendMv = null; queue = []; disp = {};
     const n = b.P.length;
     root.className = `arena ter-${TERRENOS[b.ter] ? b.ter : 'grama'} n${n}${b.kind === 'boss' ? ' is-boss' : ''}${master() ? ' is-gm' : ''}${root.classList.contains('gm-open') ? ' gm-open' : ''}`;
-    const hudHTML = (k, cls) => `<div class="ar-hud ${cls}" data-k="${k}"><div class="ar-hn"><b></b><span class="ar-lv"></span></div><div class="ar-hb"><span>PS</span><div class="ar-bar"><i></i></div></div>${cls === 'ally' ? '<div class="ar-hpn"></div>' : ''}<div class="ar-pk"></div><span class="ar-who"></span></div>`;
+    const hudHTML = (k, cls) => `<div class="ar-hud ${cls}" data-k="${k}"><div class="ar-hn"><b></b><span class="ar-lv"></span></div><div class="ar-hb"><span>PS</span><div class="ar-bar"><i></i></div></div>${cls === 'ally' ? '<div class="ar-hpn"></div>' : ''}<div class="ar-pk"></div><span class="ar-who"></span><span class="ar-st"></span></div>`;
     q('.ar-units').innerHTML = `<div class="ar-plat foe"></div><div class="ar-mon foe" data-k="B"><img alt=""></div>${hudHTML('B', 'foe')}
       <div class="ar-allies">${b.P.map((p, j) => `<div class="ar-slot s${j}"><div class="ar-plat ally"></div><div class="ar-mon ally" data-k="p${j}"><img alt=""><span class="ar-turnmk" aria-hidden="true">▼</span></div></div>`).join('')}</div>
       <div class="ar-ahuds">${b.P.map((p, j) => hudHTML('p' + j, 'ally')).join('')}</div>`;
@@ -67,13 +67,22 @@ export function installArena(C) {
   function setSide(k, b, i, hp, instant) {
     const sd = sideOf(b, k), x = sd && sd.team[i]; if (!x) return;
     const el = mon(k), im = el.querySelector('img'), h = hud(k);
-    if (im.dataset.n != x.n) { im.src = img(x.n); im.dataset.n = x.n; im.alt = byNo(x.n).nm; }
-    im.classList.toggle('shiny', !!x.sh); im.style.cssText = x.sh ? C.shStyle(x.n) : '';
+    const sp = spOf(x); if (im.dataset.n != sp) { im.src = img(sp); im.dataset.n = sp; im.alt = byNo(sp).nm; }
+    im.classList.toggle('shiny', !!x.sh); im.style.cssText = x.sh ? C.shStyle(sp) : '';
+    drawStatus(k, x);
     h.querySelector('b').textContent = (x.sh ? '✦ ' : '') + x.nm; h.querySelector('.ar-lv').innerHTML = `<small>Nv</small>${x.lv}`;
     h.querySelector('.ar-who').textContent = k === 'B' ? (b.kind === 'boss' ? 'BOSS' : '') : (b.P.length > 1 ? sd.nm : '');
     drawBalls(k, b);
     disp[k] = { i, hp: disp[k] && disp[k].i === i ? disp[k].hp : hp, max: x.max };
     setHp(k, hp, x.max, instant);
+  }
+  function drawStatus(k, x) {
+    const el = hud(k) && hud(k).querySelector('.ar-st'); if (!el) return;
+    const tags = [];
+    if (x.s && STATUS[x.s]) tags.push([x.s, STATUS[x.s][0]]); if (x.sn > 0) tags.push(['sn', 'DOR']); if (x.cf > 0) tags.push(['cf', 'CNF']);
+    if (x.pr > 0) tags.push(['pr', 'PRESO']); if (x.sub > 0) tags.push(['sub', 'BONECO']); if (x.seed) tags.push(['seed', 'SEMENTE']); if (x.car != null) tags.push(['car', x.dig ? 'SUBSOLO' : 'CARREGANDO']);
+    const m = x.m || {}, plus = Object.entries(m).filter(([k2, v]) => k2 !== 'pri' && v).length; if (plus) tags.push(['mod', '±' + plus]);
+    el.innerHTML = tags.map(([c, t]) => `<i class="s-${c}" title="${t}">${t}</i>`).join('');
   }
   function drawBalls(k, b) { const sd = sideOf(b, k); hud(k).querySelector('.ar-pk').innerHTML = (k !== 'B' || b.kind !== 'selv') && sd.team.length > 1 ? sd.team.map(y => `<i class="${y.hp > 0 ? 'ok' : 'ko'}"></i>`).join('') : ''; }
   function setHp(k, hp, max, instant) {
@@ -121,6 +130,8 @@ export function installArena(C) {
             if (fx.k === 'hit') { (fx.mul >= 2 || fx.crit ? SFX.hitBig : SFX.hit)?.(); if (fx.mul >= 2 || fx.crit) anim(q('.ar-field'), 'quake', 400); await anim(mon(def), 'hurt', 600); }
             else if (fx.k === 'miss') { SFX.miss && SFX.miss(); await anim(mon(def), 'dodge', 400); }
           }
+          if (fx.k === 'charge') await anim(mon(fx.s), 'glow', 700);
+          if (fx.k === 'stat') await anim(mon(fx.s), 'dodge', 400);
           if (fx.k === 'heal') { SFX.heal && SFX.heal(); await anim(mon(fx.s), 'glow', 700); }
           if (fx.k === 'ball') await ballThrow(fx);
           if (fx.k === 'faint') { SFX.faint && SFX.faint(); await anim(mon(fx.s), 'faint', 800); mon(fx.s).classList.add('ko'); }
@@ -152,7 +163,7 @@ export function installArena(C) {
     for (const k of ['B', ...pKeys(b)]) {
       const sd = sideOf(b, k), x = act(sd);
       if (!disp[k] || disp[k].i !== sd.i) setSide(k, b, sd.i, x.hp, true); else setHp(k, x.hp, x.max);
-      drawBalls(k, b);
+      drawBalls(k, b); drawStatus(k, x);
       if (x.hp > 0 && !(k === 'B' && b.end === 'cap') && !(b.end === 'fuga')) mon(k).classList.remove('ko', 'inball', 'gone');
       if (x.hp > 0) hud(k).classList.remove('gone');
       if (k !== 'B') mon(k).closest('.ar-slot').classList.toggle('out', isOut(sd));
@@ -164,7 +175,10 @@ export function installArena(C) {
   /* ---------- menus ---------- */
   const typeChip = t => `<span class="tchip" style="--tc:${TC[t] || '#888'}">${esc(t)}</span>`;
   function movesHTML(x) {
-    return C.knownIdx(x.n, x.lv).map(i => { const m = C.MV[i]; return `<button type="button" class="mvbtn" data-mv="${i}" style="--tc:${TC[m[1]] || '#888'}"><b>${esc(m[0])}</b><small>${typeChip(m[1])} ${m[4] ? 'Dano ' + esc(m[4][0] + 'd' + m[4].slice(1)) : 'Efeito'}</small></button>`; }).join('') || '<p class="ar-note">Este Pokémon ainda não conhece golpes.</p>';
+    const f = forcedMove(x);
+    if (f != null) { const m = C.MV[f]; return `<button type="button" class="mvbtn" data-mv="${f}" style="--tc:${TC[m[1]] || '#888'}"><b>Continuar: ${esc(m[0])}</b><small>${x.car != null ? (x.dig ? 'sai do subsolo e ataca' : 'solta o golpe carregado') : x.lk ? 'não consegue parar' : 'está tomado pela fúria'}</small></button>`; }
+    const ok = movesOf(C, x), ter = S.bat ? S.bat.ter : null;
+    return C.knownIdx(spOf(x), x.lv).map(i => { const m = C.MV[i], off = !ok.includes(i), tm = ter ? terrainMods(ter, m[1]) : { dmg: 0, hit: 0 }; return `<button type="button" class="mvbtn" data-mv="${i}" style="--tc:${TC[m[1]] || '#888'}" ${off ? 'disabled title="Bloqueado"' : ''}><b>${esc(m[0])}${off ? ' 🔒' : ''}</b><small>${typeChip(m[1])} ${m[4] ? 'Dano ' + esc(m[4][0] + 'd' + m[4].slice(1)) : 'Efeito'}${tm.dmg || tm.hit ? ` <span class="tbon ${tm.dmg + tm.hit > 0 ? 'up' : 'dn'}">${tm.dmg + tm.hit > 0 ? '▲' : '▼'} terreno</span>` : ''}</small>${m[5] ? `<em>${esc(m[5])}</em>` : ''}</button>`; }).join('') || '<p class="ar-note">Este Pokémon ainda não conhece golpes.</p>';
   }
   function teamHTML(sd, { forced, rev, attr = 'data-j' } = {}) {
     return `<div class="ar-team">${sd.team.map((x, j) => { const pct = Math.round(x.hp / x.max * 100), off = rev ? x.hp > 0 : x.hp <= 0 || j === sd.i; return `<button type="button" class="tmb ${j === sd.i ? 'cur' : ''}" ${attr}="${j}" ${off ? 'disabled' : ''}><img src="${img(x.n)}" alt=""><span><b>${esc(x.nm)}</b> <small>Nv${x.lv}</small><span class="mbar"><i style="width:${pct}%" class="${pct <= 20 ? 'r' : pct <= 50 ? 'y' : ''}"></i></span><small>${x.hp}/${x.max}${x.hp <= 0 ? ' · desmaiado' : j === sd.i ? ' · em campo' : ''}</small></span></button>`; }).join('')}</div>${forced ? '' : '<button type="button" class="ar-back" data-m="main">Voltar</button>'}`;
@@ -245,7 +259,7 @@ export function installArena(C) {
     root.querySelectorAll('.ar-over [data-j]').forEach(x => x.onclick = () => send(k, S.menu === 'rev' ? { k: 'bag', it: 'rev', j: +x.dataset.j } : { k: 'troca', j: +x.dataset.j }));
     root.querySelectorAll('.ar-over [data-bj]').forEach(x => x.onclick = () => send('B', { k: 'troca', j: +x.dataset.bj }));
     root.querySelectorAll('.ar-over [data-it]').forEach(x => x.onclick = () => { const it = x.dataset.it; if (it === 'rev') { S.menu = 'rev'; drawMenu(); return; } send(k, { k: 'bag', it }); });
-    const rd = root.querySelector('.ar-menu [data-rand]'); if (rd) rd.onclick = () => { const ks = C.knownIdx(act(b.B).n, act(b.B).lv); if (ks.length) send('B', { k: 'mv', mv: ks[Math.floor(Math.random() * ks.length)] }); };
+    const rd = root.querySelector('.ar-menu [data-rand]'); if (rd) rd.onclick = () => { const f = forcedMove(act(b.B)); const ks = f != null ? [f] : movesOf(C, act(b.B)); if (ks.length) send('B', { k: 'mv', mv: ks[Math.floor(Math.random() * ks.length)] }); };
   }
 
   /* ---------- enviar e resolver ---------- */
@@ -268,6 +282,7 @@ export function installArena(C) {
       for (const f of r.fx) {
         if (f.k === 'hp') await writeM(`hp/${f.t}/${f.n}`, f.v);
         if (f.k === 'bag' && C.bagOf) { const bg = C.bagOf(f.t); bg[f.it] = Math.max(0, (bg[f.it] || 0) + f.d); await C.setBag(f.t, bg).catch(() => { }); }
+        if (f.k === 'money' && C.bagOf) { const bg = C.bagOf(f.t); bg.money = (bg.money || 0) + f.v; await C.setBag(f.t, bg).catch(() => { }); }
         if (f.k === 'cap' && C.registerCapture) await C.registerCapture(f.t, f.n, f.lv, f.sh).catch(() => toast('Capturado, mas não deu para registrar. Marque na Pokédex.'));
       }
       const b = r.bat;
@@ -306,7 +321,7 @@ export function installArena(C) {
     g.innerHTML = `<h3>Painel do Mestre</h3>
      <p class="gmturn">${turnTx}${b.P.length > 1 || b.kind === 'boss' ? ` · rodada ${b.round || 1}` : ''}</p>
      ${b.ord && b.st !== 'fim' ? `<ol class="gmord">${b.ord.map((k, j) => `<li class="${j === b.k ? 'on' : ''} ${isOut(sideOf(b, k)) ? 'out' : ''}">${esc(act(sideOf(b, k)).nm)}</li>`).join('')}</ol>` : ''}
-     ${ks.map(k => { const sd = sideOf(b, k), x = act(sd); return `<div class="gmhp"><span><b>${esc(x.nm)}</b> <small>${k === 'B' ? (b.kind === 'boss' ? 'BOSS' : b.kind === 'trein' ? esc(b.B.nm) : 'Selvagem') : esc(sd.nm)}</small></span><div class="gmctl"><button type="button" data-hp="${k}" data-d="-5">−5</button><button type="button" data-hp="${k}" data-d="-1">−1</button><input type="number" value="${x.hp}" min="0" max="${x.max}" data-hpv="${k}" aria-label="Vida de ${esc(x.nm)}"><small>/${x.max}</small><button type="button" data-hp="${k}" data-d="1">+1</button><button type="button" data-hp="${k}" data-d="5">+5</button></div></div>`; }).join('')}
+     ${ks.map(k => { const sd = sideOf(b, k), x = act(sd); return `<div class="gmhp"><span><b>${esc(x.nm)}</b> <small>${k === 'B' ? (b.kind === 'boss' ? 'BOSS' : b.kind === 'trein' ? esc(b.B.nm) : 'Selvagem') : esc(sd.nm)}</small></span><div class="gmctl"><button type="button" data-hp="${k}" data-d="-5">−5</button><button type="button" data-hp="${k}" data-d="-1">−1</button><input type="number" value="${x.hp}" min="0" max="${x.max}" data-hpv="${k}" aria-label="Vida de ${esc(x.nm)}"><small>/${x.max}</small><button type="button" data-hp="${k}" data-d="1">+1</button><button type="button" data-hp="${k}" data-d="5">+5</button></div><div class="gmctl"><select data-stv="${k}" aria-label="Status de ${esc(x.nm)}"><option value="">Sem status</option>${[['qm', 'Queimado'], ['cg', 'Congelado'], ['pa', 'Paralisado'], ['ev', 'Envenenado'], ['sn', 'Dormindo'], ['cf', 'Confuso']].map(([v, t]) => `<option value="${v}" ${(x.s === v || (v === 'sn' && x.sn > 0) || (v === 'cf' && x.cf > 0 && !x.s && !(x.sn > 0))) ? 'selected' : ''}>${t}</option>`).join('')}</select>${Object.entries(x.m || {}).filter(([q, v]) => q !== 'pri' && v).map(([q, v]) => `<small class="gmmod">${({ dF: 'dano físico', dE: 'especial', dmg: 'dano', cd: 'CD', cdE: 'def. especial', hit: 'acerto', eva: 'esquiva', agi: 'AGI', c19: 'crítico 19' })[q] || q} ${q === 'c19' ? '' : (v > 0 ? '+' : '') + v}</small>`).join('')}</div></div>`; }).join('')}
      <form class="gmnar"><input maxlength="200" placeholder="Narrar: “O chão treme…”" aria-label="Narrar"><button>Enviar</button></form>
      <div class="gmrow2"><label>Terreno <select data-ter>${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}" ${b.ter === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       ${b.B.wild ? `<label>Bônus de captura <input type="number" value="${b.capB ?? 3}" data-capb style="width:56px"></label>` : ''}</div>
@@ -315,6 +330,7 @@ export function installArena(C) {
      <p class="gmnote">Os jogadores escolhem no próprio celular e o seu aparelho resolve. Deixe esta tela aberta durante a luta.</p>`;
     g.querySelectorAll('[data-hp]').forEach(x => x.onclick = () => { const k = x.dataset.hp, y = act(sideOf(S.bat, k)); resolve(k, { k: 'hp', v: y.hp + +x.dataset.d }); });
     g.querySelectorAll('[data-hpv]').forEach(x => x.onchange = () => resolve(x.dataset.hpv, { k: 'hp', v: +x.value }));
+    g.querySelectorAll('[data-stv]').forEach(x => x.onchange = () => resolve(x.dataset.stv, { k: 'status', v: x.value }));
     g.querySelector('.gmnar').onsubmit = e => { e.preventDefault(); const i = e.target.querySelector('input'); if (i.value.trim()) { resolve('B', { k: 'narra', tx: i.value.trim() }); i.value = ''; } };
     g.querySelector('[data-ter]').onchange = e => { const nb = { ...S.bat, ter: e.target.value }; S.bat = nb; root.className = root.className.replace(/ter-\w+/, 'ter-' + nb.ter); writeM('bat', nb); };
     const cb = g.querySelector('[data-capb]'); if (cb) cb.onchange = () => { const nb = { ...S.bat, capB: +cb.value || 0 }; S.bat = nb; writeM('bat', nb); };

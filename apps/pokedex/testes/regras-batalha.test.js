@@ -25,7 +25,7 @@ describe('batalha de RPG', () => {
   it('golpe acerta, tira Vida e passa a vez; não deixa agir fora da vez', () => {
     let b = selvagem(); b.turn = 'p0';
     const r = step(C, b, { side: 'p0', k: 'mv', mv: golpeComDano(25, 12) }, seq(.99, .5, .5, .5));
-    expect(r.bat.log.at(-1).fx.k === 'hit' || r.bat.st === 'fim').toBe(true);
+    expect(r.bat.log.some(l => l.fx && l.fx.k === 'hit' && l.fx.s === 'p0') || r.bat.st === 'fim').toBe(true);
     expect(act(r.bat.B).hp).toBeLessThan(act(b.B).max);
     expect(step(C, r.bat, { side: 'p0', k: 'mv', mv: golpeComDano(25, 12) }).err || r.bat.st === 'fim').toBeTruthy();
   });
