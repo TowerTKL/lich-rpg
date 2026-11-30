@@ -672,3 +672,82 @@ img.shiny{filter:hue-rotate(var(--shue,160deg)) saturate(1.35) brightness(1.06)}
 .mus-cat{display:grid;grid-template-columns:200px 1fr auto;gap:8px;align-items:center;background:#202634;border-radius:10px;padding:7px 10px}
 .mus-cat small{color:#9aa3b5}
 @media(max-width:640px){.mus-cat{grid-template-columns:1fr auto}.mus-cat select{grid-column:1/-1}}
+
+/* ================= TOPO NOVO: perfil no canto, sem textos, Pokédex no centro ================= */
+body.novo-topo{padding-top:clamp(64px,7vw,80px)}
+body.novo-topo>#ttl,body.novo-topo>.lead,body.novo-topo>.topbar,body.novo-topo .hint{display:none!important}
+
+.pf-corner{position:fixed;left:12px;top:10px;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Rubik,system-ui,sans-serif}
+.pf-chip{display:flex;align-items:center;gap:8px;background:#0f1a28e6;border:2px solid #ffffff30;border-radius:99px;padding:3px 14px 3px 3px;color:#fff;cursor:pointer;font:700 15px Rubik,system-ui,sans-serif;box-shadow:0 4px 14px #0006;backdrop-filter:blur(4px)}
+.pf-chip:hover,.pf-chip[aria-expanded=true]{border-color:#ffd23f}
+.pf-av{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#1f6f43;display:grid;place-items:center;font:800 18px Rubik,system-ui,sans-serif;color:#fff;flex:none;overflow:hidden}
+.pf-av svg{width:100%;height:100%}
+.pf-av.big{width:56px;height:56px}.pf-av.huge{width:110px;height:110px;font-size:42px}
+.pf-nm{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-sync{display:flex;align-items:center;gap:6px;background:#0f1a28e6;border:2px solid #ffffff30;border-radius:99px;padding:6px 12px;color:#e8eef5;font-size:13px;font-weight:600;max-width:46vw}
+.pf-sync span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-sync i{width:10px;height:10px;border-radius:50%;background:#f2c230;flex:none;box-shadow:0 0 0 3px #f2c23033}
+.pf-sync.ok i{background:#3fdc6a;box-shadow:0 0 0 3px #3fdc6a33}.pf-sync.err i{background:#ff5a4d;box-shadow:0 0 0 3px #ff5a4d33}
+.pf-sync.loading i{animation:pfPulse 1s infinite}@keyframes pfPulse{50%{opacity:.3}}
+.pf-corner .locchip{font-size:13px;padding:6px 12px}
+.pf-menu{position:absolute;left:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));background:#fff;color:#1c1f26;border-radius:16px;box-shadow:0 18px 50px #000a;padding:8px;display:flex;flex-direction:column;gap:2px;color-scheme:light}
+.pf-menu[hidden]{display:none}
+.pf-head{display:flex;gap:10px;align-items:center;padding:8px 8px 12px;border-bottom:1px solid #e3e6ea;margin-bottom:4px}
+.pf-head b{display:block;font-size:16px}.pf-head small{color:#5a6270}
+.pf-menu button,.pf-menu .pf-item{display:block;width:100%;text-align:left;font:600 15px Rubik,system-ui,sans-serif;background:none;border:none;border-radius:10px;padding:10px 12px;color:#1c1f26;cursor:pointer;box-shadow:none;text-shadow:none;letter-spacing:0;text-transform:none}
+.pf-menu button:hover,.pf-menu button:focus-visible{background:#eef2f8;outline:none}
+.pf-menu .pf-item[hidden]{display:none}
+.pf-extra{display:flex;flex-direction:column;gap:2px;border-top:1px solid #e3e6ea;border-bottom:1px solid #e3e6ea;padding:4px 0;margin:4px 0}
+.pf-extra:empty{display:none}
+.pf-sair{color:#b02828!important}
+.pf-ov{position:fixed;inset:0;z-index:99;background:#000a;display:grid;place-items:center;padding:14px}
+.pf-ov[hidden]{display:none}
+.pf-box{width:min(520px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1c1f26;border-radius:18px;padding:20px;font-family:Rubik,system-ui,sans-serif;color-scheme:light}
+.pf-box h3{margin:0 0 12px;font:700 22px "Pixelify Sans",sans-serif}
+.pf-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.pf-row.end{justify-content:flex-end}
+.pf-box button,.pf-up{font:600 14px Rubik,system-ui,sans-serif;background:#eef2f8;color:#1c1f26;border:1px solid #c9d1dc;border-radius:10px;padding:8px 14px;cursor:pointer}
+.pf-box button:hover,.pf-up:hover{background:#dde5f0}
+.pf-prof{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.pf-pn{font-size:20px}.pf-hint{color:#5a6270}
+.pf-team{display:flex;gap:4px;flex-wrap:wrap}.pf-team img{width:44px;height:44px;image-rendering:pixelated;background:#eef2f8;border-radius:8px}
+.pf-cfg{display:flex;flex-direction:column;gap:8px}
+.pf-tg{display:flex;gap:8px;align-items:center;font-size:15px}
+/* tela de entrada */
+#tmodal.pf-login{background:radial-gradient(120% 80% at 50% 0,#2a5d8f,#0b1a28 70%);z-index:60}
+#tmodal.pf-login .box{background:#ffffffee;color:#1c1f26;width:min(560px,100%);text-align:center;border-radius:22px;box-shadow:0 30px 80px #000a;border:none;color-scheme:light}
+#tmodal.pf-login h2{color:#1c1f26}#tmodal.pf-login .msub{color:#3a4250}
+.pf-ball{width:110px;height:110px;margin:0 auto 4px;animation:pfBall 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 6px #0004)}
+.pf-ball svg{width:100%;height:100%}
+@keyframes pfBall{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(-14deg)}74%{transform:rotate(12deg)}82%{transform:rotate(-6deg)}90%{transform:rotate(0)}}
+.pf-brand{margin:0;font:700 26px "Pixelify Sans",sans-serif;letter-spacing:.04em}.pf-brand b{color:#d8232a}
+#tmodal.pf-login .tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+#tmodal.pf-login .tlist button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f2f5f9;color:#1c1f26;border:2px solid #d6dde7;border-radius:16px;padding:14px 8px;font:700 15px Rubik,system-ui,sans-serif;cursor:pointer;text-shadow:none;box-shadow:none}
+#tmodal.pf-login .tlist button:hover,#tmodal.pf-login .tlist button:focus-visible{border-color:#d8232a;background:#fff;outline:none;transform:translateY(-2px)}
+#tmodal.pf-login .tlist .pf-av{width:64px;height:64px;font-size:26px}
+#tmodal.pf-login #pin{font-size:28px;text-align:center;letter-spacing:.4em;max-width:220px;margin:8px auto;display:block}
+#tmodal.pf-login label{color:#1c1f26}
+.pf-skip{margin-top:14px;font:600 14px Rubik,system-ui,sans-serif;background:none;border:none;color:#2850a0;text-decoration:underline;cursor:pointer}
+/* Poké Bola na telinha */
+.pb-idle{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 45%,#5cc0ff,#1a6cb0 70%);border:none;cursor:pointer;color:#fff;font:700 14px "Pixelify Sans",sans-serif;text-shadow:0 2px 0 #0006;border-radius:inherit}
+.pb-idle[hidden]{display:none}
+.pb-idle svg{width:46%;max-width:180px;animation:pbSpin 3s ease-in-out infinite;filter:drop-shadow(0 10px 8px #0005)}
+.pb-idle span{animation:arBlink 1.4s steps(2) infinite}
+@keyframes pbSpin{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-10px) rotate(-12deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-6px) rotate(10deg)}}
+/* tutorial */
+.tut{position:fixed;z-index:120;background:#fff;color:#1c1f26;border-radius:14px;padding:12px 14px;box-shadow:0 16px 50px #000c;font-family:Rubik,system-ui,sans-serif;font-size:15px;line-height:1.45;border:3px solid #ffd23f;color-scheme:light}
+.tut[hidden]{display:none}.tut p{margin:0 0 6px}
+.tut button{font:600 14px Rubik,system-ui,sans-serif;border-radius:9px;padding:7px 14px;cursor:pointer;border:1px solid #c9d1dc;background:#eef2f8;color:#1c1f26}
+.tut .tut-next{background:#d8232a;color:#fff;border-color:#a8111a}
+.tut-on{position:relative;z-index:110!important;box-shadow:0 0 0 4px #ffd23f,0 0 0 9999px #000a!important;border-radius:12px}
+body.tut-ativo{overflow:hidden}
+body.pouca-anim *{animation-duration:.01s!important;transition-duration:.01s!important}
+/* equipe na vertical, à esquerda (telas largas) */
+@media(min-width:1180px){
+ .myteam{position:fixed;right:12px;left:auto;top:78px;width:190px;margin:0;flex-direction:column;align-items:stretch;max-height:calc(100vh - 100px);overflow:auto;z-index:30}
+ .myteam .mt-list{flex-direction:column}
+ .myteam .mt-m{min-width:0}
+ .myteam .mt-warn{flex-direction:column;align-items:stretch;text-align:left}
+ .myteam .mt-ask{width:100%}
+}
+@media(max-width:640px){.pf-nm{max-width:90px}.pf-sync{font-size:12px;padding:5px 10px}.pf-av{width:36px;height:36px}body.novo-topo{padding-top:62px}}
+@media(min-width:1180px){body.novo-topo.tem-equipe{padding-right:222px}}

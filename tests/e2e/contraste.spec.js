@@ -2,7 +2,7 @@
 // esses casos ficam no roteiro manual (docs/testes-manuais.md).
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { novoContexto } from './ajuda.js';
+import { novoContexto, noMenu } from './ajuda.js';
 
 const ruins = async (p) => {
   const r = await new AxeBuilder({ page: p }).withRules(['color-contrast']).analyze();
@@ -25,7 +25,7 @@ for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestr
   const ctx = await novoContexto(browser, { colorScheme: esquema });
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   await m.click('#gbtn'); await m.fill('#gnome', 'Ana'); await m.fill('#gpin', '1234'); await m.evaluate(() => document.getElementById('gadd').requestSubmit());
   await expect(m.locator('#tgt option', { hasText: 'Ana' })).toHaveCount(1); await m.click('#gclose');
@@ -33,7 +33,7 @@ for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestr
   await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
   await m.click('.keys [data-t=trein]'); await m.click('[data-bag="pot"][data-d="1"]');
   const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await a.waitForTimeout(1200);
-  if (await a.evaluate(() => document.getElementById('tmodal').hidden)) await a.click('#whobtn');
+  if (await a.evaluate(() => document.getElementById('tmodal').hidden)) await noMenu(a, '#whobtn');
   await a.locator('#tlist [data-t]', { hasText: 'Ana' }).click(); await a.fill('#pin', '1234'); await a.click('#tpin button[type=submit]');
   await a.click('.keys [data-t=trein]'); await a.waitForTimeout(600); if (await a.locator('[data-toteam="25"]').count()) await a.locator('[data-toteam="25"]').click();
   await expect.poll(async () => (await a.evaluate(() => JSON.parse(localStorage.__fbmock).pkx.eqp || {}))[id]).toEqual([25]);

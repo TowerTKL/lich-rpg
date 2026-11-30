@@ -1,8 +1,11 @@
 import { FIREBASE_FALSO } from './firebase-falso.js';
 /* contexto novo com o Firebase falso; erros de página viram falha no fim do teste */
 export async function novoContexto(browser, extra = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...extra });
+  const { comIntro, ...opts } = extra;
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...opts });
   await ctx.addInitScript(FIREBASE_FALSO);
+  // sem tutorial e sem a Poké Bola de descanso nos testes (há um teste próprio para eles)
+  if (!extra.comIntro) await ctx.addInitScript(() => { try { localStorage.setItem('dexTut:jogador', '1'); localStorage.setItem('dexTut:mestre', '1'); } catch (e) { } });
   ctx.erros = [];
   ctx.on('page', p => p.on('pageerror', e => ctx.erros.push(e.message)));
   return ctx;
@@ -34,3 +37,10 @@ export async function listaCampanhas(m) {
   await m.waitForSelector('#newcamp');
 }
 export async function abrirCampanha(m) { await listaCampanhas(m); await m.click('[data-camp]'); await m.waitForSelector('#cback'); }
+
+/* botões que agora ficam no menu da foto (canto superior esquerdo) */
+export async function noMenu(p, sel) {
+  const el = p.locator(sel);
+  if (!(await el.isVisible())) { await p.click('.pf-chip'); await el.waitFor({ state: 'visible' }); }
+  await el.click();
+}

@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { novoContexto, banco } from './ajuda.js';
+import { novoContexto, banco, noMenu } from './ajuda.js';
 
 async function entrarJogador(pg, nome, pin) {
   await pg.waitForFunction(() => !document.getElementById('tmodal').hidden || !document.getElementById('whobtn').hidden);
-  if (await pg.evaluate(() => document.getElementById('tmodal').hidden)) await pg.click('#whobtn');
+  if (await pg.evaluate(() => document.getElementById('tmodal').hidden)) await noMenu(pg, '#whobtn');
   await pg.locator('#tlist [data-t]', { hasText: nome }).click();
   await pg.fill('#pin', pin); await pg.click('#tpin button[type=submit]');
   await expect(pg.locator('#tmodal')).toBeHidden();
@@ -25,7 +25,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   // Mestre: palavra secreta e conta do Firebase
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   // treinadores
   for (const [nome, pin] of [['Ana', '1234'], ['Bia', '5678']]) {
@@ -68,6 +68,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
     return Object.keys((await banco(m)).pkx?.trade || {}).length;
   }, { timeout: 20000 }).toBe(1);
   await b.click('.keys [data-t=trein]'); await expect(b.locator('.trl')).toContainText('Pikachu'); await b.click('[data-st="aceita"]');
+  if (await m.locator('.liveov .lvclose').isVisible()) await m.click('.liveov .lvclose');
   await m.selectOption('#tgt', 'grupo'); await m.click('.keys [data-t=trein]'); await m.click('[data-ok]');
   await expect(m.locator('.trl')).toContainText('feita');
   // batalha em tela cheia: a Ana escolhe no aparelho dela, o Mestre controla o treinador
@@ -102,7 +103,7 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   const ctx = await novoContexto(browser);
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   await cadastrar(m, 'Ana', '1234');
   const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
@@ -133,7 +134,7 @@ test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => 
   const ctx = await novoContexto(browser);
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   const ids = {}, pags = {};
   for (const [nome, pin, n] of [['Ana', '1234', '25'], ['Bia', '5678', '4']]) {
@@ -174,7 +175,7 @@ test('Pokédex: Pokémon sem Vida, pedido de Centro Pokémon e shiny capturado',
   const ctx = await novoContexto(browser);
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   await cadastrar(m, 'Ricardo', '1234');
   const id = await m.locator('#tgt option', { hasText: 'Ricardo' }).getAttribute('value'); await m.selectOption('#tgt', id);
@@ -210,7 +211,7 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   const ctx = await novoContexto(browser);
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await m.click('#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
   await expect(m.locator('#fbbtn')).toContainText('Conectado');
   await cadastrar(m, 'Ana', '1234');
   const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
@@ -223,6 +224,30 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
   await expect(a.locator('.kmap .khere')).toBeVisible();
   await m.click('.keys [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: tela de entrada, foto no canto com menu, equipe ao lado e tutorial', async ({ browser }) => {
+  const ctx = await novoContexto(browser, { comIntro: true });
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await expect(m.locator('.pb-idle')).toBeVisible(); await m.click('.pb-idle'); await expect(m.locator('.pb-idle')).toBeHidden();
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await expect(m.locator('.tut')).toBeVisible(); await expect(m.locator('.tut')).toContainText('Mestre');
+  await m.click('.tut-skip'); await expect(m.locator('.tut')).toBeHidden();
+  await expect(m.locator('.pf-nm')).toHaveText('Mestre');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ana', '1234');
+  const a = await ctx.newPage(); await a.goto('pokedex/');
+  await expect(a.locator('#tmodal.pf-login')).toBeVisible(); await expect(a.locator('.pf-ball')).toBeVisible();
+  await a.locator('#tlist [data-t]', { hasText: 'Ana' }).click(); await a.fill('#pin', '1234'); await a.click('#tpin button[type=submit]');
+  await expect(a.locator('.tut')).toContainText('Jogador'); await a.click('.tut-skip');
+  await expect(a.locator('.pf-nm')).toHaveText('Ana');
+  await a.click('.pf-chip'); await expect(a.locator('.pf-menu')).toBeVisible(); await a.click('[data-pf="perfil"]');
+  await a.setInputFiles('.pf-box input[type=file]', { name: 'eu.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==', 'base64') });
+  await expect(a.locator('.pf-chip img.pf-av')).toBeVisible();
+  await a.click('.pf-close'); await a.click('.pf-chip'); await a.click('[data-pf="sair"]');
+  await expect(a.locator('#tmodal')).toBeVisible();
   expect(ctx.erros).toEqual([]);
 });
 

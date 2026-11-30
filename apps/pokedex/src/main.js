@@ -5,6 +5,7 @@ import {installArena} from './arena.js';
 import {installCentro} from './centro.js';
 import {installLocal} from './localidade.js';
 import {installMusica} from './musica.js';
+import {installPerfil} from './perfil.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
 import {pokeImg,KANTO,POSTER} from '@assets';
@@ -75,7 +76,7 @@ function syncLevel(){const bt=boundT();if(bt){L=(TR[bt].lvs||{})[cur]||5}else if
  const w=$('lvwho');if(isP()){w.textContent=bt?((TR[bt].lvs||{})[cur]?'definido pelo Mestre':'o Mestre ainda não definiu'):''}else w.textContent=bt?'de '+TR[bt].nome:'só para contas';
  document.body.classList.toggle('lvlock',isP());lvl.readOnly=isP()}
 function setL(v){if(isP())return;v=Math.max(1,Math.min(100,Math.round(+v||1)));const bt=boundT();
- if(bt){if(!canEdit()){toast((FBMODE?'Clique em “🔑 Conectar para liberar” (no topo) para mexer daqui.':'Só a conta dona desta Pokédex muda o nível.'));lvl.value=L;return}const o={...(TR[bt].lvs||{})};o[cur]=v;TR[bt].lvs=o;L=v;lvl.value=L;render();clearTimeout(setL.t);setL.t=setTimeout(()=>saveTr(bt),500);return}
+ if(bt){if(!canEdit()){toast((FBMODE?'Toque na sua foto (no canto) e em “🔑 Conectar para liberar” para mexer daqui.':'Só a conta dona desta Pokédex muda o nível.'));lvl.value=L;return}const o={...(TR[bt].lvs||{})};o[cur]=v;TR[bt].lvs=o;L=v;lvl.value=L;render();clearTimeout(setL.t);setL.t=setTimeout(()=>saveTr(bt),500);return}
  L=v;lvl.value=L;save('dexL',L);render()}
 const keys=[...document.querySelectorAll('.keys button')];
 function setT(t){tab=t;save('dexT',t);keys.forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));render()}
@@ -190,7 +191,7 @@ function render(){syncLevel();const p=byNo(cur);const g=isP()?gate(p):null;out.i
    $('oduel').innerHTML=`<p class="sub">${esc(pa.nm)} ${L} contra ${esc(pb.nm)} ${Lb}</p><div class="big">${pc}% de vitória</div><div class="bar"><b style="width:${pc}%"></b></div><p class="sub">Sem poções nem trocas. Cada lado usa o golpe de maior dano esperado.</p>`}}}
 /* ---------- modos e sincronização ---------- */
 function regUI(){const r=$('reg');r.hidden=MODE!='mestre';const k=lv(cur);r.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.s==k);b.disabled=!!pend[cur]||!canEdit()});
- let n=r.querySelector('.regnote');const msg=!canEdit()?(FBMODE?'Clique em “🔑 Conectar para liberar” (no topo) para mexer daqui.':'Só a conta dona desta Pokédex consegue liberar Pokémon.'):!db?'Modo local: fica salvo só neste navegador. Use “Código para os jogadores” para enviar.':'';
+ let n=r.querySelector('.regnote');const msg=!canEdit()?(FBMODE?'Toque na sua foto (no canto) e em “🔑 Conectar para liberar” para mexer daqui.':'Só a conta dona desta Pokédex consegue liberar Pokémon.'):!db?'Modo local: fica salvo só neste navegador. Use “Código para os jogadores” para enviar.':'';
  if(msg){if(!n){n=document.createElement('span');n.className='regnote';r.appendChild(n)}n.textContent=msg}else if(n)n.remove()}
 function counts(){$('names').innerHTML=P.filter(x=>known(x.n)).map(p=>`<option value="${esc(p.nm)}">`).join('');const v=Object.values(REG);$('cnt').innerHTML=`${isP()?(curT()=='grupo'?'Registrados':esc(tName(curT()))):esc(tName(curT()))+' vê'}: <b>${v.length}</b> · capturados: <b>${v.filter(x=>x==2).length}</b>`}
 function syncUI(){const s=$('sync');s.className='sync '+(syncS=='ok'?'ok':syncS=='loading'?'loading':syncS=='off'?'':'err');
@@ -250,7 +251,7 @@ $('dexbtn').onclick=()=>$('dex').classList.contains('shut')?openDex(false):close
 $('dex').addEventListener('click',e=>{if($('dex').classList.contains('shut')&&!dexBusy){e.preventDefault();openDex(false)}},true);
 /* comandos do Mestre na busca: LiberarTudo / BloquearTudo (com confirmação) */
 let bulkBusy=false;
-function askBulk(c){if(!canEdit()){toast((FBMODE?'Clique em “🔑 Conectar para liberar” (no topo) para mexer daqui.':'Só a conta dona desta Pokédex consegue liberar ou bloquear.'));return}if(bulkBusy)return;
+function askBulk(c){if(!canEdit()){toast((FBMODE?'Toque na sua foto (no canto) e em “🔑 Conectar para liberar” para mexer daqui.':'Só a conta dona desta Pokédex consegue liberar ou bloquear.'));return}if(bulkBusy)return;
  const el=$('toast');el.innerHTML='';const sp=document.createElement('span');sp.textContent=c=='liberar'?'Liberar os 151 Pokémon como Capturados para os jogadores?':'Bloquear todos os Pokémon (voltar tudo para Oculto)?';el.appendChild(sp);
  const ok=document.createElement('button');ok.textContent=c=='liberar'?'Liberar tudo':'Bloquear tudo';ok.onclick=()=>{el.hidden=true;runBulk(c)};
  const no=document.createElement('button');no.textContent='Cancelar';no.style.background='#ddd';no.onclick=()=>{el.hidden=true};el.append(ok,no);el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,10000);ok.focus()}
@@ -285,7 +286,7 @@ function maybeAskWho(){if(isP()&&Object.keys(TR).length&&!(ME&&TR[ME])&&$('tmoda
 /* gerenciar (Mestre) */
 function renderTrainers(){const ks=Object.keys(TR).sort((a,b)=>TR[a].nome.localeCompare(TR[b].nome));
  $('glist').innerHTML=ks.length?ks.map(k=>{const v=Object.values(TREG[k]||{});return `<div class="grow"><div><b>${esc(TR[k].nome)}</b><small>${v.length} vistos · ${v.filter(x=>x==2).length} capturados</small></div><button type="button" data-v="${k}">Ver e liberar</button><button type="button" class="del" data-d="${k}">Remover</button></div>`}).join(''):'<p class="msub" style="margin:0">Nenhum treinador ainda.</p>'}
-$('gbtn').onclick=()=>{if(!canEdit()){toast((FBMODE?'Clique em “🔑 Conectar para liberar” (no topo) para mexer daqui.':'Só a conta dona desta Pokédex cadastra treinadores.'));return}renderTrainers();mpwLabel();$('mpwerr').textContent='';$('gerr').textContent='';$('gmodal').hidden=false;setTimeout(()=>$('gnome').focus(),30)};
+$('gbtn').onclick=()=>{if(!canEdit()){toast((FBMODE?'Toque na sua foto (no canto) e em “🔑 Conectar para liberar” para mexer daqui.':'Só a conta dona desta Pokédex cadastra treinadores.'));return}renderTrainers();mpwLabel();$('mpwerr').textContent='';$('gerr').textContent='';$('gmodal').hidden=false;setTimeout(()=>$('gnome').focus(),30)};
 $('gclose').onclick=()=>{$('gmodal').hidden=true;$('gbtn').focus()};
 $('mpwf').addEventListener('submit',async e=>{e.preventDefault();const v=$('mpw').value;if(v.length<8||/\s/.test(v)){$('mpwerr').textContent='A senha precisa ter pelo menos 8 caracteres, sem espaços (letras, números e símbolos valem).';return}
  const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join(''),h=await pinHash(v,salt);
@@ -399,7 +400,7 @@ lvl.value=L;applyMode();boot();
 }
 const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,shStyle,
  FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
- MV,XX,knownIdx,mult,SPEC:D.S,P,KANTO,MAPL:MAPL2,MAPC:MAPC2,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
-installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);installMusica(X);
+ MV,XX,knownIdx,mult,SPEC:D.S,P,KANTO,openWho,MAPL:MAPL2,MAPC:MAPC2,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
+installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);installMusica(X);installPerfil(X);
 
 }

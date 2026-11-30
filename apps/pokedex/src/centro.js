@@ -15,7 +15,10 @@ export function installCentro(C) {
   const top = document.querySelector('.topbar'); (top ? top.after(bar) : document.body.prepend(bar));
   function drawBar() {
     const me = C.ME();
-    if (!C.FBMODE() || !C.isP() || !me || !C.TR()[me]) { bar.hidden = true; return; }
+    const tinha = document.body.classList.contains('tem-equipe');
+    const mostra = C.FBMODE() && C.isP() && me && C.TR()[me];
+    document.body.classList.toggle('tem-equipe', !!mostra); if (tinha !== !!mostra) setTimeout(() => dispatchEvent(new Event('resize')), 30);
+    if (!mostra) { bar.hidden = true; return; }
     const team = C.teamOf(me).map(n => C.mon(me, n)).filter(Boolean);
     if (!team.length) { bar.hidden = false; bar.innerHTML = '<span class="mt-t">Minha equipe</span><span class="mt-empty">Monte a sua equipe na aba Treinador.</span>'; return; }
     const ko = team.filter(x => x.hp <= 0), low = team.filter(x => x.hp > 0 && x.hp / x.max <= .25), pend = S.bcmd[me] && S.bcmd[me].k === 'centro';

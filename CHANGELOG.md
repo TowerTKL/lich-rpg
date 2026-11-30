@@ -1,5 +1,14 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 13h30: Pokédex de cara nova
+
+- **Tela de entrada:** Poké Bola animada e cartões com a foto de cada treinador, além do Mestre e de "Só olhar a Pokédex".
+- **Canto superior esquerdo:** a foto e o nome com o indicador de sincronizado ao lado.
+  - Tocando na foto abre o menu: Perfil (trocar a foto, insígnias, equipe), Configurações, Conectar a conta do Mestre, Código, Músicas, Ver o tutorial e Sair.
+- **Sem os textos explicativos:** a Pokédex fica centralizada, e a equipe do jogador fica na vertical, do lado direito (em telas largas).
+- **Poké Bola animada na telinha** ao abrir e depois de 2 minutos parado.
+- **Mini tutorial** para o jogador e para o Mestre na primeira entrada, com destaque em cada parte. Dá para rever pelo menu.
+
 ## 30/11/2026, 13h: trilha sonora das batalhas
 
 - **Botão 🎵 Músicas na Pokédex do Mestre:** escolhe uma pasta de músicas do computador. No Chrome e no Edge ela fica lembrada.
