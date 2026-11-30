@@ -32,8 +32,10 @@ for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestr
   const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
   await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
   await m.click('.keys [data-t=trein]'); await m.click('[data-bag="pot"][data-d="1"]');
-  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await a.waitForTimeout(1200);
-  if (await a.evaluate(() => document.getElementById('tmodal').hidden)) { if (await a.evaluate(() => !document.getElementById('whobtn').hidden)) await noMenu(a, '#whobtn'); else { await a.click('.pf-chip'); await a.click('[data-pf="sair"]'); } }
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q');
+  const pronto = await a.waitForFunction(() => !document.getElementById('tmodal').hidden || !document.getElementById('whobtn').hidden, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!pronto) { await a.click('.pf-chip'); await a.click('[data-pf="sair"]'); }
+  else if (await a.evaluate(() => document.getElementById('tmodal').hidden)) await noMenu(a, '#whobtn');
   await a.locator('#tlist [data-t]', { hasText: 'Ana' }).click(); await a.fill('#pin', '1234'); await a.click('#tpin button[type=submit]');
   await a.click('.keys [data-t=trein]'); await a.waitForTimeout(600); if (await a.locator('[data-toteam="25"]').count()) await a.locator('[data-toteam="25"]').click();
   await expect.poll(async () => (await a.evaluate(() => JSON.parse(localStorage.__fbmock).pkx.eqp || {}))[id]).toEqual([25]);

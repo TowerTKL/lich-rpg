@@ -211,7 +211,8 @@ export function installMusica(C) {
   btn.onclick = () => panel();
   const ov = document.createElement('div'); ov.className = 'mus-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Música'); document.body.appendChild(ov);
   function drawBtn() {
-    btn.textContent = on() ? '🎵 Música' : '🔇 Música';
+    btn.textContent = '🎵 Músicas para todos'; btn.hidden = !master();
+    document.querySelectorAll('.pf-now').forEach(x => { x.textContent = C.musicaAgora() ? '▶ Tocando: ' + C.musicaAgora() : ''; });
     btn.title = C.musicaAgora() ? 'Tocando: ' + C.musicaAgora() : '';
     document.querySelectorAll('.ar-mus').forEach(x => { x.hidden = false; x.textContent = on() ? '🎵' : '🔇'; x.title = C.musicaAgora() ? 'Tocando: ' + C.musicaAgora() + ' (toque para desligar)' : 'Música'; });
     document.querySelectorAll('.ar-next').forEach(x => { x.hidden = !canShare() || !S.bat; });
@@ -226,11 +227,9 @@ export function installMusica(C) {
     if (master() && !S.files.length) await connect(false);
     const sh = S.share, f = sh.forc && sh.forc.id && !sh.forc.bat ? sh.forc.id : '';
     const opt = (v, t, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(t)}</option>`;
-    ov.innerHTML = `<div class="mus-box"><h3>🎵 Música</h3>
+    ov.innerHTML = `<div class="mus-box"><h3>🎵 Músicas para todos</h3>
       <p class="mus-now">${nowHTML()}</p>
-      <div class="mus-row"><label class="mus-on"><input type="checkbox" ${on() ? 'checked' : ''} data-on> Tocar música neste aparelho</label>
-        <label>Volume <input type="range" min="0" max="1" step=".05" value="${vol()}" data-vol aria-label="Volume da música"></label></div>
-      <p class="mus-note">A música vem do YouTube e parte do Mestre: o tema do lugar onde o grupo está, a batalha, o Centro Pokémon e a vitória. Todos ouvem a mesma faixa, no mesmo ponto.</p>
+      <p class="mus-note">A música vem do YouTube e parte de você: o tema do lugar onde o grupo está, a batalha, o Centro Pokémon e a vitória. Todos ouvem a mesma faixa, no mesmo ponto. Volume e liga/desliga ficam em ⚙️ Configurações.</p>
       ${canShare() ? `<h4>Para todos os jogadores</h4>
       <div class="mus-row"><select data-forc aria-label="Faixa para todos">${opt('', 'Automática (lugar e batalha)', !f)}${opt('-', '🔇 Silêncio para todos', f === '-')}
         <optgroup label="Lugares e momentos">${lugares.map(([k, [, nm]]) => opt(k, nm, f === k)).join('')}</optgroup>
@@ -248,8 +247,6 @@ export function installMusica(C) {
     ov.hidden = false;
     const q = s => ov.querySelector(s);
     q('.mus-close').onclick = () => { ov.hidden = true; };
-    q('[data-on]').onchange = e => C.musicaOn(e.target.checked);
-    q('[data-vol]').oninput = e => C.musicaVol(e.target.value);
     if (!canShare()) return;
     q('[data-forc]').onchange = e => { const v = e.target.value; setShare('forc', v ? { id: v, ts: Date.now() } : null); };
     q('.mus-link').onsubmit = e => { e.preventDefault(); const id = idDoLink(e.target.querySelector('input').value); if (!id) return toast('Esse link não parece ser de um vídeo do YouTube.'); setShare('forc', { id, nm: 'Link do Mestre', ts: Date.now() }); toast('🎵 Tocando para todos.'); setTimeout(panel, 300); };

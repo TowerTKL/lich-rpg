@@ -20,7 +20,7 @@ export function installPerfil(C) {
 
   /* ---------- canto superior esquerdo ---------- */
   const corner = mk('div', 'pf-corner');
-  corner.innerHTML = `<button type="button" class="pf-chip" aria-haspopup="menu" aria-expanded="false" title="Perfil e configurações"><span class="pf-avw"></span><span class="pf-nm"></span></button><span class="pf-sync"><i></i><span></span></span>`;
+  corner.innerHTML = `<button type="button" class="pf-chip" aria-haspopup="menu" aria-expanded="false" title="Perfil e configurações"><span class="pf-avw"></span><span class="pf-nm"></span><span class="pf-lv" hidden></span></button><span class="pf-sync"><i></i><span></span></span>`;
   document.body.appendChild(corner);
   const menu = mk('div', 'pf-menu'); menu.hidden = true; menu.setAttribute('role', 'menu');
   menu.innerHTML = `<div class="pf-head"></div>
@@ -46,6 +46,7 @@ export function installPerfil(C) {
     const id = who(), nm = nameOf();
     corner.querySelector('.pf-avw').innerHTML = avatar(id, nm);
     corner.querySelector('.pf-nm').textContent = nm;
+    const T0 = id && id !== 'mestre' ? C.TR()[id] : null; const lv = corner.querySelector('.pf-lv'); lv.hidden = !T0; if (T0) lv.textContent = 'Nv. ' + (T0.nv || 1);
     const s = $('sync'), sp = corner.querySelector('.pf-sync');
     if (s) { sp.className = 'pf-sync ' + (s.className.match(/\b(ok|loading|err)\b/) || [''])[0]; sp.querySelector('span').textContent = s.textContent; }
     const T = id && id !== 'mestre' ? C.TR()[id] : null;
@@ -90,7 +91,7 @@ export function installPerfil(C) {
     if (!id) { $('whobtn') && $('whobtn').click(); return; }
     const T = id !== 'mestre' ? C.TR()[id] : null, team = T ? C.teamOf(id) : [];
     const o = box('👤 Perfil', `<div class="pf-prof">${avatar(id, nm, 'huge')}<div><b class="pf-pn">${esc(nm)}</b>
-        ${T ? `<p>${(T.ins | 0).toString(2).split('1').length - 1} de 8 insígnias · ${C.capOf(id).length} Pokémon capturados</p><div class="pf-team">${team.map(n => `<img src="${C.img(n)}" alt="" title="${esc(C.byNo(n).nm)}">`).join('') || '<small>Equipe vazia</small>'}</div>` : '<p>Mestre da mesa.</p>'}
+        ${T ? `<p>${(T.ins | 0).toString(2).split('1').length - 1} de 8 insígnias · ${C.capOf(id).length} Pokémon capturados</p>` : '<p>Mestre da mesa.</p>'}
         <div class="pf-row"><label class="pf-up">📷 Trocar a foto<input type="file" accept="image/*" hidden></label>${fotoOf(id) ? '<button type="button" class="pf-rm">Tirar a foto</button>' : ''}</div>
         <small class="pf-hint">A foto aparece no canto, na tela de entrada e para o Mestre.</small></div></div>`);
     o.querySelector('input[type=file]').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await saveFoto(id, await shrink(f)); perfil(); toast('Foto atualizada!'); } catch (err) { toast('Não deu para usar essa imagem.'); } };
@@ -104,13 +105,12 @@ export function installPerfil(C) {
       <label class="pf-vol">Volume da música <input type="range" min="0" max="1" step=".05" data-c="mvol" value="${C.musicaVol ? C.musicaVol() : .5}"></label>
       <label class="pf-tg"><input type="checkbox" data-c="som" ${SFX.on ? 'checked' : ''}> 🔊 Efeitos sonoros (golpes, Poké Bola, menus)</label>
       <label class="pf-vol">Volume dos efeitos <input type="range" min="0" max="1" step=".05" data-c="svol" value="${SFX.vol}"></label>
-      <button type="button" class="pf-mus" data-c="mus">🎵 Escolher as músicas${m ? ' (para todos)' : ''}</button>
+      <p class="pf-now">${C.musicaAgora && C.musicaAgora() ? '▶ Tocando: ' + esc(C.musicaAgora()) : ''}</p>
       ${m && C.inicialCfgHTML ? C.inicialCfgHTML() : ''}
       <h4 class="pf-h">Tela</h4>
       <label class="pf-tg"><input type="checkbox" data-c="anim" ${localStorage.getItem('dexPoucaAnim') === '1' ? 'checked' : ''}> 🐢 Menos animações</label>
       <label class="pf-tg"><input type="checkbox" data-c="bola" ${localStorage.getItem('dexSemBola') === '1' ? '' : 'checked'}> ⚪ Poké Bola na tela quando ficar parado</label>
-      ${m ? `<div class="pf-row"><button type="button" data-c="conta">${C.canEdit() ? '🔑 Conta do Mestre: conectada (sair)' : '🔑 Conectar a conta do Mestre'}</button><button type="button" data-c="cod">Código para os jogadores</button><button type="button" data-c="trein">Treinadores e senha do Mestre</button></div>` : ''}
-      <div class="pf-row"><button type="button" data-c="dex">${$('dexbtn') ? esc($('dexbtn').textContent) : 'Abrir/fechar a Pokédex'}</button></div></div>`);
+      ${m ? `<h4 class="pf-h">Mesa</h4><div class="pf-row"><button type="button" data-c="trein">👥 Treinadores e senha do Mestre</button></div>` : ''}</div>`);
     o.querySelector('[data-c=som]').onchange = e => SFX.set(e.target.checked);
     if (m && C.inicialCfgBind) C.inicialCfgBind(o);
     o.querySelector('[data-c=mon]').onchange = e => C.musicaOn && C.musicaOn(e.target.checked);

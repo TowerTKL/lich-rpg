@@ -265,15 +265,14 @@ test('Pokédex: música do lugar para todos e o Mestre escolhe a faixa', async (
   await m.bringToFront(); await m.click('.keys [data-t=mapa]');
   await m.selectOption('#locto', 'Lavender'); await m.click('#locgo');
   await a.locator('.loc-ov').click().catch(() => { });
-  await noMenu(a, '.musbtn');
-  await expect(a.locator('.mus-now')).toContainText('Lavender Town');
-  await expect(a.locator('[data-forc]')).toHaveCount(0);   // o jogador não escolhe para todos
-  await noMenu(m, '.musbtn');
+  await expect(a.locator('.musbtn')).toBeHidden();   // o jogador não escolhe música: só liga/desliga e volume
+  const cfg = async () => { if (await a.locator('.pf-box').isVisible()) await a.click('.pf-close'); await a.click('.pf-chip'); await a.click('[data-pf="config"]'); };
+  await cfg(); await expect(a.locator('.pf-now')).toContainText('Lavender Town'); await a.screenshot({ path: 'test-results/janela-config-jogador.png' });
+  await noMenu(m, '.musbtn'); await m.screenshot({ path: 'test-results/janela-musica-mestre.png' });
   await m.selectOption('[data-forc]', 'centro');
-  await expect(a.locator('.mus-now')).toContainText('Centro Pokémon');
+  await expect.poll(async () => { await cfg(); return a.locator('.pf-now').textContent(); }, { timeout: 15000 }).toContain('Centro Pokémon');
   await m.selectOption('[data-forc]', '');
-  await expect(a.locator('.mus-now')).toContainText('Lavender Town');
-  await a.click('.mus-close'); await a.click('.pf-chip'); await a.click('[data-pf="config"]');
+  await expect.poll(async () => { await cfg(); return a.locator('.pf-now').textContent(); }, { timeout: 15000 }).toContain('Lavender Town');
   await expect(a.locator('[data-c=mvol]')).toBeVisible(); await expect(a.locator('[data-c=svol]')).toBeVisible();
   expect(ctx.erros).toEqual([]);
 });

@@ -1,5 +1,17 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 15h40: janelas com cara de Pokédex e nível do treinador
+
+- **Perfil, Configurações, Músicas, tutorial e tela de entrada** com o mesmo visual da Pokédex: moldura vermelha com a lente, tela escura e botões azuis e amarelos.
+- **Configurações sem repetição:**
+  - para todos: música e efeitos (liga/desliga e volume), a faixa que está tocando e a tela;
+  - para o Mestre: também o primeiro acesso dos jogadores e Treinadores;
+  - conta, código e fechar a Pokédex ficam só no menu.
+  - O jogador não tem mais o botão de músicas (as escolhas são do Mestre).
+- **Perfil** sem a lista de Pokémon.
+- **Nível do treinador** ao lado do nome no canto (Nv. 1, Nv. 2…). O Mestre muda o nível na aba Treinador.
+- Corrigido o "fi" que aparecia como um símbolo estranho nos títulos ("Perfil", "Configurações").
+
 ## 30/11/2026, 14h30: música para todos, Pokémon inicial e ajustes
 
 - **Música pelo YouTube em todos os aparelhos, partindo do Mestre:**

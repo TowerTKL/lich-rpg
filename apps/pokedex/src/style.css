@@ -840,3 +840,46 @@ body>.locchip small{font:700 11px Rubik,system-ui,sans-serif;letter-spacing:.08e
 body>.locchip b{font:700 15px "Pixelify Sans",Rubik,sans-serif;color:#fff;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body>.locchip:hover,body>.locchip:focus-visible{border-color:#f3c623;outline:none}
 @media(max-width:1179px){body>.locchip{width:auto;max-width:46vw;padding:5px 10px}body>.locchip b{font-size:13px}}
+/* ================= janelas com cara de Pokédex (perfil, configurações, músicas, tutorial, entrada) ================= */
+body{font-variant-ligatures:none}
+.pf-box,.mus-box{background:#18252b;color:#e8f0f2;border:5px solid #c8162a;border-radius:16px 34px 16px 16px;box-shadow:0 0 0 3px #6b0710,0 24px 60px #000c,inset 0 0 0 3px #000;padding:0 18px 16px;color-scheme:dark;font-family:Rubik,system-ui,sans-serif}
+.pf-box h3,.mus-box h3{margin:0 -18px 14px;padding:12px 18px 12px 58px;color:#fff;font:700 21px "Pixelify Sans",sans-serif;letter-spacing:.02em;text-shadow:2px 2px 0 #0006;
+  background:radial-gradient(circle at 28px 50%,#bfe8ff 0 5px,#3ea4e6 6px 10px,#fff 11px 13px,#6b0710 14px 15px,transparent 16px),linear-gradient(#e0263a,#b5121f);border-bottom:3px solid #6b0710}
+.pf-box .pf-h,.mus-box h4{color:#9fe0b4;opacity:1;font:700 13px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;margin:12px 0 2px}
+.pf-box p,.pf-box label,.mus-box p,.mus-box label{color:#e8f0f2}
+.pf-hint,.pf-box small,.mus-note{color:#a9bcc4!important}
+.pf-box button,.pf-up,.mus-box button{font:700 15px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:8px 14px;cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #ffffff40}
+.pf-box button:hover,.pf-up:hover,.mus-box button:hover,.pf-box button:focus-visible,.mus-box button:focus-visible{background:#f3c623;color:#3a2a00;border-color:#8a6a00;outline:none}
+.pf-box .pf-close,.mus-box .mus-close{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+.pf-box input:not([type=checkbox]):not([type=range]),.pf-box select,.mus-box input:not([type=checkbox]):not([type=range]),.mus-box select{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:6px 8px;font:500 14px Rubik,system-ui,sans-serif}
+.pf-box input[type=checkbox],.mus-box input[type=checkbox]{accent-color:#f3c623;width:18px;height:18px}
+.pf-box input[type=range],.mus-box input[type=range]{accent-color:#f3c623}
+.pf-cfg{gap:7px}
+.pf-now{margin:2px 0 0 28px;font-size:13px;color:#9fe0b4!important}.pf-now:empty{display:none}
+.pf-prof .pf-av.huge{border-color:#f3c623}
+.pf-pn{color:#fff;font:700 22px "Pixelify Sans",Rubik,sans-serif}
+.mus-now,.mus-box details,.mus-cat{background:#0f1a1f;border:2px solid #000}
+.mus-box summary{color:#fff}
+/* nível do treinador */
+.pf-lv{font:700 13px "Pixelify Sans",Rubik,sans-serif;color:#3a2a00;background:#f3c623;border-radius:6px;padding:1px 6px;margin-left:-2px}
+.pf-lv[hidden]{display:none}
+.tnv{font:700 15px "Pixelify Sans",Rubik,sans-serif;color:#3a2a00;background:#f3c623;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.tnvl{display:inline-flex;gap:8px;align-items:center;font-size:14px;margin:0 0 8px}.tnvl input{width:70px}
+/* tutorial */
+.tut{background:#18252b;color:#e8f0f2;border:4px solid #c8162a;box-shadow:0 0 0 2px #6b0710,0 16px 50px #000c;color-scheme:dark}
+.tut b,.tut strong{color:#f3c623;font-family:"Pixelify Sans",Rubik,sans-serif}
+.tut button{font:700 14px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px}
+.tut .tut-next{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+/* tela de entrada */
+#tmodal.pf-login .box{background:linear-gradient(#e0263a,#b5121f);color:#fff;border:4px solid #6b0710;border-radius:18px 40px 18px 18px;box-shadow:0 30px 80px #000a,inset 0 3px 0 #ff6b78,inset 0 -5px 0 #7a0a14;color-scheme:dark}
+#tmodal.pf-login h2,#tmodal.pf-login .msub,#tmodal.pf-login label,#tmodal.pf-login .pf-brand{color:#fff;text-shadow:1px 1px 0 #0005}
+#tmodal.pf-login .pf-brand b{color:#ffd23f}
+#tmodal.pf-login .tlist{background:#18252b;border:4px solid #000;border-radius:8px;padding:12px;box-shadow:inset 0 0 0 2px #ffffff14}
+#tmodal.pf-login .tlist button{background:#22343c;color:#fff;border:2px solid #3d5a66;border-radius:10px}
+#tmodal.pf-login .tlist button:hover,#tmodal.pf-login .tlist button:focus-visible{border-color:#f3c623;background:#2b434d}
+#tmodal.pf-login #tpin{background:#18252b;border:4px solid #000;border-radius:8px;padding:12px;margin-top:10px}
+#tmodal.pf-login #pin{background:#0c1418;color:#fff;border:2px solid #3d5a66}
+#tmodal.pf-login .mact button{font:700 15px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px}
+#tmodal.pf-login .mact button[type=submit]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+#tmodal.pf-login .merr{color:#ffd9d9}
+.pf-skip{color:#fff!important}
