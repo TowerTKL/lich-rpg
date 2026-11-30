@@ -4,6 +4,7 @@ import {installBattle} from './batalha.js';
 import {installArena} from './arena.js';
 import {installCentro} from './centro.js';
 import {installLocal} from './localidade.js';
+import {installMusica} from './musica.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
 import {pokeImg,KANTO,POSTER} from '@assets';
@@ -399,6 +400,6 @@ lvl.value=L;applyMode();boot();
 const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,shStyle,
  FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
  MV,XX,knownIdx,mult,SPEC:D.S,P,KANTO,MAPL:MAPL2,MAPC:MAPC2,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
-installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);
+installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);installMusica(X);
 
 }

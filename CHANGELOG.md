@@ -1,5 +1,15 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 13h: trilha sonora das batalhas
+
+- **Botão 🎵 Músicas na Pokédex do Mestre:** escolhe uma pasta de músicas do computador. No Chrome e no Edge ela fica lembrada.
+- **As faixas são separadas pelo nome:** selvagem, raro ou shiny, treinador, rival, líder de ginásio, Elite 4 e campeão, vilões, lendário ou BOSS e vida baixa.
+- **Na batalha toca a faixa certa:**
+  - pelo tipo de luta e pelo nome do treinador (Brock → líder, Giovanni → vilão…), com os jogos de Kanto primeiro;
+  - o BOSS toca a faixa do próprio Pokémon (Mewtwo, Suicune…), se houver.
+  - O Mestre fixa uma faixa por categoria, ajusta o volume, liga a troca para "vida baixa" e pula de música (⏭) na batalha.
+- As músicas tocam só no aparelho do Mestre e nunca vão para o site.
+
 ## 30/11/2026, início da tarde: golpes fazem o que dizem e vantagens de terreno
 
 - **Os 79 efeitos dos 145 golpes funcionam na batalha.** Antes só o dano e o crítico com 19 eram aplicados.

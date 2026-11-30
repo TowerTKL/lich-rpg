@@ -22,7 +22,7 @@ export function installArena(C) {
   const root = document.createElement('div'); root.className = 'arena'; root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Batalha Pokémon');
   root.innerHTML = `<div class="ar-stage">
     <div class="ar-field"><div class="ar-bg"></div><div class="ar-units"></div><div class="ar-ballfx" aria-hidden="true"></div>
-      <div class="ar-top"><button type="button" class="ar-x"></button><span class="ar-sp"></span><span class="ar-round"></span><button type="button" class="ar-snd" aria-label="Som">🔊</button><button type="button" class="ar-gmbtn">🎛 Mestre</button><span class="ar-tag"></span></div>
+      <div class="ar-top"><button type="button" class="ar-x"></button><span class="ar-sp"></span><span class="ar-round"></span><button type="button" class="ar-mus" hidden aria-label="Música">🎵</button><button type="button" class="ar-next" hidden aria-label="Próxima música" title="Próxima música">⏭</button><button type="button" class="ar-snd" aria-label="Som">🔊</button><button type="button" class="ar-gmbtn">🎛 Mestre</button><span class="ar-tag"></span></div>
       <div class="ar-over" hidden></div></div>
     <div class="ar-bottom"><div class="ar-text" aria-live="polite"><p></p><span class="ar-more" aria-hidden="true">▼</span></div><div class="ar-menu"></div></div>
   </div><aside class="ar-gm" aria-label="Painel do Mestre"></aside>`;
@@ -45,6 +45,9 @@ export function installArena(C) {
   };
   q('.ar-snd').onclick = () => { SFX.set(!SFX.on); q('.ar-snd').textContent = SFX.on ? '🔊' : '🔇'; };
   q('.ar-gmbtn').onclick = () => root.classList.toggle('gm-open');
+  q('.ar-mus').onclick = () => { C.musicaToggle && C.musicaToggle(); q('.ar-next').hidden = q('.ar-mus').hidden; };
+  q('.ar-next').onclick = () => C.musicaProxima && C.musicaProxima();
+  C.batAtual = () => S.bat && S.bat.st !== 'fim' ? S.bat : null;
 
   /* ---------- montar o campo para esta batalha ---------- */
   let curId = '', played = 0, playing = false, queue = [], disp = {};
@@ -342,6 +345,7 @@ export function installArena(C) {
   /* ---------- chegou uma versão nova da batalha ---------- */
   function onBat(b) {
     const old = S.bat; S.bat = b;
+    try { C.musicaBatalha && C.musicaBatalha(b); C.musicaDraw && C.musicaDraw(); q('.ar-next').hidden = q('.ar-mus').hidden; } catch (e) { }
     if (!b) { root.hidden = true; pill.hidden = true; document.body.classList.remove('arena-on'); curId = ''; return; }
     if (b.id !== curId) { mount(b); if (!master()) S.min = false; }
     const closed = (S.closed === b.id && b.st !== 'fim') || S.closed === b.id + ':fim';
