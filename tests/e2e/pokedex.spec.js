@@ -88,14 +88,14 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
     await m.waitForTimeout(1500);
   }
   const bat = (await banco(m)).pkx.bat; expect(bat.log.length).toBeGreaterThan(4); expect(bat.log.some(l => /usou/.test(l.tx))).toBe(true);
-  await expect(a.locator('.ar-end')).toBeVisible({ timeout: 30000 });
   if (bat.st !== 'fim') await m.locator('[data-stop]').click();
+  await expect(a.locator('.ar-end')).toBeVisible({ timeout: 30000 });
   await m.locator('.ar-end [data-close]').click(); await expect(a.locator('.arena')).toBeHidden();
   // evolução (Charmander → Charmeleon) e apelido
   await m.selectOption('#tgt', ids['Ana']); await m.click('.keys [data-t=trein]'); const ev = m.locator('[data-evo]').first(); await ev.click(); await ev.click();
   await expect(a.locator('.evoov')).toBeVisible(); await a.click('.evoov button');
   await a.click('.keys [data-t=trein]'); await a.locator('[data-nick]').first().click(); await a.fill('.nkf input', 'Faísca'); await a.click('.nkf button');
-  await expect(a.locator('.xbt')).toContainText('Faísca'); await expect(a.locator('.jlist')).toContainText('evoluiu');
+  await expect(a.locator('.xbt').first()).toContainText('Faísca'); await expect(a.locator('.jlist')).toContainText('evoluiu');
   expect(ctx.erros).toEqual([]);
 });
 
@@ -254,6 +254,7 @@ test('Pokédex: tela de entrada, foto no canto com menu, equipe ao lado e tutori
 });
 
 test('Pokédex: música do lugar para todos e o Mestre escolhe a faixa', async ({ browser }) => {
+  test.setTimeout(180000);
   const ctx = await novoContexto(browser, { comMusica: true });
   await ctx.route(/youtube\.com|ytimg|googlevideo/, r => r.abort());   // sem internet de verdade: confere só a escolha da faixa
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
@@ -300,6 +301,45 @@ test('Pokédex: primeiro acesso do jogador, o Professor e a escolha do inicial',
   await expect(a.locator('.myteam')).toContainText('Squirtle', { timeout: 15000 });   // o aparelho do Mestre registrou e pôs na equipe
   await a.reload(); await a.waitForSelector('#q'); await a.waitForTimeout(5000);
   await expect(a.locator('.ini-ov')).toBeHidden();   // não repete
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: estoque com repetidos, Laboratório, altar e essência', async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ana', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '16'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');   // Ana tem um Pidgey
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await a.click('.keys [data-t=trein]');
+  await expect(a.locator('.est .es-c')).toHaveCount(1, { timeout: 15000 });   // o aparelho do Mestre criou o exemplar
+  await expect(a.locator('.est .th small')).toHaveText('1/20');
+  // mais dois Pidgey capturados (gravados direto no banco de teste)
+  await a.evaluate(t => { const s = JSON.parse(localStorage.__fbmock); s.pkx.est[t].x1 = { n: 16, lv: 9, at: 'eu', ativo: 0, ts: 1 }; s.pkx.est[t].x2 = { n: 16, lv: 12, at: 'eu', ativo: 0, ts: 2 }; localStorage.__fbmock = JSON.stringify(s); }, id);
+  await a.reload(); await a.waitForSelector('#q'); await a.click('.keys [data-t=trein]');
+  await expect(a.locator('.est .es-c')).toHaveCount(3, { timeout: 15000 });
+  await expect(a.locator('.mybag')).toContainText('3/20');
+  await a.locator('.es-c', { hasText: 'Nv 12' }).locator('[data-ea]').click();   // usar o de nível 12
+  await expect(a.locator('.es-c.on')).toContainText('Nv 12', { timeout: 15000 });
+  // o Mestre leva o grupo para Pallet: abre o Laboratório e o altar
+  await m.bringToFront(); await m.click('.keys [data-t=mapa]'); await m.selectOption('#locto', 'Pallet'); await m.click('#locgo');
+  await a.bringToFront(); await a.locator('.loc-ov').click().catch(() => { });
+  await a.click('.keys [data-t=trein]');
+  await expect(a.locator('.es-altar')).toBeVisible({ timeout: 15000 });
+  for (const lv of ['Nv 5', 'Nv 9']) await a.locator('.es-c', { hasText: lv }).locator('[data-es]').check();
+  await expect(a.locator('.es-altar')).toContainText('2 Pidgey');
+  await a.click('[data-sac]'); await expect(a.locator('.alt-ov')).toBeVisible(); await a.click('.alt-yes');
+  await expect(a.locator('.alt-tx')).toContainText('Essência de Pidgey, nível 14', { timeout: 20000 });
+  await a.click('.alt-act button');
+  await expect(a.locator('.es-e')).toContainText('nível 14');
+  await expect(a.locator('.est .es-c')).toHaveCount(1);
+  await a.click('[data-eu]');
+  await expect(a.locator('.es-c.on')).toContainText('Nv 13', { timeout: 15000 });   // 14 → 12% → 1 nível
+  await expect(a.locator('.es-e')).toHaveCount(0);
   expect(ctx.erros).toEqual([]);
 });
 

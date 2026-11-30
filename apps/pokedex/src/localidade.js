@@ -101,6 +101,24 @@ export function installLocal(C) {
     ov.classList.add('out'); await wait(500); ov.hidden = true; ov.className = 'loc-ov';
   }
 
+  /* ---------- Mato: rola sempre no lugar onde o Mestre colocou o grupo ---------- */
+  const prevAR = C.hooks.afterRender;
+  C.hooks.afterRender = () => {
+    prevAR && prevAR();
+    if (C.tab() !== 'mato' || !C.FBMODE()) return;
+    const sel = $('rt'), L = S.loc; if (!sel || !L) return;
+    const wrap = sel.parentElement; let nota = wrap.querySelector('.mato-loc');
+    if (L.m >= 0) {
+      sel.value = String(L.m); sel.disabled = true; C.save('dexR', L.m);
+      if (!nota) { nota = document.createElement('small'); nota.className = 'mato-loc'; wrap.appendChild(nota); }
+      nota.textContent = '📍 Onde o grupo está. Para rolar em outro lugar, mude o lugar no Mapa.';
+    } else {
+      sel.disabled = false;
+      if (!nota) { nota = document.createElement('small'); nota.className = 'mato-loc'; wrap.appendChild(nota); }
+      nota.textContent = `📍 O grupo está em ${cityName(L.nm)}, onde não tem mato. Escolha uma rota ou mude o lugar no Mapa.`;
+    }
+  };
+
   /* ---------- assinaturas ---------- */
   const prevStart = C.hooks.start;
   C.hooks.start = () => {

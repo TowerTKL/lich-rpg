@@ -98,6 +98,14 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
   - [ ] Isso funciona com o Mestre conectado e também com o Mestre entrando depois.
   - [ ] A cena não aparece de novo.
 - [ ] Notebook com tela baixa: sem barra de rolagem em nenhuma aba.
+- [ ] Estoque: capturar um shiny de uma espécie que o jogador já tem. Os dois aparecem no estoque, e o antigo continua.
+- [ ] "Usar este": a equipe e a batalha passam a usar o nível e o shiny do exemplar escolhido.
+- [ ] Com 20 Pokémon: a próxima captura vai para o Professor, com o aviso.
+- [ ] Em Pallet: guardar e buscar com o Professor; fora de Pallet, os botões somem.
+- [ ] Altar: levar 2 iguais e conferir a essência (soma dos níveis); dá-la a um da mesma espécie e conferir o nível novo.
+  - [ ] Com outra espécie, a essência não aparece como opção.
+- [ ] Mochila na área azul, embaixo da equipe, no computador. No celular, aparece embaixo da Pokédex.
+- [ ] Mato: o Local fica travado no lugar do grupo.
 
 ### 5. Grimório
 - [ ] Virar páginas: toca o som de página e **não** toca mais nenhum áudio de ambiente.

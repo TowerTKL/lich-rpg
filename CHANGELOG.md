@@ -1,5 +1,23 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 16h30: estoque de Pokémon, Laboratório, altar e mochila ao lado
+
+- **Estoque de Pokémon:**
+  - cada Pokémon capturado agora é único (nível e shiny próprios), e pode haver repetidos;
+  - capturar outro da mesma espécie (shiny ou não) não substitui mais o que o jogador já tinha;
+  - o treinador leva até 20 Pokémon, contando a equipe; quando passa disso, o novo vai para o Professor;
+  - em "Usar este", o jogador escolhe qual exemplar de cada espécie vai para a equipe e para as batalhas;
+  - os Pokémon que cada jogador já tinha viraram um exemplar cada, sozinhos.
+- **Laboratório do Professor:** quando o Mestre coloca o grupo em Pallet, o jogador pode deixar ou buscar Pokémon com o Professor, que não tem limite.
+- **Altar sombrio, no Laboratório:**
+  - o jogador leva de 1 a 5 Pokémon iguais e recebe uma essência com a soma dos níveis;
+  - a essência só serve para a mesma espécie ou família;
+  - a regra de quantos níveis ela dá é só do Mestre.
+- **Mochila na área azul,** abaixo da equipe: itens, Poké Bolas, essências, dinheiro e quantos Pokémon o jogador leva.
+- **Mato:** rola sozinho no lugar onde o Mestre colocou o grupo. Para rolar em outro lugar, é só mudar o lugar no Mapa.
+- **Correção:** a cena do Professor saía do lugar depois do diálogo da Pokédex.
+- Os pedidos do jogador (usar, guardar, altar, essência) são feitos pelo aparelho do Mestre, que precisa estar com a Pokédex aberta.
+
 ## 30/11/2026, 15h40: janelas com cara de Pokédex e nível do treinador
 
 - **Perfil, Configurações, Músicas, tutorial e tela de entrada** com o mesmo visual da Pokédex: moldura vermelha com a lente, tela escura e botões azuis e amarelos.

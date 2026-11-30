@@ -115,7 +115,7 @@ export function installInicial(C) {
     await say(`${nome} recebeu ${nm(n).toUpperCase()}!`);
     await say(`Este ${nm(n)} parece animado! Cuide bem dele, e ele vai cuidar de você.`);
     await say('Ah, já ia esquecendo! Tenho mais uma coisa para você…');
-    ov.classList.add('dex'); SFX.shine && SFX.shine();
+    ov.classList.add('ini-dexon'); SFX.shine && SFX.shine();
     await say('Esta é a POKÉDEX! Ela registra os dados de cada Pokémon que você vir ou capturar.');
     await say('O meu sonho é um guia completo de todos os Pokémon do mundo. Conto com você!');
     SFX.badge && SFX.badge();

@@ -40,8 +40,8 @@ function showEvo(e){if(!e||e.ts<=seenEvo||Date.now()-e.ts>120000){return}seenEvo
 async function evolve(t,from,to){
  const REG=C.TREG(),T=C.TR();if(!REG[t]||REG[t][from]!==2)return toast('Este treinador não tem esse Pokémon.');
  const nk=nickOf(t,from),lv=lvOf(t,from),hp=(S.hp[t]||{})[from];
- REG[t][from]=1;REG[t][to]=2;T[t].lvs={...(T[t].lvs||{}),[to]:lv};
- const eq=C.teamOf(t).map(n=>n===from?to:n);C.setEQP(t,eq);C.saveCache();C.render();
+ const ainda=C.estEvolve?await C.estEvolve(t,from,to):false;REG[t][from]=ainda?2:1;REG[t][to]=2;T[t].lvs={...(T[t].lvs||{}),[to]:lv};
+ const eq=[...new Set(C.teamOf(t).map(n=>n===from?to:n))];C.setEQP(t,eq);C.saveCache();C.render();
  try{await C.writeTrainer(t);await C.saveTr(t);await FB.writeOpen('eqp/'+t,eq.length?eq:null);
   if(nk){await FB.writeOpen(`nick/${t}/${to}`,nk);await FB.writeOpen(`nick/${t}/${from}`,null)}
   if(hp!=null){const nm=st(byNo(to),lv).vida,om=st(byNo(from),lv).vida;await FB.write(`hp/${t}/${to}`,Math.max(0,Math.min(nm,+hp+nm-om)));await FB.write(`hp/${t}/${from}`,null)}
@@ -61,11 +61,11 @@ C.hooks.trainerExtra=(id,edit)=>{
    <span class="pa">${owner||master?`<button type="button" data-nick="${n}" title="Dar apelido">✏️</button>`:''}${owner&&!inTeam&&eq.length<6?`<button type="button" data-toteam="${n}">→ Equipe</button>`:''}${owner&&inTeam?`<button type="button" data-topc="${n}">→ PC</button>`:''}
    ${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
- return base+`<div class="xbt"><h3 class="th">Equipe e PC de Bill</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
-  ${pc.length?`<p class="sub" style="margin:10px 0 4px">No PC (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}
+ return base+`<div class="xbt"><h3 class="th">Equipe</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
+  ${C.estHTML&&C.estHTML(id,owner)?C.estHTML(id,owner):pc.length?`<p class="sub" style="margin:10px 0 4px">No PC (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}
   ${master?'<p class="note">✨ mostra para quem a espécie evolui. Ela fica marcada em amarelo se ainda não chegou no nível; você decide.</p>':''}
   <h3 class="th">📜 Jornada</h3>${H.length?`<ol class="jlist">${H.map(h=>`<li><span>${ICON[h.k]||'•'}</span> ${esc(h.tx)} <small>${new Date(h.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small></li>`).join('')}</ol>`:'<p class="note">As capturas, insígnias, trocas, evoluções e vitórias aparecem aqui.</p>'}</div>`};
-C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;
+C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;C.estBind&&C.estBind(root,t);
  root.querySelectorAll('[data-nick]').forEach(b=>b.onclick=()=>{const n=+b.dataset.nick;const li=b.closest('li');const cur=nickOf(t,n);
   li.querySelector('.pn').innerHTML=`<form class="nkf"><input maxlength="20" value="${esc(cur)}" placeholder="${esc(byNo(n).nm)}" aria-label="Apelido"><button>Salvar</button></form>`;const f=li.querySelector('form');f.querySelector('input').focus();
   f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim().slice(0,20);(S.nick[t]=S.nick[t]||{})[n]=v;writeO(`nick/${t}/${n}`,v||null);C.render()}});

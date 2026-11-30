@@ -816,8 +816,8 @@ body.dex-dorme .myteam{opacity:.35}
 .ini-ball.gone{opacity:.25}
 .ini-dex{position:absolute;left:50%;top:30%;width:96px;transform:translate(-50%,40px) scale(.3);opacity:0;transition:all .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 10px 10px #0006)}
 .ini-dex svg{width:100%;display:block}
-.ini-ov.dex .ini-dex{opacity:1;transform:translate(-50%,0) scale(1);animation:iniGlow 1.6s ease-in-out infinite .8s}
-.ini-ov.dex .ini-prof{opacity:.25;transition:opacity .6s}
+.ini-ov.ini-dexon .ini-dex{opacity:1;transform:translate(-50%,0) scale(1);animation:iniGlow 1.6s ease-in-out infinite .8s}
+.ini-ov.ini-dexon .ini-prof{opacity:.25;transition:opacity .6s}
 @keyframes iniGlow{50%{filter:drop-shadow(0 0 18px #fff7a8)}}
 .ini-ov.zoom .ini-dex{transform:translate(-50%,0) scale(9);opacity:0;transition:all 1s ease-in}
 .ini-ov.zoom .ini-say,.ini-ov.zoom .ini-table{opacity:0;transition:opacity .4s}
@@ -883,3 +883,63 @@ body{font-variant-ligatures:none}
 #tmodal.pf-login .mact button[type=submit]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
 #tmodal.pf-login .merr{color:#ffd9d9}
 .pf-skip{color:#fff!important}
+/* ---------- estoque de Pokémon ---------- */
+.est .th small{font:700 13px Rubik,sans-serif;background:#2b434d;color:#e8f0f2;border-radius:6px;padding:1px 7px;margin-left:6px}
+.est .th small.over{background:#b02828;color:#fff}
+.es-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+.es-c{display:flex;flex-direction:column;align-items:center;gap:2px;background:#22343c;border:2px solid #3d5a66;border-radius:10px;padding:6px 6px 8px;text-align:center;color:#e8f0f2}
+.es-c.on{border-color:#f3c623;box-shadow:inset 0 0 0 1px #f3c62355}
+.es-c.sel{border-color:#b06cff;background:#2b2340}
+.es-c img{width:56px;height:56px;image-rendering:pixelated;object-fit:contain}
+.es-c b{font-size:13px;line-height:1.2}.es-c small{font-size:12px;color:#a9bcc4}
+.es-b{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}
+.es-b button{font:700 12px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:3px 7px;cursor:pointer}
+.es-b button:hover,.es-b button:focus-visible{background:#f3c623;color:#3a2a00;outline:none}
+.es-alt{display:inline-flex;align-items:center;gap:2px;font-size:13px;background:#2b2340;border:2px solid #6b4a9a;border-radius:4px;padding:1px 5px;cursor:pointer;color:#fff}
+.es-g.prof .es-c{background:#1c2a30;border-style:dashed}
+.es-ess{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.es-e{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:linear-gradient(90deg,#2b2340,#22343c);border:2px solid #6b4a9a;border-radius:10px;padding:6px 10px;color:#e8f0f2}
+.es-e img{width:40px;height:40px;image-rendering:pixelated;filter:drop-shadow(0 0 6px #c58bff) saturate(.6) hue-rotate(220deg)}
+.es-e span{display:flex;flex-direction:column;margin-right:auto}.es-e small{color:#cdb8ff}
+.es-e select{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:4px 6px}
+.es-e button,.es-sac{font:700 13px "Pixelify Sans",Rubik,sans-serif;background:#8d4be0;color:#fff;border:2px solid #4b2380;border-radius:4px;padding:5px 10px;cursor:pointer}
+.es-sac:disabled{opacity:.45;cursor:not-allowed}
+.es-altar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#140d1f;border:2px solid #4b2380;border-radius:10px;padding:10px 12px;color:#e6dcff}
+.es-altar span{flex:1;font-size:14px;color:#cdb8ff}
+.mato-loc{display:block;margin-top:4px;color:#9fe0b4;font-size:13px}
+/* ---------- altar sombrio ---------- */
+.alt-ov{position:fixed;inset:0;z-index:140;display:grid;place-items:center;background:#05030acc;color-scheme:dark}
+.alt-ov[hidden]{display:none}
+.alt-box{position:relative;width:min(520px,94vw);height:min(560px,90dvh);overflow:hidden;border-radius:18px;border:3px solid #3a1f5c;background:radial-gradient(circle at 50% 62%,#2a1446,#0a0612 70%);box-shadow:0 0 60px #7b3fd055;animation:iniIn .8s ease-out}
+.alt-fog{position:absolute;inset:auto 0 0;height:45%;background:radial-gradient(ellipse at 50% 100%,#6b3fa055,transparent 70%);animation:altFog 5s ease-in-out infinite}
+@keyframes altFog{50%{opacity:.5;transform:translateY(6px)}}
+.alt-candles{position:absolute;left:8%;right:8%;top:44%;display:flex;justify-content:space-between}
+.alt-candles i{width:10px;height:34px;background:linear-gradient(#efe6d0,#b8aa8a);border-radius:2px;position:relative}
+.alt-candles i::before{content:"";position:absolute;left:50%;top:-14px;width:10px;height:14px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 70%,#fff6c0,#ffb030 45%,#b04cff 75%,transparent 80%);border-radius:50% 50% 40% 40%;animation:altFlame .4s ease-in-out infinite alternate}
+@keyframes altFlame{to{transform:translateX(-50%) scaleY(1.2) rotate(4deg)}}
+.alt-ring{position:absolute;left:50%;top:58%;width:220px;height:110px;transform:translate(-50%,-50%);border:3px solid #8d4be0;border-radius:50%;box-shadow:0 0 24px #8d4be0aa,inset 0 0 24px #8d4be066}
+.alt-ring span{position:absolute;left:50%;top:50%;transform:rotate(var(--a)) translate(110px) rotate(calc(-1 * var(--a))) translate(-50%,-60%)}
+.alt-ring img{width:54px;height:54px;image-rendering:pixelated;filter:drop-shadow(0 4px 4px #000a);transition:filter 2.2s,opacity 2.2s,transform 2.2s}
+.alt-ov.burn .alt-ring img{filter:brightness(0) drop-shadow(0 0 10px #b06cff);opacity:0;transform:translateY(-30px) scale(.6)}
+.alt-ov.burn .alt-ring{animation:altPulse .5s ease-in-out infinite alternate}
+@keyframes altPulse{to{box-shadow:0 0 60px #b06cff,inset 0 0 40px #b06cff}}
+.alt-orb{position:absolute;left:50%;top:58%;width:90px;height:90px;transform:translate(-50%,-50%) scale(0);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 0 12%,#d9b8ff 30%,#8d4be0 60%,transparent 72%);transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.alt-orb img{width:46px;height:46px;image-rendering:pixelated;filter:brightness(0) invert(1) drop-shadow(0 0 6px #fff);opacity:.85}
+.alt-ov.orb .alt-orb{transform:translate(-50%,-50%) scale(1);animation:altOrb 1.4s ease-in-out infinite}
+@keyframes altOrb{50%{filter:drop-shadow(0 0 22px #e3c8ff)}}
+.alt-tx{position:absolute;left:14px;right:14px;top:14px;margin:0;background:#0c0716e6;border:2px solid #4b2380;border-radius:10px;padding:10px 12px;color:#efe6ff;font:600 16px/1.4 "Pixelify Sans",Rubik,sans-serif;min-height:48px}
+.alt-act{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;justify-content:center}
+.alt-act[hidden]{display:none}
+.alt-act button{font:700 15px "Pixelify Sans",Rubik,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:2px solid #4b2380;background:#2b2340;color:#fff}
+.alt-act .alt-yes{background:#8d4be0}
+.alt-act button[hidden]{display:none}
+/* ---------- mochila do jogador (área azul, abaixo da equipe) ---------- */
+.mybag{margin:8px auto 4px;max-width:1080px;width:calc(100% - 24px);box-sizing:border-box;background:#101a28e6;color:#eef3f8;border:2px solid #2d4a6a;border-radius:14px;padding:8px 12px;font-family:Rubik,system-ui,sans-serif;backdrop-filter:blur(4px);color-scheme:dark}
+.mybag[hidden]{display:none}
+.mybag h4{margin:0 0 6px;font:700 13px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4}
+.mybag ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.mybag li{display:flex;gap:6px;font-size:13px}.mybag li b{color:#f3c623}.mybag li.vz{color:#a9bcc4}
+.mybag .mb-est{margin:6px 0 0;font-size:12px;color:#a9bcc4}.mybag .mb-est b{color:#fff}
+.mybag.lado{position:fixed;right:12px;width:190px;margin:0;z-index:30;max-height:calc(100vh - 20px);overflow:auto}
+.mybag.lado ul{flex-direction:column}
+.mybag.lado li{justify-content:space-between}
