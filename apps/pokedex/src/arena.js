@@ -45,7 +45,7 @@ export function installArena(C) {
   };
   q('.ar-snd').onclick = () => { SFX.set(!SFX.on); q('.ar-snd').textContent = SFX.on ? '🔊' : '🔇'; };
   q('.ar-gmbtn').onclick = () => root.classList.toggle('gm-open');
-  q('.ar-mus').onclick = () => { C.musicaToggle && C.musicaToggle(); q('.ar-next').hidden = q('.ar-mus').hidden; };
+  q('.ar-mus').onclick = () => { C.musicaToggle && C.musicaToggle(); };
   q('.ar-next').onclick = () => C.musicaProxima && C.musicaProxima();
   C.batAtual = () => S.bat && S.bat.st !== 'fim' ? S.bat : null;
 
@@ -345,7 +345,7 @@ export function installArena(C) {
   /* ---------- chegou uma versão nova da batalha ---------- */
   function onBat(b) {
     const old = S.bat; S.bat = b;
-    try { C.musicaBatalha && C.musicaBatalha(b); C.musicaDraw && C.musicaDraw(); q('.ar-next').hidden = q('.ar-mus').hidden; } catch (e) { }
+    try { C.musicaBatalha && C.musicaBatalha(b); C.musicaDraw && C.musicaDraw(); } catch (e) { }
     if (!b) { root.hidden = true; pill.hidden = true; document.body.classList.remove('arena-on'); curId = ''; return; }
     if (b.id !== curId) { mount(b); if (!master()) S.min = false; }
     const closed = (S.closed === b.id && b.st !== 'fim') || S.closed === b.id + ':fim';

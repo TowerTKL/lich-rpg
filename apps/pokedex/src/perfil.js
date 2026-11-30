@@ -100,12 +100,22 @@ export function installPerfil(C) {
   function config() {
     const m = isMaster();
     const o = box('⚙️ Configurações', `<div class="pf-cfg">
-      <label class="pf-tg"><input type="checkbox" data-c="som" ${SFX.on ? 'checked' : ''}> 🔊 Sons da Pokédex e da batalha</label>
+      <h4 class="pf-h">Som</h4>
+      <label class="pf-tg"><input type="checkbox" data-c="mon" ${C.musicaOn && C.musicaOn() ? 'checked' : ''}> 🎵 Música</label>
+      <label class="pf-vol">Volume da música <input type="range" min="0" max="1" step=".05" data-c="mvol" value="${C.musicaVol ? C.musicaVol() : .5}"></label>
+      <label class="pf-tg"><input type="checkbox" data-c="som" ${SFX.on ? 'checked' : ''}> 🔊 Efeitos sonoros (golpes, Poké Bola, menus)</label>
+      <label class="pf-vol">Volume dos efeitos <input type="range" min="0" max="1" step=".05" data-c="svol" value="${SFX.vol}"></label>
+      <button type="button" class="pf-mus" data-c="mus">🎵 Escolher as músicas${m ? ' (para todos)' : ''}</button>
+      <h4 class="pf-h">Tela</h4>
       <label class="pf-tg"><input type="checkbox" data-c="anim" ${localStorage.getItem('dexPoucaAnim') === '1' ? 'checked' : ''}> 🐢 Menos animações</label>
       <label class="pf-tg"><input type="checkbox" data-c="bola" ${localStorage.getItem('dexSemBola') === '1' ? '' : 'checked'}> ⚪ Poké Bola na tela quando ficar parado</label>
-      ${m ? `<div class="pf-row"><button type="button" data-c="conta">${C.canEdit() ? '🔑 Conta do Mestre: conectada (sair)' : '🔑 Conectar a conta do Mestre'}</button><button type="button" data-c="mus">🎵 Músicas</button><button type="button" data-c="cod">Código para os jogadores</button><button type="button" data-c="trein">Treinadores e senha do Mestre</button></div>` : `<div class="pf-row"><button type="button" data-c="trocar">Trocar de treinador</button></div>`}
+      ${m ? `<div class="pf-row"><button type="button" data-c="conta">${C.canEdit() ? '🔑 Conta do Mestre: conectada (sair)' : '🔑 Conectar a conta do Mestre'}</button><button type="button" data-c="cod">Código para os jogadores</button><button type="button" data-c="trein">Treinadores e senha do Mestre</button></div>` : `<div class="pf-row"><button type="button" data-c="trocar">Trocar de treinador</button></div>`}
       <div class="pf-row"><button type="button" data-c="dex">${$('dexbtn') ? esc($('dexbtn').textContent) : 'Abrir/fechar a Pokédex'}</button></div></div>`);
     o.querySelector('[data-c=som]').onchange = e => SFX.set(e.target.checked);
+    o.querySelector('[data-c=mon]').onchange = e => C.musicaOn && C.musicaOn(e.target.checked);
+    o.querySelector('[data-c=mvol]').oninput = e => C.musicaVol && C.musicaVol(e.target.value);
+    o.querySelector('[data-c=svol]').oninput = e => SFX.setVol(e.target.value);
+    o.querySelector('[data-c=svol]').onchange = () => SFX.bip();
     o.querySelector('[data-c=anim]').onchange = e => { localStorage.setItem('dexPoucaAnim', e.target.checked ? '1' : '0'); document.body.classList.toggle('pouca-anim', e.target.checked); };
     o.querySelector('[data-c=bola]').onchange = e => localStorage.setItem('dexSemBola', e.target.checked ? '0' : '1');
     const click = (sel, id) => { const b = o.querySelector(sel); if (b) b.onclick = () => { ov.hidden = true; const t = typeof id === 'string' ? (id[0] === '.' ? document.querySelector(id) : $(id)) : null; t && t.click(); }; };

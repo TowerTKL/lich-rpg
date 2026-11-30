@@ -29,7 +29,15 @@ export function installLocal(C) {
   const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'locchip'; chip.hidden = true;
   const top = document.querySelector('.topbar'); if (top) top.appendChild(chip);
   chip.onclick = () => { C.setT('mapa'); };
-  function drawChip() { const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) chip.textContent = `📍 ${L.kind === 'cidade' ? cityName(L.nm) : L.nm}`; }
+  /* plaquinha na tela da Pokédex: a região e o lugar onde o grupo está */
+  const reg = document.createElement('span'); reg.className = 'scr-reg'; reg.setAttribute('aria-live', 'polite');
+  const scr = document.querySelector('.screen'); if (scr) scr.appendChild(reg);
+  function drawChip() {
+    const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) chip.textContent = `📍 ${L.kind === 'cidade' ? cityName(L.nm) : L.nm}`;
+    reg.innerHTML = `<b>Kanto</b>${L ? `<i>${esc(L.kind === 'cidade' ? cityName(L.nm) : L.nm)}</i>` : ''}`;
+    reg.title = L ? 'O grupo está em ' + (L.kind === 'cidade' ? cityName(L.nm) : L.nm) : 'Região de Kanto';
+  }
+  drawChip();
 
   /* ---------- marcador "vocês estão aqui" no mapa ---------- */
   C.hooks.mapHere = () => { const L = S.loc, p = L && find(L.nm); if (!p) return ''; return `<span class="khere" style="left:${p.q[0]}%;top:${p.q[1]}%" title="O grupo está aqui"><i></i><b>Vocês estão aqui</b></span>`; };

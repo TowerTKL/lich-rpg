@@ -751,3 +751,25 @@ body.pouca-anim *{animation-duration:.01s!important;transition-duration:.01s!imp
 }
 @media(max-width:640px){.pf-nm{max-width:90px}.pf-sync{font-size:12px;padding:5px 10px}.pf-av{width:36px;height:36px}body.novo-topo{padding-top:62px}}
 @media(min-width:1180px){body.novo-topo.tem-equipe{padding-right:222px}}
+/* ---------- região na tela da Pokédex ---------- */
+.screen .scr-reg{position:absolute;right:10px;top:9px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;max-width:58%}
+.screen .scr-reg b{font:700 13px "Pixelify Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#0b2a48cc;border:2px solid #fff;border-radius:6px;padding:1px 7px;text-shadow:1px 1px 0 #000}
+.screen .scr-reg i{font:600 12px Rubik,system-ui,sans-serif;font-style:normal;color:#fff;background:#0b2a48cc;border-radius:6px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* ---------- música pelo YouTube ---------- */
+.yt-host{position:fixed;left:-400px;top:0;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden}
+.mus-tap{position:fixed;left:14px;bottom:14px;z-index:120;font:700 15px Rubik,system-ui,sans-serif;background:#2a1f55;color:#fff;border:2px solid #f3c623;border-radius:99px;padding:10px 16px;box-shadow:0 4px 14px #0007;cursor:pointer;animation:mustap 1.6s ease-in-out infinite}
+.mus-tap[hidden]{display:none}
+@keyframes mustap{50%{transform:scale(1.06)}}
+.mus-box h4{margin:14px 0 4px;color:#f3c623;font-size:15px}
+.mus-now{background:#202634;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}
+.mus-now a,.mus-box a{color:#8fc8ff}
+.mus-box details{margin:8px 0;background:#1c2230;border-radius:10px;padding:6px 10px}
+.mus-box summary{cursor:pointer;font-weight:700;padding:4px 0}
+.mus-box input[type=range]{vertical-align:middle}
+.mus-link input{flex:1;min-width:200px;font:inherit;font-size:14px;background:#0f131b;color:#fff;border:1px solid #3a4356;border-radius:7px;padding:6px 8px}
+.mus-lug{columns:2;font-size:13px;margin:6px 0;padding-left:18px}.mus-lug i{color:#f3c623;font-style:normal}
+@media(max-width:640px){.mus-lug{columns:1}}
+.mus-cat b{font-size:14px}
+.pf-h{margin:8px 0 0;font:700 13px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+.pf-vol{display:flex;gap:10px;align-items:center;font-size:14px;padding-left:28px}.pf-vol input{flex:1;max-width:220px}
+.pf-mus{align-self:flex-start}

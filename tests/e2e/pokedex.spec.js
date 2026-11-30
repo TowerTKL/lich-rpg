@@ -221,6 +221,7 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   await expect(a.locator('.loc-sign b')).toHaveText('Mt. Moon');
   await expect(a.locator('.loc-note')).toContainText('eco estranho');
   await expect(a.locator('.locchip')).toContainText('Mt. Moon');
+  await expect(a.locator('.screen .scr-reg')).toContainText('Kanto'); await expect(a.locator('.screen .scr-reg')).toContainText('Mt. Moon');
   await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
   await expect(a.locator('.kmap .khere')).toBeVisible();
   await m.click('.keys [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
@@ -248,6 +249,31 @@ test('Pokédex: tela de entrada, foto no canto com menu, equipe ao lado e tutori
   await expect(a.locator('.pf-chip img.pf-av')).toBeVisible();
   await a.click('.pf-close'); await a.click('.pf-chip'); await a.click('[data-pf="sair"]');
   await expect(a.locator('#tmodal')).toBeVisible();
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: música do lugar para todos e o Mestre escolhe a faixa', async ({ browser }) => {
+  const ctx = await novoContexto(browser, { comMusica: true });
+  await ctx.route(/youtube\.com|ytimg|googlevideo/, r => r.abort());   // sem internet de verdade: confere só a escolha da faixa
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ana', '1234');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await m.bringToFront(); await m.click('.keys [data-t=mapa]');
+  await m.selectOption('#locto', 'Lavender'); await m.click('#locgo');
+  await a.locator('.loc-ov').click().catch(() => { });
+  await noMenu(a, '.musbtn');
+  await expect(a.locator('.mus-now')).toContainText('Lavender Town');
+  await expect(a.locator('[data-forc]')).toHaveCount(0);   // o jogador não escolhe para todos
+  await noMenu(m, '.musbtn');
+  await m.selectOption('[data-forc]', 'centro');
+  await expect(a.locator('.mus-now')).toContainText('Centro Pokémon');
+  await m.selectOption('[data-forc]', '');
+  await expect(a.locator('.mus-now')).toContainText('Lavender Town');
+  await a.click('.mus-close'); await a.click('.pf-chip'); await a.click('[data-pf="config"]');
+  await expect(a.locator('[data-c=mvol]')).toBeVisible(); await expect(a.locator('[data-c=svol]')).toBeVisible();
   expect(ctx.erros).toEqual([]);
 });
 
