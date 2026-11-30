@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { novoContexto, banco, noMenu } from './ajuda.js';
 
 async function entrarJogador(pg, nome, pin) {
-  await pg.waitForFunction(() => !document.getElementById('tmodal').hidden || !document.getElementById('whobtn').hidden);
-  if (await pg.evaluate(() => document.getElementById('tmodal').hidden)) await noMenu(pg, '#whobtn');
+  const pronto = await pg.waitForFunction(() => !document.getElementById('tmodal').hidden || !document.getElementById('whobtn').hidden, null, { timeout: 8000 }).then(() => true).catch(() => false);
+  if (!pronto) { await pg.click('.pf-chip'); await pg.click('[data-pf="sair"]'); }   // já tem alguém neste navegador: sai e entra com outro
+  else if (await pg.evaluate(() => document.getElementById('tmodal').hidden)) await noMenu(pg, '#whobtn');
   await pg.locator('#tlist [data-t]', { hasText: nome }).click();
   await pg.fill('#pin', pin); await pg.click('#tpin button[type=submit]');
   await expect(pg.locator('#tmodal')).toBeHidden();
@@ -221,7 +222,7 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   await expect(a.locator('.loc-sign b')).toHaveText('Mt. Moon');
   await expect(a.locator('.loc-note')).toContainText('eco estranho');
   await expect(a.locator('.locchip')).toContainText('Mt. Moon');
-  await expect(a.locator('.screen .scr-reg')).toContainText('Kanto'); await expect(a.locator('.screen .scr-reg')).toContainText('Mt. Moon');
+  await expect(a.locator('.screen .scr-reg')).toContainText('Kanto');
   await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
   await expect(a.locator('.kmap .khere')).toBeVisible();
   await m.click('.keys [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
@@ -274,6 +275,32 @@ test('Pokédex: música do lugar para todos e o Mestre escolhe a faixa', async (
   await expect(a.locator('.mus-now')).toContainText('Lavender Town');
   await a.click('.mus-close'); await a.click('.pf-chip'); await a.click('[data-pf="config"]');
   await expect(a.locator('[data-c=mvol]')).toBeVisible(); await expect(a.locator('[data-c=svol]')).toBeVisible();
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Pokédex: primeiro acesso do jogador, o Professor e a escolha do inicial', async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await novoContexto(browser, { comInicial: true });
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await cadastrar(m, 'Ana', '1234');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  const fala = a.locator('.ini-say');
+  await expect(a.locator('.ini-ov')).toBeVisible({ timeout: 15000 });
+  await expect(fala).toContainText('Bem-vindo', { timeout: 10000 });
+  for (let i = 0; i < 4; i++) { await expect(a.locator('.ini-more')).toBeVisible(); await fala.click(); }
+  await expect(a.locator('.ini-ov.pick')).toBeVisible();
+  await a.click('.ini-ball[data-n="4"]');
+  await expect(fala).toContainText('CHARMANDER'); await a.click('.ini-opts button[data-i="1"]');   // quer ver os outros
+  await a.click('.ini-ball[data-n="7"]'); await expect(fala).toContainText('SQUIRTLE'); await a.click('.ini-opts button[data-i="0"]');
+  await expect(fala).toContainText('recebeu SQUIRTLE');
+  for (let i = 0; i < 10; i++) { if (!(await a.locator('.ini-ov').isVisible())) break; await a.locator('.ini-more').waitFor({ state: 'visible', timeout: 6000 }).catch(() => { }); await fala.click({ timeout: 2000 }).catch(() => { }); }
+  await expect(a.locator('.ini-ov')).toBeHidden({ timeout: 10000 });
+  await expect(a.locator('.myteam')).toContainText('Squirtle', { timeout: 15000 });   // o aparelho do Mestre registrou e pôs na equipe
+  await a.reload(); await a.waitForSelector('#q'); await a.waitForTimeout(5000);
+  await expect(a.locator('.ini-ov')).toBeHidden();   // não repete
   expect(ctx.erros).toEqual([]);
 });
 

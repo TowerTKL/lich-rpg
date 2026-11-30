@@ -100,7 +100,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nm{font:700 clamp(26px,3vw,36px)/1 "Pixelify Sans";margin:0}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;color:var(--mute);font-size:14px}
 .chip{display:inline-block;padding:2px 10px;color:#fff;font:600 13px Rubik;text-shadow:1px 1px 0 #0006;box-shadow:inset 0 -3px 0 #0003}
-.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:18px;background:#1a5f9e;padding:4px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:18px;background:#1a5f9e;padding:4px}
 .keys button{background:var(--blue);border:0;color:#062a4a;font:700 15px "Pixelify Sans";min-height:46px;padding:4px 2px;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #ffffff40}
 .keys button[aria-selected=true]{background:var(--yel);color:#3a2a00}
 .keys button:active{transform:translateY(1px)}
@@ -773,3 +773,70 @@ body.pouca-anim *{animation-duration:.01s!important;transition-duration:.01s!imp
 .pf-h{margin:8px 0 0;font:700 13px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
 .pf-vol{display:flex;gap:10px;align-items:center;font-size:14px;padding-left:28px}.pf-vol input{flex:1;max-width:220px}
 .pf-mus{align-self:flex-start}
+/* ---------- Poké Bola na tela: as outras telas desligam ---------- */
+.lcd,.out,.keys,.base{transition:filter .6s,background-color .6s,opacity .6s}
+body.dex-dorme .lcd,body.dex-dorme .out{background:#070909;box-shadow:inset 0 0 0 4px #000,inset 0 0 40px #000}
+body.dex-dorme .lcd>*,body.dex-dorme .out>*{visibility:hidden}
+body.dex-dorme .lcd::after,body.dex-dorme .out::after{content:"";position:absolute;inset:8px;background:linear-gradient(135deg,#ffffff0d,transparent 40%);pointer-events:none}
+body.dex-dorme .lcd,body.dex-dorme .out{position:relative}
+body.dex-dorme .keys{filter:brightness(.45) saturate(.4)}
+body.dex-dorme .myteam{opacity:.35}
+/* ---------- menu do perfil com cara de Pokédex ---------- */
+.pf-menu{background:linear-gradient(#e0263a,#b5121f);border:3px solid #6b0710;border-radius:14px 30px 14px 14px;padding:12px 10px 10px;box-shadow:0 18px 50px #000a,inset 0 3px 0 #ff6b78,inset 0 -4px 0 #7a0a14;gap:6px}
+.pf-menu::before{content:"";display:block;height:26px;margin:-2px 2px 4px;background:radial-gradient(circle at 13px 13px,#bfe8ff 0 5px,#3ea4e6 6px 9px,#fff 10px 12px,transparent 13px),radial-gradient(circle at 40px 8px,#ff5a5a 0 4px,transparent 5px),radial-gradient(circle at 54px 8px,#ffd23f 0 4px,transparent 5px),radial-gradient(circle at 68px 8px,#5bd16b 0 4px,transparent 5px)}
+.pf-head{background:#18252b;color:#e9f7ef;border:3px solid #000;border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff14;margin:0 0 4px;padding:10px}
+.pf-head b{font-family:"Pixelify Sans",sans-serif;font-size:18px;color:#fff}.pf-head small{color:#9fe0b4}
+.pf-extra{border:0;padding:0;margin:0;gap:6px}
+.pf-menu button,.pf-menu .pf-item{background:#4aa3ef;color:#062a4a;font:700 15px "Pixelify Sans",sans-serif;border-radius:4px;padding:9px 12px;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #ffffff40;border:2px solid #0d4f86}
+.pf-menu button:hover,.pf-menu button:focus-visible{background:#f3c623;color:#3a2a00;outline:none}
+.pf-menu .pf-sair{background:#2b2f38;color:#fff;border-color:#000}
+.pf-menu .pf-sair:hover,.pf-menu .pf-sair:focus-visible{background:#f3c623;color:#3a2a00}
+/* ---------- primeiro acesso: laboratório do Professor ---------- */
+.ini-ov{position:fixed;inset:0;z-index:140;background:#000;display:grid;place-items:center;color-scheme:light}
+.ini-ov[hidden]{display:none}
+.ini-lab{position:relative;width:min(560px,100vw);height:min(760px,100dvh);overflow:hidden;background:
+  repeating-linear-gradient(0deg,transparent 0 31px,#c9ced6 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#c9ced6 31px 32px),#e9edf2;image-rendering:pixelated;animation:iniIn .7s ease-out}
+@keyframes iniIn{from{opacity:0;transform:scale(1.04)}}
+.ini-wall{position:absolute;left:0;right:0;top:0;height:22%;background:linear-gradient(#7d8fa6,#61748c);border-bottom:6px solid #3d4b5c;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6%}
+.ini-wall i{width:22%;height:60%;background:linear-gradient(#cfe7ff 0 40%,#9fc6ea 40%);border:4px solid #3d4b5c;border-bottom:0;box-shadow:inset 0 -6px 0 #5e86ad}
+.ini-wall i:nth-child(2){background:repeating-linear-gradient(90deg,#c0392b 0 10px,#e67e22 10px 20px,#2980b9 20px 30px,#27ae60 30px 40px);height:70%}
+.ini-prof{position:absolute;left:50%;top:20%;width:104px;transform:translateX(-50%);filter:drop-shadow(0 6px 0 #0002);animation:iniBob 2.4s ease-in-out infinite}
+.ini-prof svg{width:100%;display:block}
+@keyframes iniBob{50%{transform:translate(-50%,-3px)}}
+.ini-table{position:absolute;left:12%;right:12%;top:52%;height:70px;background:linear-gradient(#b07a45,#8a5a2e);border:4px solid #5a3a1c;border-radius:6px;box-shadow:0 10px 0 #5a3a1c55;display:flex;justify-content:space-around;align-items:center}
+.ini-ball{position:relative;width:54px;height:54px;padding:0;background:none;border:none;cursor:default}
+.ini-ball svg{width:100%;height:100%;display:block;transition:transform .2s}
+.ini-ball img{position:absolute;left:50%;bottom:52px;width:110px;transform:translateX(-50%) scale(.2);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 6px 4px #0005)}
+.ini-ov.pick .ini-ball{cursor:pointer;animation:iniWob 1.2s ease-in-out infinite}
+.ini-ov.pick .ini-ball:nth-child(2){animation-delay:.2s}.ini-ov.pick .ini-ball:nth-child(3){animation-delay:.4s}
+.ini-ov.pick .ini-ball:hover svg,.ini-ov.pick .ini-ball:focus-visible svg{transform:scale(1.15)}
+@keyframes iniWob{50%{transform:rotate(-8deg)}}
+.ini-ball.on img{transform:translateX(-50%) scale(1);opacity:1}
+.ini-ball.on svg{transform:scale(1.15)}
+.ini-ball.gone{opacity:.25}
+.ini-dex{position:absolute;left:50%;top:30%;width:96px;transform:translate(-50%,40px) scale(.3);opacity:0;transition:all .8s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 10px 10px #0006)}
+.ini-dex svg{width:100%;display:block}
+.ini-ov.dex .ini-dex{opacity:1;transform:translate(-50%,0) scale(1);animation:iniGlow 1.6s ease-in-out infinite .8s}
+.ini-ov.dex .ini-prof{opacity:.25;transition:opacity .6s}
+@keyframes iniGlow{50%{filter:drop-shadow(0 0 18px #fff7a8)}}
+.ini-ov.zoom .ini-dex{transform:translate(-50%,0) scale(9);opacity:0;transition:all 1s ease-in}
+.ini-ov.zoom .ini-say,.ini-ov.zoom .ini-table{opacity:0;transition:opacity .4s}
+.ini-say{position:absolute;left:10px;right:10px;bottom:10px;min-height:120px;background:#fff;border:4px solid #3a6fb0;border-radius:10px;box-shadow:inset 0 0 0 3px #a9c8ec,0 6px 0 #0004;padding:12px 16px 14px;cursor:pointer;font:600 19px/1.4 "Pixelify Sans",Rubik,sans-serif;color:#1d2330}
+.ini-say b{display:inline-block;margin-top:-30px;margin-bottom:4px;background:#3a6fb0;color:#fff;font-size:14px;padding:3px 10px;border-radius:6px;transform:translateY(-6px)}
+.ini-say p{margin:0}
+.ini-more{position:absolute;right:16px;bottom:8px;color:#c0392b;animation:arBlink 1s steps(2) infinite}
+.ini-more[hidden]{display:none}
+.ini-opts{position:absolute;right:16px;bottom:142px;display:flex;flex-direction:column;gap:6px;background:#fff;border:4px solid #3a6fb0;border-radius:10px;padding:8px}
+.ini-opts[hidden]{display:none}
+.ini-opts button{font:700 17px "Pixelify Sans",sans-serif;background:#fff;color:#1d2330;border:0;border-radius:6px;padding:8px 14px;text-align:left;cursor:pointer}
+.ini-opts button:hover,.ini-opts button:focus-visible{background:#f3c623;outline:none}
+.ini-opts button::before{content:"▶ ";visibility:hidden;color:#c0392b}.ini-opts button:hover::before,.ini-opts button:focus-visible::before{visibility:visible}
+.ini-x{position:absolute;right:10px;top:10px;font:700 13px Rubik,sans-serif;background:#1d2330;color:#fff;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}
+.ini-cfg select{flex:1;min-width:0}
+body.ini-on .pb-idle,body.ini-on .mus-tap{display:none}
+/* ---------- placa do lugar: canto superior direito, em cima da equipe ---------- */
+body>.locchip{position:fixed;right:12px;top:12px;z-index:31;width:190px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:#101a28e6;color:#fff;border:2px solid #2d4a6a;border-radius:12px;padding:6px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 14px #0005}
+body>.locchip small{font:700 11px Rubik,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4}
+body>.locchip b{font:700 15px "Pixelify Sans",Rubik,sans-serif;color:#fff;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body>.locchip:hover,body>.locchip:focus-visible{border-color:#f3c623;outline:none}
+@media(max-width:1179px){body>.locchip{width:auto;max-width:46vw;padding:5px 10px}body>.locchip b{font-size:13px}}

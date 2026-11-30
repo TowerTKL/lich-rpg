@@ -52,10 +52,18 @@ export function installMusica(C) {
     setTimeout(() => res(P), 20000);
   })));
   function onState(e) {
-    if (e.data === 1) { tap.hidden = true; return; }
+    if (e.data === 1) {
+      tap.hidden = true;
+      if (S.fadeIn) { S.fadeIn = false; try { P.unMute(); P.setVolume(0); } catch (x) { } fadeTo(Math.round(vol() * 100), 1200); }
+      else { try { P.unMute(); if (!fadeT || P.getVolume() < vol() * 100 - 2) P.setVolume(Math.round(vol() * 100)); } catch (x) { } }
+      // entrou no meio de uma faixa que repete: acerta o ponto para ficar igual ao do Mestre
+      const t = S.sync; S.sync = null;
+      if (t && t.loop && t.t0) { const d = P.getDuration(), el = (Date.now() - t.t0) / 1000; if (d > 5 && el > d) P.seekTo(el % d, true); }
+      return;
+    }
     if (e.data === 0) {   // acabou
       const w = S.want; if (!w) return;
-      if (w.loop) { P.seekTo(0, true); P.playVideo(); } else { S.fimK = null; tick(); }
+      if (w.loop) { P.seekTo(0, true); P.playVideo(); } else if (!segueMestre()) { S.fimK = null; tick(); }
     }
   }
   function onErr(e) {
@@ -66,7 +74,7 @@ export function installMusica(C) {
   function fadeTo(to, ms, then) {
     clearInterval(fadeT); if (!P || !P.setVolume) { then && then(); return; }
     const from = P.getVolume ? P.getVolume() : 0, t0 = Date.now();
-    fadeT = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); try { P.setVolume(Math.round(from + (to - from) * p)); } catch (e) { } if (p >= 1) { clearInterval(fadeT); then && then(); } }, 60);
+    fadeT = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); try { P.setVolume(Math.round(from + (to - from) * p)); } catch (e) { } if (p >= 1) { clearInterval(fadeT); fadeT = null; then && then(); } }, 60);
   }
   async function playYT(t) {
     const key = t ? t.id : '';
@@ -75,7 +83,8 @@ export function installMusica(C) {
     if (!t) { if (P) fadeTo(0, 900, () => { if (playing === '') try { P.pauseVideo(); } catch (e) { } }); return; }
     if (location.protocol === 'file:' && warned) return;
     const p = await player(); if (!p || playing !== key) return;
-    const go = () => { if (playing !== key) return; try { p.setVolume(0); p.loadVideoById({ videoId: t.id }); } catch (e) { return; } fadeTo(Math.round(vol() * 100), 1400); setTimeout(checkTap, 2500); };
+    // o volume só "pega" depois que o vídeo começa a tocar: a subida do volume acontece no estado PLAYING
+    const go = () => { if (playing !== key) return; clearInterval(fadeT); fadeT = null; try { p.unMute(); p.loadVideoById({ videoId: t.id, startSeconds: Math.max(0, (Date.now() - (t.t0 || Date.now())) / 1000) }); S.sync = t; S.fadeIn = true; } catch (e) { return; } setTimeout(checkTap, 2500); };
     try { if (p.getPlayerState() === 1) fadeTo(0, 700, go); else go(); } catch (e) { go(); }
   }
   /* os navegadores só deixam tocar som depois de um toque: o botãozinho aparece quando foi bloqueado */
@@ -147,9 +156,26 @@ export function installMusica(C) {
     const L = C.curLoc && C.curLoc();
     return { forcada: forc, bat: b, nomeDoBoss, shiny, vidaBaixa: low, sel: S.share.sel || {}, fim: S.fimK && Date.now() < S.fimAte ? S.fimK : null, centro: !!document.querySelector('.cen-ov:not([hidden])'), lugar: L && L.nm };
   }
+  /* tudo parte do Mestre: o aparelho dele decide a faixa e publica em /pkx/musica/agora (com a hora em que
+     começou); os jogadores tocam exatamente essa faixa, no mesmo ponto. Sem Firebase, cada aparelho decide sozinho. */
+  const segueMestre = () => C.FBMODE() && !canShare();
+  function publish(t) {
+    const id = t ? t.id + ':' + t.t0 : '-';
+    if (S.pub === id) return; S.pub = id;
+    FB.write('musica/agora', t ? { id: t.id, nm: t.nm, loop: !!t.loop, t0: t.t0 } : { id: '-', t0: Date.now() }).catch(() => { S.pub = ''; });
+  }
   function tick() {
     const ctx = contexto();
-    S.want = on() ? escolher(ctx) : null;
+    let t;
+    if (segueMestre()) {
+      const a = S.share.agora;
+      t = a && a.id && a.id !== '-' ? { k: 'agora', id: a.id, nm: a.nm || 'Música do Mestre', loop: a.loop !== false, t0: +a.t0 || Date.now() } : null;
+    } else {
+      t = escolher(ctx);
+      if (t) { if (S.lastId !== t.id) { S.lastId = t.id; S.t0 = Date.now(); } t.t0 = S.t0; } else S.lastId = '';
+      if (C.FBMODE() && canShare()) publish(t);
+    }
+    S.want = on() ? t : null;
     const local = master() && S.cfg.fonte === 'pasta' && S.files.length && ctx.bat && !ctx.forcada && on();
     if (local) { playYT(null); localBattle(ctx); } else { stopLocal(); playYT(S.want); }
     if (!S.want) tap.hidden = true;
@@ -204,7 +230,7 @@ export function installMusica(C) {
       <p class="mus-now">${nowHTML()}</p>
       <div class="mus-row"><label class="mus-on"><input type="checkbox" ${on() ? 'checked' : ''} data-on> Tocar música neste aparelho</label>
         <label>Volume <input type="range" min="0" max="1" step=".05" value="${vol()}" data-vol aria-label="Volume da música"></label></div>
-      <p class="mus-note">A música vem do YouTube e acompanha o jogo: o tema do lugar onde o grupo está, a batalha, o Centro Pokémon e a vitória. Todos ouvem a mesma faixa.</p>
+      <p class="mus-note">A música vem do YouTube e parte do Mestre: o tema do lugar onde o grupo está, a batalha, o Centro Pokémon e a vitória. Todos ouvem a mesma faixa, no mesmo ponto.</p>
       ${canShare() ? `<h4>Para todos os jogadores</h4>
       <div class="mus-row"><select data-forc aria-label="Faixa para todos">${opt('', 'Automática (lugar e batalha)', !f)}${opt('-', '🔇 Silêncio para todos', f === '-')}
         <optgroup label="Lugares e momentos">${lugares.map(([k, [, nm]]) => opt(k, nm, f === k)).join('')}</optgroup>
@@ -239,7 +265,7 @@ export function installMusica(C) {
   const prevStart = C.hooks.start;
   C.hooks.start = () => {
     prevStart && prevStart(); if (!C.FBMODE()) return;
-    FB.stream('musica', v => { v = v && typeof v === 'object' ? v : {}; S.share = { forc: v.forc && v.forc.id ? v.forc : null, sel: v.sel && typeof v.sel === 'object' ? v.sel : {}, vida: !!v.vida }; tick(); if (!ov.hidden && !ov.contains(document.activeElement)) panel(); }, () => { });
+    FB.stream('musica', v => { v = v && typeof v === 'object' ? v : {}; S.share = { forc: v.forc && v.forc.id ? v.forc : null, sel: v.sel && typeof v.sel === 'object' ? v.sel : {}, vida: !!v.vida, agora: v.agora && v.agora.id ? v.agora : null }; tick(); if (!ov.hidden && !ov.contains(document.activeElement)) panel(); }, () => { });
   };
   const prevRender = C.hooks.afterRender;
   C.hooks.afterRender = () => { prevRender && prevRender(); drawBtn(); };

@@ -1,5 +1,29 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 14h30: música para todos, Pokémon inicial e ajustes
+
+- **Música pelo YouTube em todos os aparelhos, partindo do Mestre:**
+  - o aparelho do Mestre decide a faixa e todos tocam a mesma, no mesmo ponto;
+  - fora de batalha, o tema do lugar do grupo (Pallet, Mt. Moon, Lavender…, da trilha de Red/Blue/Yellow);
+  - na batalha, um tema da playlist "All Pokémon Battle Themes" (100 faixas), de Kanto primeiro: selvagem, treinador, líder, rival, Rocket, Elite/Campeão e lendário (Mewtwo tem o dele);
+  - também toca no Centro Pokémon, e há fanfarra de vitória e de captura;
+  - o Mestre pode forçar uma faixa ou silêncio para todos, colar um link, escolher a faixa de cada tipo de batalha e trocar no ⏭ durante a luta;
+  - se o navegador bloquear o som, aparece "🔊 Toque para ouvir a música";
+  - correção: ao trocar de faixa, o volume não fica mais no zero.
+- **Configurações:** música liga/desliga e volume; efeitos sonoros liga/desliga e volume.
+- **Primeiro acesso do jogador:**
+  - o Professor conversa no laboratório e o jogador escolhe o inicial numa das três Poké Bolas (pode olhar os outros antes de decidir);
+  - depois ele ganha a Pokédex e 5 Poké Bolas;
+  - o aparelho do Mestre registra a captura e põe o Pokémon na equipe;
+  - em Configurações, o Mestre escolhe o nome do Professor e os três iniciais, e pode ver a cena.
+- **Lugar do grupo no canto superior direito**, em cima da equipe, e "KANTO" na telinha.
+- **Botões da Pokédex em 4 + 3** e **menu do perfil com cara de Pokédex**.
+- **Poké Bola na telinha:** as outras telas ficam desligadas.
+- **Equipe:**
+  - a lista de cada vaga não mostra os Pokémon que já estão em outra vaga;
+  - saiu o "trocar" (o Sair faz o mesmo).
+- **Sem barra de rolagem no computador:** a Pokédex se ajusta à altura da janela.
+
 ## 30/11/2026, 13h30: Pokédex de cara nova
 
 - **Tela de entrada:** Poké Bola animada e cartões com a foto de cada treinador, além do Mestre e de "Só olhar a Pokédex".

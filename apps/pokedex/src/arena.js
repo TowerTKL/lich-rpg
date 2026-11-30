@@ -224,7 +224,7 @@ export function installArena(C) {
       const hd = m.querySelector('[data-hide]'); if (hd) hd.onclick = () => q('.ar-x').click();
       return;
     }
-    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && S.bcmd[C.ME()].k !== 'centro' && S.bcmd[C.ME()].ts > (b.lc || 0);
+    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && !/^(centro|inicial)$/.test(S.bcmd[C.ME()].k) && S.bcmd[C.ME()].ts > (b.lc || 0);
     if (k && !(mk && pend)) {
       const sd = sideOf(b, k), x = act(sd);
       if ((b.need || []).includes(k)) { m.innerHTML = `<div class="ar-ask">${k === 'B' ? esc(sd.nm) + ': próximo Pokémon' : 'Escolha o próximo Pokémon.'}</div>`; over(`<h4>${esc(sd.nm || '')}: quem entra agora?</h4>${teamHTML(sd, { forced: true })}`); }
@@ -243,7 +243,7 @@ export function installArena(C) {
     } else if (mk && pend) m.innerHTML = waitHTML('Comando enviado. O Mestre está resolvendo…');
     else {
       const ks = (b.need || []).length ? b.need : [b.turn], who = ks.map(z => z === 'B' ? act(b.B).nm : sideOf(b, z).nm).join(', ');
-      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && S.bcmd[sideOf(b, z).t].k !== 'centro') ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
+      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && !/^(centro|inicial)$/.test(S.bcmd[sideOf(b, z).t].k)) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
       else m.innerHTML = waitHTML(`Vez de ${esc(who)}…`);
     }
     bindMenu(k);
@@ -298,7 +298,7 @@ export function installArena(C) {
   function checkCmd() {
     const b = S.bat; if (!master() || !b || b.st === 'fim' || busy) return;
     for (const k of pKeys(b)) {
-      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || c.k === 'centro' || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
+      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || /^(centro|inicial)$/.test(c.k) || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
       const ok = b.turn === k || ((b.need || []).includes(k) && c.k === 'troca'); if (!ok) continue;
       S.lastCmd[sd.t] = c.ts; writeM('bcmd/' + sd.t, null);
       resolve(k, { k: c.k || 'mv', mv: c.mv, it: c.it, j: c.j }); return;

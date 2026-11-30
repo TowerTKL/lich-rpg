@@ -34,7 +34,6 @@ export function installPerfil(C) {
   const extra = menu.querySelector('.pf-extra');
   for (const id of ['fbbtn', 'codebtn', 'whobtn', 'dexbtn']) { const b = $(id); if (b) { b.classList.add('pf-item'); b.setAttribute('role', 'menuitem'); extra.appendChild(b); } }
   const mus = document.querySelector('.musbtn'); if (mus) { mus.classList.add('pf-item'); extra.appendChild(mus); }
-  const loc = document.querySelector('.locchip'); if (loc) corner.appendChild(loc);
   const chip = corner.querySelector('.pf-chip');
   const setOpen = v => { S.open = v; menu.hidden = !v; chip.setAttribute('aria-expanded', v); if (v) draw(); };
   chip.onclick = e => { e.stopPropagation(); setOpen(!S.open); };
@@ -106,12 +105,14 @@ export function installPerfil(C) {
       <label class="pf-tg"><input type="checkbox" data-c="som" ${SFX.on ? 'checked' : ''}> 🔊 Efeitos sonoros (golpes, Poké Bola, menus)</label>
       <label class="pf-vol">Volume dos efeitos <input type="range" min="0" max="1" step=".05" data-c="svol" value="${SFX.vol}"></label>
       <button type="button" class="pf-mus" data-c="mus">🎵 Escolher as músicas${m ? ' (para todos)' : ''}</button>
+      ${m && C.inicialCfgHTML ? C.inicialCfgHTML() : ''}
       <h4 class="pf-h">Tela</h4>
       <label class="pf-tg"><input type="checkbox" data-c="anim" ${localStorage.getItem('dexPoucaAnim') === '1' ? 'checked' : ''}> 🐢 Menos animações</label>
       <label class="pf-tg"><input type="checkbox" data-c="bola" ${localStorage.getItem('dexSemBola') === '1' ? '' : 'checked'}> ⚪ Poké Bola na tela quando ficar parado</label>
-      ${m ? `<div class="pf-row"><button type="button" data-c="conta">${C.canEdit() ? '🔑 Conta do Mestre: conectada (sair)' : '🔑 Conectar a conta do Mestre'}</button><button type="button" data-c="cod">Código para os jogadores</button><button type="button" data-c="trein">Treinadores e senha do Mestre</button></div>` : `<div class="pf-row"><button type="button" data-c="trocar">Trocar de treinador</button></div>`}
+      ${m ? `<div class="pf-row"><button type="button" data-c="conta">${C.canEdit() ? '🔑 Conta do Mestre: conectada (sair)' : '🔑 Conectar a conta do Mestre'}</button><button type="button" data-c="cod">Código para os jogadores</button><button type="button" data-c="trein">Treinadores e senha do Mestre</button></div>` : ''}
       <div class="pf-row"><button type="button" data-c="dex">${$('dexbtn') ? esc($('dexbtn').textContent) : 'Abrir/fechar a Pokédex'}</button></div></div>`);
     o.querySelector('[data-c=som]').onchange = e => SFX.set(e.target.checked);
+    if (m && C.inicialCfgBind) C.inicialCfgBind(o);
     o.querySelector('[data-c=mon]').onchange = e => C.musicaOn && C.musicaOn(e.target.checked);
     o.querySelector('[data-c=mvol]').oninput = e => C.musicaVol && C.musicaVol(e.target.value);
     o.querySelector('[data-c=svol]').oninput = e => SFX.setVol(e.target.value);
@@ -145,7 +146,24 @@ export function installPerfil(C) {
   const wake = () => { last = Date.now(); if (!idle.hidden) { idle.hidden = true; SFX.bip && SFX.bip(); } };
   idle.onclick = e => { e.stopPropagation(); wake(); };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { last = Date.now(); if (!idle.hidden && ev !== 'wheel') wake(); }, { passive: true }));
-  setInterval(() => { if (idle.hidden && localStorage.getItem('dexSemBola') !== '1' && Date.now() - last > 120000 && !document.body.classList.contains('arena-on')) idle.hidden = false; }, 5000);
+  setInterval(() => { if (idle.hidden && localStorage.getItem('dexSemBola') !== '1' && Date.now() - last > 120000 && !document.body.classList.contains('arena-on') && !document.body.classList.contains('ini-on')) idle.hidden = false; }, 5000);
+  // com a Poké Bola na tela, as outras telas da Pokédex ficam desligadas
+  const dorme = () => document.body.classList.toggle('dex-dorme', !idle.hidden);
+  new MutationObserver(dorme).observe(idle, { attributes: true, attributeFilter: ['hidden'] }); dorme();
+
+  /* ---------- a Pokédex cabe na altura da janela (computador): sem barra de rolagem ---------- */
+  const dex = document.querySelector('.dex');
+  function caber() {
+    if (!dex) return;
+    dex.style.zoom = '';
+    if (innerWidth < 900 || innerHeight < 480) return;
+    const H = document.documentElement.scrollHeight, h = dex.getBoundingClientRect().height;
+    if (H <= innerHeight + 1) return;
+    const z = Math.max(.62, Math.min(1, (innerHeight - (H - h) - 6) / h));
+    dex.style.zoom = z.toFixed(3);
+  }
+  let ct = null; addEventListener('resize', () => { clearTimeout(ct); ct = setTimeout(caber, 120); });
+  C.caber = caber; setTimeout(caber, 300); document.fonts && document.fonts.ready.then(caber);
 
   /* ---------- mini tutorial ---------- */
   const PASSOS = {
@@ -195,9 +213,11 @@ export function installPerfil(C) {
   const prevRender = C.hooks.afterRender;
   const checkRole = () => {
     const role = isMaster() ? 'mestre' : who() ? 'jogador' : '';
-    if (role !== lastRole) { lastRole = role; draw(); if (role) setTimeout(() => { if ((!tm || tm.hidden) && !document.body.classList.contains('arena-on') && tip.hidden) tutorial(false); }, 900); }
+    if (role !== lastRole) { lastRole = role; draw(); if (role) setTimeout(() => { if ((!tm || tm.hidden) && !document.body.classList.contains('arena-on') && !document.body.classList.contains('ini-on') && !(C.inicialPendente && C.inicialPendente()) && tip.hidden) tutorial(false); }, 900); }
   };
   C.hooks.afterRender = () => { prevRender && prevRender(); draw(); checkRole(); };
+  setInterval(() => { if (dex && document.documentElement.scrollHeight > innerHeight + 1 && innerWidth >= 900) caber(); }, 2000);
   setInterval(checkRole, 1500);
+  C.tutorialAuto = () => { if (tip.hidden) tutorial(false); };
   draw();
 }

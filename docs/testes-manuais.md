@@ -88,6 +88,16 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
 - [ ] O fundo da Pokédex troca de imagem a cada ~15 s.
 - [ ] Captura, troca, batalha e evolução com duas pessoas reais em aparelhos diferentes.
 - [ ] Desconectar o Wi-Fi do jogador por 30 s e reconectar. Ele volta a receber os eventos.
+- [ ] Música: Mestre e dois celulares ouvem a mesma faixa, quase no mesmo ponto.
+  - [ ] Ao mudar o lugar, o tema muda em todos.
+  - [ ] Ao começar uma batalha, toca o tema de batalha; ao vencer, a fanfarra; depois volta o tema do lugar.
+- [ ] Música no celular: com o som bloqueado aparece "🔊 Toque para ouvir a música", e um toque resolve.
+- [ ] Ao trocar de faixa (para todos e no ⏭), o volume continua o mesmo.
+- [ ] Volumes de música e de efeitos em Configurações, no celular e no computador.
+- [ ] Jogador novo, num celular real: aparece a cena do Professor, ele escolhe o inicial e o Pokémon entra na equipe.
+  - [ ] Isso funciona com o Mestre conectado e também com o Mestre entrando depois.
+  - [ ] A cena não aparece de novo.
+- [ ] Notebook com tela baixa: sem barra de rolagem em nenhuma aba.
 
 ### 5. Grimório
 - [ ] Virar páginas: toca o som de página e **não** toca mais nenhum áudio de ambiente.

@@ -2,11 +2,13 @@ import { FIREBASE_FALSO } from './firebase-falso.js';
 /* contexto novo com o Firebase falso; erros de página viram falha no fim do teste */
 export async function novoContexto(browser, extra = {}) {
   const { comIntro, ...opts } = extra;
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, ...opts });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true, ...opts });
   await ctx.addInitScript(FIREBASE_FALSO);
   // sem tutorial e sem a Poké Bola de descanso nos testes (há um teste próprio para eles)
   // a música do YouTube fica desligada nos testes (a não ser que o teste peça)
   if (!extra.comMusica) await ctx.addInitScript(() => { try { if (!localStorage.getItem('dexMusicaCfg')) localStorage.setItem('dexMusicaCfg', '{"on":false}'); } catch (e) { } });
+  // a cena do Pokémon inicial só aparece no teste dela
+  if (!extra.comInicial) await ctx.addInitScript(() => { try { localStorage.setItem('dexSemInicial', '1'); } catch (e) { } });
   if (!extra.comIntro) await ctx.addInitScript(() => { try { localStorage.setItem('dexTut:jogador', '1'); localStorage.setItem('dexTut:mestre', '1'); } catch (e) { } });
   ctx.erros = [];
   ctx.on('page', p => p.on('pageerror', e => ctx.erros.push(e.message)));

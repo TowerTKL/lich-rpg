@@ -27,15 +27,14 @@ export function installLocal(C) {
 
   /* ---------- chip "📍 lugar" no topo, para todos ---------- */
   const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'locchip'; chip.hidden = true;
-  const top = document.querySelector('.topbar'); if (top) top.appendChild(chip);
+  document.body.appendChild(chip);
   chip.onclick = () => { C.setT('mapa'); };
   /* plaquinha na tela da Pokédex: a região e o lugar onde o grupo está */
   const reg = document.createElement('span'); reg.className = 'scr-reg'; reg.setAttribute('aria-live', 'polite');
   const scr = document.querySelector('.screen'); if (scr) scr.appendChild(reg);
   function drawChip() {
-    const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) chip.textContent = `📍 ${L.kind === 'cidade' ? cityName(L.nm) : L.nm}`;
-    reg.innerHTML = `<b>Kanto</b>${L ? `<i>${esc(L.kind === 'cidade' ? cityName(L.nm) : L.nm)}</i>` : ''}`;
-    reg.title = L ? 'O grupo está em ' + (L.kind === 'cidade' ? cityName(L.nm) : L.nm) : 'Região de Kanto';
+    const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) { chip.innerHTML = `<small>📍 Kanto</small><b>${esc(L.kind === 'cidade' ? cityName(L.nm) : L.nm)}</b>`; chip.title = 'Onde o grupo está (o Mestre muda). Toque para ver o mapa.'; chip.setAttribute('aria-label', 'O grupo está em ' + (L.kind === 'cidade' ? cityName(L.nm) : L.nm)); }
+    reg.innerHTML = '<b>Kanto</b>'; reg.title = 'Região de Kanto';
   }
   drawChip();
 

@@ -6,6 +6,7 @@ import {installCentro} from './centro.js';
 import {installLocal} from './localidade.js';
 import {installMusica} from './musica.js';
 import {installPerfil} from './perfil.js';
+import {installInicial} from './inicial.js';
 import DATA from './data/pokedex.json';
 import EXT from './data/gen1.json';
 import {pokeImg,KANTO,POSTER} from '@assets';
@@ -133,7 +134,7 @@ const capOf=id=>Object.entries(TREG[id]||{}).filter(([n,s])=>s==2).map(([n])=>+n
 let EQP={};const teamOf=id=>(EQP[id]||(TR[id]&&TR[id].eq)||[]).filter(n=>n>=1&&n<=151).slice(0,6);
 function trCard(id,edit,tedit){if(tedit===undefined)tedit=edit;const x=TR[id],ins=x.ins|0,eq=teamOf(id),caps=capOf(id),nb=BADGE.filter((b,i)=>ins>>i&1).length;
  const bl=BADGE.map((b,i)=>{const on=!!(ins>>i&1);return edit?`<button type="button" class="bdg" data-b="${i}" aria-pressed="${on}" title="Insígnia ${b[0]} (${b[1]})">${badgeSvg(b,on)}<span>${b[0]}</span></button>`:`<span class="bdg ${on?'':'off'}" title="Insígnia ${b[0]} (${b[1]})">${badgeSvg(b,on)}<span>${b[0]}</span></span>`}).join('');
- const slots=[0,1,2,3,4,5].map(k=>{const n=eq[k];if(tedit){return `<label class="slot"><span class="sr">Vaga ${k+1}</span>${n?(()=>{const mi=H.monInfo(id,n),sh=(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;return `<button type="button" class="op${mi&&mi.hp<=0?' ko':''}" data-n="${n}" title="Abrir ${esc(byNo(n).nm)}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"></button><span class="nv">${sh?'✦ ':''}${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}`})():'<span class="unk">·</span>'}<select data-k="${k}"><option value="">—</option>${caps.map(c=>`<option value="${c}" ${c==n?'selected':''}>${esc(byNo(c).nm)}</option>`).join('')}</select></label>`}
+ const slots=[0,1,2,3,4,5].map(k=>{const n=eq[k];if(tedit){return `<label class="slot"><span class="sr">Vaga ${k+1}</span>${n?(()=>{const mi=H.monInfo(id,n),sh=(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;return `<button type="button" class="op${mi&&mi.hp<=0?' ko':''}" data-n="${n}" title="Abrir ${esc(byNo(n).nm)}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"></button><span class="nv">${sh?'✦ ':''}${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}`})():'<span class="unk">·</span>'}<select data-k="${k}"><option value="">—</option>${caps.filter(c=>c==n||!eq.includes(c)).map(c=>`<option value="${c}" ${c==n?'selected':''}>${esc(byNo(c).nm)}</option>`).join('')}</select></label>`}
   const mi=n&&H.monInfo(id,n),sh=n&&(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;
   return n?`<button type="button" class="slot${mi&&mi.hp<=0?' ko':''}" data-n="${n}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"><span>${sh?'✦ ':''}${esc(mi?mi.nm:byNo(n).nm)}</span><span class="nv">${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}</button>`:`<span class="slot empty"><span class="unk">·</span><span>vaga</span></span>`}).join('');
  return `<h2>${esc(x.nome)}</h2><p class="sub" style="margin-top:0">${nb} de 8 insígnias · ${caps.length} Pokémon capturados</p><h3 class="th">Insígnias</h3><div class="bdgs">${bl}</div><h3 class="th">Equipe</h3><div class="team">${slots}</div>${!isP()&&FBMODE?'<p class="note">Só o jogador monta e muda a equipe, no aparelho dele. Aqui você vê como ela está.</p>':''}${tedit&&!caps.length?(isP()?'<p class="note">Assim que você capturar Pokémon, eles aparecem aqui para montar a sua equipe.</p>':'<p class="note">A equipe só aceita Pokémon que este treinador já capturou. Marque “Capturado” para ele primeiro.</p>'):''}${tedit&&isP()&&caps.length?'<p class="note">Monte a sua equipe com até 6 dos Pokémon que você já capturou. O Mestre vê na hora.</p>':''}${edit?'<p class="note">Clique numa insígnia para dar ou tirar. Para mudar o nível de um Pokémon dele, abra o Pokémon (toque na imagem) e use − e + embaixo: com este treinador escolhido, o nível fica salvo para ele. Tudo aparece para o jogador.</p>':''}${H.trainerExtra(id,isP()?false:edit)}`}
@@ -200,7 +201,7 @@ function applyMode(){const pl=isP();{const fb=$('fbbtn');if(fb){fb.hidden=!(FBMO
  $('lead').textContent=pl?'Os Pokémon aparecem aqui conforme o grupo encontra e captura. Visto mostra o nome e a imagem; capturado mostra os dados completos.':!db?'Modo local: marque os Pokémon aqui e envie o “Código para os jogadores” por mensagem. Para sincronizar ao vivo, use a versão online.':'Escolha em “Liberando para” o Grupo ou um treinador e marque os Pokémon. Cadastre os jogadores em “Treinadores”. Eles abrem este mesmo link, escolhem o nome e digitam o PIN.';
  keys.forEach(b=>b.hidden=pl&&!PKEYS.includes(b.dataset.t));if(pl&&!PKEYS.includes(tab))tab='dados';keys.forEach(b=>b.setAttribute('aria-selected',b.dataset.t==tab));
  syncREG();$('mbtn').hidden=pl;$('online').hidden=!offline||pl;
- const nT=Object.keys(TR).length;const wb=$('whobtn');wb.hidden=!(pl&&nT);wb.textContent=pl&&ME&&TR[ME]?'👤 '+TR[ME].nome+' · trocar':'👤 Quem é você?';
+ const nT=Object.keys(TR).length;const wb=$('whobtn');wb.hidden=!(pl&&nT)||!!(ME&&TR[ME]);wb.textContent='👤 Quem é você?';
  const sel=$('tgt');sel.innerHTML=['grupo',...Object.keys(TR).sort((a,b)=>TR[a].nome.localeCompare(TR[b].nome))].map(k=>`<option value="${k}">${esc(tName(k))}</option>`).join('');sel.value=curT();
  if(pl&&ME&&TR[ME])$('lead').textContent='Pokédex de '+TR[ME].nome+'. Os Pokémon aparecem aqui conforme o Mestre libera. Visto mostra o nome e a imagem; capturado mostra os dados completos.';
  const cb=$('codebtn');cb.hidden=pl&&!!db;cb.textContent=pl?'Inserir código do Mestre':'Código para os jogadores';
@@ -401,6 +402,6 @@ lvl.value=L;applyMode();boot();
 const X={$,esc,st,r,byNo,img,toast,FB,spMod,TC,hooks:H,shStyle,
  FBMODE:()=>FBMODE,isP,canEdit,curT,ME:()=>ME,TR:()=>TR,TREG:()=>TREG,teamOf,capOf,tab:()=>tab,render,saveCache,writeTrainer,saveTr,
  MV,XX,knownIdx,mult,SPEC:D.S,P,KANTO,openWho,MAPL:MAPL2,MAPC:MAPC2,EQP:()=>EQP,setEQP:(id,v)=>{EQP[id]=v},save,load,setT,REGS:D.R};
-installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);installMusica(X);installPerfil(X);
+installExtras(X);installBattle(X);installArena(X);installCentro(X);installLocal(X);installMusica(X);installInicial(X);installPerfil(X);
 
 }
