@@ -54,9 +54,9 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]).toEqual([1]);
   await a.click('.keys [data-t=dados]');
   // encontro ao vivo e captura
-  await m.bringToFront(); await m.click('.keys [data-t=mato]'); await m.selectOption('#rt', '0'); await m.click('#rmato'); await m.click('#lvsend');
+  await m.bringToFront(); await m.click('.mp-tools [data-t=mato]'); await m.selectOption('#rt', '0'); await m.click('#rmato'); await m.click('#lvsend');
   await expect(a.locator('.liveov')).toBeVisible(); await expect(a.locator('.lvtxt')).toContainText('selvagem apareceu');
-  await m.click('.keys [data-t=cap]'); await m.selectOption('#lvt', ids['Ana']); await m.fill('#lvh', '40'); await m.click('#lvthrow');
+  await m.click('.mp-tools [data-t=cap]'); await m.selectOption('#lvt', ids['Ana']); await m.fill('#lvh', '40'); await m.click('#lvthrow');
   // (o texto do resultado some quando a tela se redesenha; confere direto no banco)
   await expect.poll(async () => (await banco(m)).pkx?.bag?.[ids['Ana']]?.pb, { timeout: 15000 }).toBe(2);
   await a.click('.lvclose'); await b.click('.lvclose');
@@ -74,7 +74,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   // batalha em tela cheia: a Ana escolhe no aparelho dela, o Mestre controla o treinador
   await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '4');
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]?.[0]).toBe(4);
-  await m.click('.keys [data-t=cap]');
+  await m.click('.mp-tools [data-t=cap]');
   await m.click('[data-ark="trein"]'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
   await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible(); await expect(m.locator('.arena .ar-gm')).toBeVisible();
@@ -112,7 +112,7 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
   await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '25');
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[id]).toEqual([25]);
-  await m.bringToFront(); await m.click('.keys [data-t=cap]');
+  await m.bringToFront(); await m.click('.mp-tools [data-t=cap]');
   await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible();
   for (let i = 0; i < 8; i++) {
@@ -145,7 +145,7 @@ test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => 
     await p.click('.keys [data-t=trein]'); await p.locator(`[data-toteam="${n}"]`).click();
     await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids[nome]]).toEqual([+n]); pags[ids[nome]] = p;
   }
-  await m.bringToFront(); await m.click('.keys [data-t=cap]');
+  await m.bringToFront(); await m.click('.mp-tools [data-t=cap]');
   await m.check(`[data-pt="${ids.Ana}"]`); await m.check(`[data-pt="${ids.Bia}"]`);
   await m.click('[data-ark="boss"]'); await m.fill('#arn', 'Mewtwo'); await m.fill('#arv', '6'); await m.selectOption('#arbx', '2'); await m.selectOption('#arba', '2');
   await m.click('#argo');
@@ -192,7 +192,7 @@ test('Pokédex: Pokémon sem Vida, pedido de Centro Pokémon e shiny capturado',
   await expect(a.locator('.myteam .mt-m.ko')).toHaveCount(0);
   await a.click('.cen-close');
   // Pikachu shiny selvagem capturado com Master Ball
-  await m.click('.keys [data-t=cap]'); await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Pikachu'); await m.fill('#arv', '5'); await m.check('#arsh'); await m.click('#argo');
+  await m.click('.mp-tools [data-t=cap]'); await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Pikachu'); await m.fill('#arv', '5'); await m.check('#arsh'); await m.click('#argo');
   await expect(a.locator('.ar-hud.foe')).toContainText('✦');
   for (let i = 0; i < 6; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
@@ -220,7 +220,7 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   await expect(a.locator('.screen .scr-reg')).toContainText('Kanto');
   await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
   await expect(a.locator('.kmap .khere')).toBeVisible();
-  await m.click('.keys [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
+  await m.click('.mp-tools [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
   expect(ctx.erros).toEqual([]);
 });
 
@@ -381,10 +381,10 @@ test('Pokédex: estoque cheio, captura repetida, Centro cura os guardados e Mato
   await expect.poll(async () => (await banco(m)).pkx.est[id].r0.hp, { timeout: 15000 }).toBeUndefined();
   // Mato: o Local fica travado no lugar do grupo
   await m.click('.keys [data-t=mapa]'); await m.selectOption('#locto', 'Rota 1'); await m.click('#locgo');
-  await m.click('.keys [data-t=mato]');
+  await m.click('.mp-tools [data-t=mato]');
   await expect(m.locator('#rt')).toBeDisabled(); await expect(m.locator('.mato-loc')).toContainText('Onde o grupo está');
   await m.click('.keys [data-t=mapa]'); await m.selectOption('#locto', 'Pallet'); await m.click('#locgo');
-  await m.click('.keys [data-t=mato]'); await expect(m.locator('#rt')).toBeEnabled(); await expect(m.locator('.mato-loc')).toContainText('não tem mato');
+  await m.click('.mp-tools [data-t=mato]'); await expect(m.locator('#rt')).toBeEnabled(); await expect(m.locator('.mato-loc')).toContainText('não tem mato');
   expect(ctx.erros).toEqual([]);
 });
 

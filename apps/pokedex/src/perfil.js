@@ -176,9 +176,9 @@ export function installPerfil(C) {
     ],
     mestre: [
       ['.pf-chip', 'O seu menu de Mestre: conectar a conta (para salvar e sincronizar), músicas para todos, código para os jogadores, configurações e sair. Deixe a Pokédex aberta durante a sessão: é o seu aparelho que atende os pedidos dos jogadores e escolhe a música.'],
-      ['#reg', 'Em “Liberando para”, escolha o grupo ou um treinador e marque o Pokémon como Visto ou Capturado. Em “Treinadores” você cadastra os jogadores com um PIN.'],
-      ['.keys [data-t=mato]', 'Mato: rola um encontro (d100) no lugar onde o grupo está e lança para os jogadores verem ao vivo.'],
-      ['.keys [data-t=cap]', 'Captura: o encontro ao vivo e o painel ⚔️ Batalha (selvagem, treinador ou BOSS, com até 4 jogadores).'],
+      ['#reg', 'Este é o seu painel, fora da Pokédex. Em “Liberando para”, escolha o grupo ou um treinador e marque o Pokémon como Visto ou Capturado. Em “Treinadores” você cadastra os jogadores com um PIN.'],
+      ['.mp-tools [data-t=mato]', 'As ferramentas só suas ficam aqui no painel. Mato: rola um encontro (d100) no lugar onde o grupo está e lança para os jogadores verem ao vivo.'],
+      ['.mp-tools [data-t=cap]', 'Captura: o encontro ao vivo e o painel ⚔️ Batalha (selvagem, treinador ou BOSS, com até 4 jogadores).'],
       ['.keys [data-t=mapa]', 'Mapa: leve o grupo para outro lugar. Todo mundo vê a viagem e a música muda junto.'],
       ['.keys [data-t=trein]', 'Treinador: nível do treinador, insígnias, mochila, Vida, Centro Pokémon, evoluções e shiny de cada jogador.'],
       ['.keys [data-t=est]', 'Estoque: todos os Pokémon de cada jogador. Daqui você abre e fecha o Laboratório do Professor (guardar Pokémon sem limite e o altar).'],

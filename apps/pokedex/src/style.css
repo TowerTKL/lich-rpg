@@ -996,3 +996,29 @@ body{font-variant-ligatures:none}
 .as-go:hover,.as-go:focus-visible{filter:brightness(1.1);outline:3px solid #f3c623;outline-offset:2px}
 .arsetup .note{color:#a9bcc4}
 @media(prefers-reduced-motion:reduce){.as-prev img{animation:none}}
+/* ---------- painel do Mestre, fora da Pokédex ---------- */
+.mpanel{box-sizing:border-box;background:#101a28e6;color:#eef3f8;border:2px solid #2d4a6a;border-radius:14px;padding:10px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 14px #0005;font-family:Rubik,system-ui,sans-serif;color-scheme:dark}
+.mpanel[hidden]{display:none}
+.mpanel h4{margin:0 0 6px;font:700 13px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4}
+.mpanel h4+*{margin-bottom:12px}
+.mpanel .reg{margin:0;flex-direction:column;align-items:stretch;gap:6px;color:#dbe6ea}
+.mpanel .reg .tsel{font-size:13px;color:#a9bcc4}
+.mpanel #tgt{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:6px 8px;font:600 14px Rubik,sans-serif;width:100%}
+.mpanel .gbtn{font:700 14px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:6px 10px;cursor:pointer}
+.mpanel .seg{display:grid;grid-template-columns:repeat(3,1fr);border-radius:6px}
+.mpanel .seg button{padding:6px 2px;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mp-tools{display:flex;flex-direction:column;gap:6px}
+.mp-tools .mp-tool{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:700 15px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:8px 10px;cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #ffffff40}
+.mp-tools .mp-tool i{font-style:normal;width:22px;text-align:center}
+.mp-tools .mp-tool:hover,.mp-tools .mp-tool:focus-visible{background:#8cc8f7;outline:none}
+.mp-tools .mp-tool.on,.mp-tools .mp-tool[aria-selected=true]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+@media(min-width:1180px){
+  .mpanel{position:fixed;left:12px;top:78px;width:222px;z-index:30;max-height:calc(100vh - 90px);overflow:auto}
+  body.novo-topo.com-painel{padding-left:244px}
+}
+@media(max-width:1179px){
+  .mpanel{max-width:760px;margin:64px auto 10px}
+  .mpanel .reg{flex-direction:row;flex-wrap:wrap;align-items:center}.mpanel #tgt{width:auto;flex:1}
+  .mp-tools{flex-direction:row;flex-wrap:wrap}.mp-tools .mp-tool{width:auto}
+}
+@media(max-width:640px){.mpanel{grid-template-columns:1fr;margin:8px 10px}}

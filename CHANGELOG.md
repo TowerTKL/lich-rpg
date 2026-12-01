@@ -1,5 +1,14 @@
 # 📝 Histórico de mudanças
 
+## 01/12/2026, 14h30: painel do Mestre fora da Pokédex
+
+- **Painel do Mestre à esquerda, fora da Pokédex** (no celular, fica em cima dela). Ele reúne:
+  - "Liberando para" e Treinadores;
+  - o registro Oculto / Visto / Capturado;
+  - as ferramentas só do Mestre: Mato, Captura, Duelo, Onde achar e Tipos.
+- **A Pokédex do Mestre** fica com os mesmos 8 botões do jogador, em 4 + 4.
+- **Tutorial do Mestre** atualizado para o painel.
+
 ## 01/12/2026: preparar batalha com cara de Pokédex
 
 - A montagem da batalha (aba Captura, Mestre) foi redesenhada:
