@@ -50,3 +50,17 @@ export async function noMenu(p, sel) {
   if (!(await el.isVisible())) { await p.click('.pf-chip'); await el.waitFor({ state: 'visible' }); }
   await el.click();
 }
+
+/* o Mestre conecta a conta (no Firebase de teste). Com a máquina carregada a primeira tentativa às vezes não pega: tenta de novo. */
+export async function conectarMestre(m) {
+  for (let i = 0; i < 3; i++) {
+    if (/Conectado/.test(await m.locator('#fbbtn').textContent().catch(() => ''))) return;
+    await noMenu(m, '#fbbtn');
+    if (await m.locator('#fbe').isVisible().catch(() => false)) { await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]'); }
+    const ok = await m.waitForFunction(() => /Conectado/.test(document.getElementById('fbbtn').textContent), null, { timeout: 8000 }).then(() => true).catch(() => false);
+    if (ok) return;
+    await m.keyboard.press('Escape').catch(() => { });
+  }
+  const { expect } = await import('@playwright/test');
+  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+}

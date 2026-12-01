@@ -1,19 +1,21 @@
 // Estoque de Pokémon: cada Pokémon capturado é único (nível, shiny), pode haver repetidos.
 // Com o treinador cabem 20 (contando a equipe); o resto fica com o Professor, sem limite.
-// No Laboratório (Pallet) o jogador guarda/retira Pokémon do Professor e pode levar até 5 iguais ao altar:
+// O Laboratório do Professor é um EVENTO que o Mestre abre (/pkx/lab): enquanto está aberto, o jogador
+// guarda/retira Pokémon do Professor e pode levar até 5 iguais ao altar:
 // eles viram uma essência com a soma dos níveis, que só a mesma espécie (ou família) consome.
 //
 // Dados (/pkx): est/<treinador>/<id> = {n,lv,sh,at,ativo,hp?,ts}; ess/<treinador>/<id> = {n,lv,ts};
 // estres/<treinador> = {tx,k,ts} (resposta para o jogador). Só o aparelho do Mestre grava: o jogador pede
 // por /pkx/bcmd/<treinador> com k:'est' (como no Centro e no inicial).
 import { SFX } from './sfx.js';
+import { PROF } from './inicial.js';
 import { LIMITE, MAX_SACRIFICIO, ganhoEssencia, comTreinador, comProfessor, ativoDe, validarSacrificio, mesmaFamilia, novoId } from './estoque-regras.js';
 
 export function installEstoque(C) {
   const { $, esc, toast, FB, byNo, img } = C;
-  const S = { est: {}, ess: {}, res: {}, bcmd: {}, ok: false, sel: new Set(), pend: 0, seenRes: 0 };
+  const S = { est: {}, ess: {}, res: {}, bcmd: {}, lab: null, labSeen: 0, ok: false, sel: new Set(), pend: 0, seenRes: 0 };
   const isMestre = () => !C.isP() && C.canEdit();
-  const naLab = () => { const L = C.curLoc && C.curLoc(); return !!(L && L.nm === 'Pallet'); };
+  const naLab = () => !!(S.lab && S.lab.on);
   const nome = t => (C.TR()[t] || {}).nome || 'Treinador';
   const sprite = (x, cls = '') => `<img src="${img(x.n)}" alt="" class="${cls} ${x.sh ? 'shiny' : ''}" style="${x.sh ? C.shStyle(x.n) : ''}">`;
   const W = (p, v) => FB.write(p, v);
@@ -58,8 +60,18 @@ export function installEstoque(C) {
   /* captura nova: se já tem a espécie, entra um exemplar novo no estoque (não substitui o que já tinha) */
   const capOrig = C.registerCapture;
   C.registerCapture = async (t, n, lv, sh) => {
-    const E = S.est[t] || {};
-    if (!S.ok || !C.FBMODE() || !((C.TREG()[t] || {})[n] === 2) || !Object.values(E).some(x => x.n === n)) return capOrig(t, n, lv, sh);
+    const E = S.est[t] = S.est[t] || {};
+    if (!S.ok || !C.FBMODE()) return capOrig(t, n, lv, sh);
+    if (!((C.TREG()[t] || {})[n] === 2) || !Object.values(E).some(x => x.n === n)) {
+      // espécie nova: com 20 já levados, ela é registrada na Pokédex mas o Pokémon vai para o Professor
+      if (comTreinador(E) >= LIMITE) {
+        const id = novoId(); E[id] = { n, lv: lv || 5, sh: sh ? 1 : 0, at: 'prof', ativo: 0, ts: Date.now() };
+        await W(`est/${t}/${id}`, E[id]); await capOrig(t, n, lv, sh);
+        toast(`${nome(t)} já tem ${LIMITE} Pokémon: o ${byNo(n).nm} foi para o Professor.`);
+        return;
+      }
+      return capOrig(t, n, lv, sh);
+    }
     const cheio = comTreinador(E) >= LIMITE, id = novoId();
     E[id] = { n, lv: lv || 5, sh: sh ? 1 : 0, at: cheio ? 'prof' : 'eu', ativo: 0, ts: Date.now() }; S.est[t] = E;
     await W(`est/${t}/${id}`, E[id]);
@@ -74,7 +86,7 @@ export function installEstoque(C) {
     const temAlvo = !!ativoDe(E, to);
     E[a[0]] = { ...a[1], n: to, ativo: temAlvo ? 0 : 1 }; await W(`est/${t}/${a[0]}`, E[a[0]]).catch(() => { });
     agendar();
-    return Object.values(E).some(x => x.n === from);
+    return { ainda: Object.values(E).some(x => x.n === from), temAlvo, lv: a[1].lv };
   };
   /* troca entre treinadores: o exemplar em uso vai junto. Decide na hora (sem esperar o banco, a troca muda tudo de uma vez)
      e devolve se quem deu ainda tem a espécie, se quem recebeu já tinha, e a gravação para fazer depois */
@@ -91,7 +103,8 @@ export function installEstoque(C) {
   };
 
   /* pedidos do jogador (ou o próprio Mestre clicando) */
-  async function resp(t, tx, k) { S.res[t] = { tx, k, ts: Date.now() }; await W('estres/' + t, S.res[t]).catch(() => { }); }
+  let reqAtual = 0;
+  async function resp(t, tx, k) { S.res[t] = { tx, k, ts: Date.now(), req: reqAtual }; await W('estres/' + t, S.res[t]).catch(() => { }); }
   async function executar(t, c) {
     const E = S.est[t] = S.est[t] || {}, T = C.TR()[t]; if (!T) return;
     const x = c.id && E[c.id];
@@ -106,20 +119,20 @@ export function installEstoque(C) {
         return resp(t, `Agora você usa o ${byNo(x.n).nm} de nível ${x.lv}${x.sh ? ' ✦' : ''}.`, 'ok');
       }
       case 'prof': {
-        if (!naLab()) return resp(t, 'Só dá para deixar Pokémon com o Professor no Laboratório, em Pallet.', 'erro');
+        if (!naLab()) return resp(t, 'Só dá para deixar Pokémon com o Professor quando o Mestre abrir o Laboratório.', 'erro');
         if (!x || x.at === 'prof' || x.ativo) return resp(t, 'Este Pokémon não pode ir para o Professor agora.', 'erro');
         E[c.id] = { ...x, at: 'prof' }; await W(`est/${t}/${c.id}`, E[c.id]);
         return resp(t, `${byNo(x.n).nm} ficou com o Professor.`, 'ok');
       }
       case 'pegar': {
-        if (!naLab()) return resp(t, 'Só dá para buscar Pokémon do Professor no Laboratório, em Pallet.', 'erro');
+        if (!naLab()) return resp(t, 'Só dá para buscar Pokémon do Professor quando o Mestre abrir o Laboratório.', 'erro');
         if (!x || x.at !== 'prof') return resp(t, 'Este Pokémon não está com o Professor.', 'erro');
         if (comTreinador(E) >= LIMITE) return resp(t, `Você já leva ${LIMITE} Pokémon. Deixe um com o Professor antes.`, 'erro');
         E[c.id] = { ...x, at: 'eu' }; await W(`est/${t}/${c.id}`, E[c.id]); agendar();
         return resp(t, `${byNo(x.n).nm} voltou com você.`, 'ok');
       }
       case 'sacrificar': {
-        if (!naLab()) return resp(t, 'O altar só abre no Laboratório, em Pallet.', 'erro');
+        if (!naLab()) return resp(t, 'O altar só abre quando o Mestre abrir o Laboratório.', 'erro');
         const ids = (Array.isArray(c.ids) ? c.ids : Object.values(c.ids || {})).map(String);
         const v = validarSacrificio(E, ids); if (!v.ok) return resp(t, v.erro, 'erro');
         for (const id of new Set(ids)) { delete E[id]; await W(`est/${t}/${id}`, null); }
@@ -146,15 +159,15 @@ export function installEstoque(C) {
     if (!isMestre() || !S.ok) return;
     for (const [t, c] of Object.entries(S.bcmd)) {
       if (!c || c.k !== 'est' || !C.TR()[t] || feito.has(t + c.ts)) continue;
-      feito.add(t + c.ts);
+      feito.add(t + c.ts); reqAtual = +c.ts || 0;
       try { await executar(t, c); } catch (e) { await resp(t, 'Não deu certo agora. Tente de novo.', 'erro'); }
       await W('bcmd/' + t, null).catch(() => { });
       C.render();
     }
   }
   async function pedir(t, c) {
-    if (isMestre()) { await executar(t, { ...c, ts: Date.now() }); C.render(); return; }
-    S.pend = Date.now(); C.render();
+    if (isMestre()) { reqAtual = 0; await executar(t, { ...c, ts: Date.now() }); const r = S.res[t]; if (r && r.k !== 'altar') toast((r.k === 'erro' ? '⚠️ ' : '') + r.tx); if (r && r.k === 'altar') mostrarRes(t, { ...r, req: -1 }, true); C.render(); return; }
+    S.pend = Date.now(); S.lastReq = S.pend; C.render();
     try { await FB.writeOpen('bcmd/' + t, { k: 'est', mv: -1, ts: S.pend, ...c }); } catch (e) { S.pend = 0; toast('Não deu para enviar. Confira a internet.'); C.render(); return; }
     setTimeout(() => { if (S.pend && Date.now() - S.pend >= 14000) { S.pend = 0; toast('O Mestre precisa estar com a Pokédex aberta para isso.'); C.render(); } }, 14500);
   }
@@ -185,7 +198,7 @@ export function installEstoque(C) {
       ${ess.length ? `<h3 class="th">✨ Essências</h3><div class="es-ess">${ess.map(([eid, e]) => { const alvos = Object.entries(E).filter(([, x]) => mesmaFamilia(C.P, e.n, x.n)); return `<div class="es-e"><img src="${img(e.n)}" alt=""><span><b>Essência de ${esc(byNo(e.n).nm)}</b><small>nível ${e.lv}</small></span>${pode && !ocup ? (alvos.length ? `<select data-eat="${eid}" aria-label="Quem recebe a essência">${alvos.map(([id, x]) => `<option value="${id}">${esc(byNo(x.n).nm)} Nv ${x.lv}${x.sh ? ' ✦' : ''}${x.at === 'prof' ? ' (Professor)' : ''}</option>`).join('')}</select><button type="button" data-eu="${eid}">Dar a essência</button>` : '<small>Nenhum Pokémon da mesma espécie para receber.</small>') : ''}</div>`; }).join('')}</div>` : ''}
       ${lab ? `<h3 class="th">🧪 Laboratório do Professor <small>${prof.length}</small></h3><div class="es-g prof">${prof.map(card).join('') || '<p class="note">Nenhum Pokémon guardado com o Professor.</p>'}</div>
         <div class="es-altar"><b>🕯️ Altar sombrio</b><span>${S.sel.size ? (selV.ok ? `${S.sel.size} ${esc(byNo(selV.n).nm)} escolhido${S.sel.size > 1 ? 's' : ''}` : esc(selV.erro)) : `Marque 🕯️ em até ${MAX_SACRIFICIO} Pokémon iguais.`}</span>${pode && !ocup ? `<button type="button" class="es-sac" data-sac ${selV.ok ? '' : 'disabled'}>Levar ao altar</button>` : ''}</div>`
-        : prof.length ? `<p class="note">🧪 ${prof.length} Pokémon com o Professor, em Pallet.</p>` : ''}</div>`;
+        : prof.length ? `<p class="note">🧪 ${prof.length} Pokémon com o Professor. Ele recebe vocês quando o Mestre abrir o Laboratório.</p>` : ''}</div>`;
   };
   C.estBind = (root, t) => {
     if (!root) return;
@@ -195,7 +208,51 @@ export function installEstoque(C) {
     root.querySelectorAll('[data-es]').forEach(c => c.onchange = () => { if (c.checked) S.sel.add(c.dataset.es); else S.sel.delete(c.dataset.es); C.render(); });
     root.querySelectorAll('[data-eu]').forEach(b => b.onclick = () => { const s = root.querySelector(`[data-eat="${b.dataset.eu}"]`); if (s) pedir(t, { op: 'essencia', eid: b.dataset.eu, id: s.value }); });
     const sac = root.querySelector('[data-sac]'); if (sac) sac.onclick = () => altar(t);
+    root.querySelectorAll('[data-goest]').forEach(b => b.onclick = irEstoque);
+    root.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => setLab(b.dataset.lab === '1'));
   };
+
+  /* resumo na aba Treinador (o estoque completo tem o botão próprio) */
+  C.estResumo = t => {
+    if (!C.FBMODE() || !S.ok) return '';
+    const E = S.est[t] || {};
+    return `<div class="xbt est-res"><h3 class="th">🎒 Estoque <small>${comTreinador(E)}/${LIMITE}</small></h3><p class="note">${comProfessor(E) ? `${comProfessor(E)} com o Professor. ` : ''}${Object.keys(S.ess[t] || {}).length ? `${Object.keys(S.ess[t]).length} essência(s). ` : ''}<button type="button" data-goest>Abrir o Estoque</button></p></div>`;
+  };
+  const irEstoque = () => { const k = document.querySelector('.keys [data-t=est]'); if (k) k.click(); };
+
+  /* a aba Estoque */
+  C.hooks.estView = () => {
+    if (!C.FBMODE()) return '<h2>Estoque</h2><p class="note">O estoque funciona com a Pokédex conectada (Firebase).</p>';
+    const t = C.isP() ? C.ME() : C.curT();
+    const lab = naLab(), m = isMestre();
+    const topo = `<h2>Estoque${t && C.TR()[t] ? ' de ' + esc(nome(t)) : ''}</h2>
+      ${m ? `<div class="lab-ctl ${lab ? 'on' : ''}"><span>🧪 Laboratório do Professor: <b>${lab ? 'aberto para todos' : 'fechado'}</b></span><button type="button" data-lab="${lab ? 0 : 1}">${lab ? 'Fechar o Laboratório' : 'Abrir o Laboratório'}</button></div>`
+        : lab ? '<p class="lab-on">🧪 O Laboratório do Professor está aberto: você pode deixar ou buscar Pokémon e usar o altar.</p>' : ''}`;
+    if (!t || !C.TR()[t]) return topo + `<p class="note">${C.isP() ? 'Entre com o seu nome e PIN para ver o seu estoque.' : 'Escolha um treinador em “Liberando para” para ver o estoque dele.'}</p>`;
+    if (!S.ok) return topo + '<p class="note">Carregando o estoque…</p>';
+    return topo + C.estHTML(t, C.isP() && C.ME() === t);
+  };
+  async function setLab(on) {
+    if (!isMestre()) return;
+    const v = on ? { on: 1, ts: Date.now() } : null;
+    try { await W('lab', v); S.lab = v; if (on) for (const t of Object.keys(C.TR())) C.journal && C.journal(t, 'loc', 'Visitou o Laboratório do Professor'); toast(on ? '🧪 Laboratório aberto para todos.' : 'Laboratório fechado.'); }
+    catch (e) { toast('Não deu para mudar o Laboratório. Confira a conta do Mestre (🔑).'); }
+    C.render();
+  }
+
+  /* cena de chegada ao Laboratório (jogadores) */
+  const lov = document.createElement('div'); lov.className = 'ini-ov lab-ov'; lov.hidden = true; lov.setAttribute('role', 'dialog'); lov.setAttribute('aria-label', 'Laboratório do Professor'); document.body.appendChild(lov);
+  function cenaLab() {
+    const prof = 'Professor ' + ((C.inicialCfg && C.inicialCfg().prof) || 'Carvalho');
+    lov.innerHTML = `<div class="ini-lab"><div class="ini-wall"><i></i><i></i><i></i></div><div class="ini-prof">${PROF}</div>
+      <div class="lab-pc" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ini-say"><b>${esc(prof)}</b><p>Bem-vindos ao meu laboratório! Aqui vocês podem deixar Pokémon comigo, sem limite, e buscar os que estão guardados. E lá embaixo… bom, o altar fica para quem tiver coragem.</p></div>
+      <div class="ini-opts"><button type="button" data-l="est">Ver o meu estoque</button><button type="button" data-l="x">Depois</button></div></div>`;
+    lov.hidden = false; lov.className = 'ini-ov lab-ov in'; SFX.ping && SFX.ping();
+    lov.querySelector('[data-l=est]').onclick = () => { lov.hidden = true; irEstoque(); };
+    lov.querySelector('[data-l=x]').onclick = () => { lov.hidden = true; };
+    lov.querySelector('[data-l=est]').focus();
+  }
 
   /* ======================= cena do altar ======================= */
   const ov = document.createElement('div'); ov.className = 'alt-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Altar sombrio'); document.body.appendChild(ov);
@@ -224,9 +281,9 @@ export function installEstoque(C) {
       setTimeout(() => { if (!ov.hidden && esperaAltar) { esperaAltar = 0; tx.textContent = 'Nada aconteceu. O Mestre precisa estar com a Pokédex aberta.'; ov.querySelector('.alt-act').hidden = false; ov.querySelector('.alt-yes').hidden = true; ov.querySelector('.alt-no').textContent = 'Fechar'; } }, 14000);
     };
   }
-  function mostrarRes(t, r) {
-    if (!r || !r.ts || r.ts <= S.seenRes) return; S.seenRes = r.ts;
-    if (Date.now() - r.ts > 60000) return;
+  function mostrarRes(t, r, local) {
+    if (!r) return;
+    if (!local) { if (!r.req || r.req !== S.lastReq || r.req === S.shownReq) return; S.shownReq = r.req; }
     if (r.k === 'altar' && !ov.hidden) {
       esperaAltar = 0; ov.classList.add('done'); ov.querySelector('.alt-tx').textContent = r.tx; SFX.caught && SFX.caught();
       const act = ov.querySelector('.alt-act'); act.hidden = false; act.innerHTML = '<button type="button" class="alt-yes">Sair do altar</button>'; act.querySelector('button').onclick = () => { ov.hidden = true; ov.className = 'alt-ov'; };
@@ -251,18 +308,39 @@ export function installEstoque(C) {
   }
   setInterval(drawBag, 1500);
 
+  /* Centro Pokémon cura também os que estão guardados */
+  const centroOrig = C.centro;
+  if (centroOrig) C.centro = async ids => {
+    await centroOrig(ids);
+    const list = ids === 'todos' ? Object.keys(C.TR()) : [].concat(ids);
+    for (const t of list) for (const [id, x] of Object.entries(S.est[t] || {})) if (x.hp != null) { const y = { ...x }; delete y.hp; S.est[t][id] = y; await W(`est/${t}/${id}`, y).catch(() => { }); }
+  };
+
   /* ======================= assinaturas ======================= */
   const prevRender = C.hooks.afterRender;
-  C.hooks.afterRender = () => { prevRender && prevRender(); drawBag(); };
+  C.hooks.afterRender = () => {
+    prevRender && prevRender(); drawBag();
+    if (C.tab() === 'est') { const t = C.isP() ? C.ME() : C.curT(); C.estBind($('out'), t); }
+  };
+  /* na aba Estoque redesenha; na aba Treinador só troca o resumo (para não apagar o que o jogador está preenchendo) */
+  const reEst = () => {
+    if (C.tab() === 'est') { const a = document.activeElement; if (a && a.closest && a.closest('#out') && /SELECT|INPUT/.test(a.tagName)) return; C.render(); return; }
+    if (C.tab() === 'trein') { const t = C.isP() ? C.ME() : C.curT(), r = document.querySelector('#out .est-res'); if (r && t) { const tmp = document.createElement('div'); tmp.innerHTML = C.estResumo(t); if (tmp.firstElementChild) { r.replaceWith(tmp.firstElementChild); C.estBind($('out'), t); } } }
+  };
   const prevStart = C.hooks.start;
   C.hooks.start = () => {
     prevStart && prevStart(); if (!C.FBMODE()) return;
     const obj = v => (v && typeof v === 'object' ? v : {});
-    FB.stream('est', v => { S.est = {}; for (const [t, m] of Object.entries(obj(v))) { S.est[t] = {}; for (const [id, x] of Object.entries(obj(m))) if (x && +x.n >= 1 && +x.n <= 151) S.est[t][id] = { ...x, n: +x.n, lv: Math.max(1, Math.min(100, +x.lv || 5)), sh: x.sh ? 1 : 0, ativo: x.ativo ? 1 : 0, at: x.at === 'prof' ? 'prof' : 'eu' }; } S.ok = true; agendar(); if (C.tab() === 'trein') C.render(); drawBag(); }, () => { });
-    FB.stream('ess', v => { S.ess = {}; for (const [t, m] of Object.entries(obj(v))) S.ess[t] = { ...obj(m) }; if (C.tab() === 'trein') C.render(); drawBag(); }, () => { });
-    FB.stream('estres', v => { const me = C.ME(); const r = obj(v)[me]; if (C.isP() && me && r) { if (r.ts >= S.pend) S.pend = 0; mostrarRes(me, r); if (C.tab() === 'trein') C.render(); } }, () => { });
+    FB.stream('est', v => { S.est = {}; for (const [t, m] of Object.entries(obj(v))) { S.est[t] = {}; for (const [id, x] of Object.entries(obj(m))) if (x && +x.n >= 1 && +x.n <= 151) S.est[t][id] = { ...x, n: +x.n, lv: Math.max(1, Math.min(100, +x.lv || 5)), sh: x.sh ? 1 : 0, ativo: x.ativo ? 1 : 0, at: x.at === 'prof' ? 'prof' : 'eu' }; } S.ok = true; agendar(); reEst(); drawBag(); }, () => { });
+    FB.stream('ess', v => { S.ess = {}; for (const [t, m] of Object.entries(obj(v))) S.ess[t] = { ...obj(m) }; reEst(); drawBag(); }, () => { });
+    FB.stream('estres', v => { const me = C.ME(); const r = obj(v)[me]; if (C.isP() && me && r) { if (r.req && r.req === S.pend) S.pend = 0; mostrarRes(me, r); reEst(); } }, () => { });
     FB.stream('bcmd', v => { S.bcmd = obj(v); atender(); }, () => { });
     FB.stream('reg', () => agendar(), () => { });
+    FB.stream('lab', v => {
+      S.lab = v && typeof v === 'object' && v.on ? v : null;
+      if (S.lab && C.isP() && S.lab.ts !== S.labSeen && Date.now() - S.lab.ts < 6 * 3600e3) { let seen = 0; try { seen = +sessionStorage.getItem('dexLabSeen') || 0; } catch (e) { } if (seen !== S.lab.ts) { try { sessionStorage.setItem('dexLabSeen', S.lab.ts); } catch (e) { } cenaLab(); } }
+      if (S.lab) S.labSeen = S.lab.ts; reEst();
+    }, () => { });
   };
   setInterval(() => { if (isMestre()) agendar(); }, 20000);
 }

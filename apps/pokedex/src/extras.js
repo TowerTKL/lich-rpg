@@ -149,7 +149,7 @@ C.hooks.bindTrainer=id=>{
    try{await FB.writeOpen('trade/'+k,v);toast('Troca proposta. Agora o outro treinador precisa aceitar.')}catch(e){toast('Não deu para propor a troca.')}}}
  root.querySelectorAll('[data-tr]').forEach(bt=>bt.onclick=async()=>{const k=bt.dataset.tr,x=S.trade[k];if(!x)return;const v={...x,st:bt.dataset.st,t:Date.now()};S.trade[k]=v;C.render();try{await FB.writeOpen('trade/'+k,v)}catch(e){toast('Não deu para salvar.')}});
  root.querySelectorAll('[data-ok]').forEach(bt=>bt.onclick=()=>approve(bt.dataset.ok));
- const cen=$('centro');if(cen)cen.onclick=async()=>{if(C.centro){S.hp={};await C.centro('todos');C.render();return}try{await FB.write('hp',null);S.hp={};SFX.heal();toast('Centro Pokémon: todos curados!');C.render()}catch(e){toast('Não deu para curar agora.')}};
+ const cen=$('centro');if(cen)cen.onclick=async()=>{if(cen.disabled)return;cen.disabled=true;if(C.centro){S.hp={};await C.centro('todos');C.render();return}try{await FB.write('hp',null);S.hp={};SFX.heal();toast('Centro Pokémon: todos curados!');C.render()}catch(e){toast('Não deu para curar agora.')}};
 };
 async function approve(k){
  const x=S.trade[k];if(!x||!C.canEdit())return;const TR=C.TREG(),T=C.TR();

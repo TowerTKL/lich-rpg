@@ -54,7 +54,7 @@ const wpend={},wdirty={};
 async function writeTrainer(t){if(!db)return saveCache();if(wpend[t]){wdirty[t]=1;return}wpend[t]=1;
  try{await db.doc('reg/'+t).set({r:encReg(TREG[t]||{})})}catch(e){toast('Não deu para salvar agora. Tente de novo.')}finally{wpend[t]=0;if(wdirty[t]){wdirty[t]=0;writeTrainer(t)}}}
 const isP=()=>MODE=='jogador',lv=n=>REG[n]||0,known=n=>!isP()||lv(n)>0;
-const PKEYS=['dados','golpes','fraq','evo','lista','mapa','trein'];
+const PKEYS=['dados','golpes','fraq','evo','lista','mapa','trein','est'];
 const no3=n=>'#'+String(n).padStart(3,'0');
 if(!(cur>=1&&cur<=151))cur=25;
 const out=$('out'),cv=$('cv'),cx=cv.getContext('2d'),lvl=$('lvl');
@@ -139,6 +139,7 @@ function trCard(id,edit,tedit){if(tedit===undefined)tedit=edit;const x=TR[id],in
   const mi=n&&H.monInfo(id,n),sh=n&&(x.sh||{})[n],pc=mi?Math.round(mi.hp/mi.max*100):100;
   return n?`<button type="button" class="slot${mi&&mi.hp<=0?' ko':''}" data-n="${n}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?shStyle(n):''}"><span>${sh?'✦ ':''}${esc(mi?mi.nm:byNo(n).nm)}</span><span class="nv">${(x.lvs||{})[n]?'Nv '+(x.lvs||{})[n]:'Nv —'}</span>${mi?`<span class="shp"><i style="width:${pc}%" class="${pc<=20?'r':pc<=50?'y':''}"></i></span><span class="shv">${mi.hp<=0?'✖ Sem Vida':mi.hp+'/'+mi.max}</span>`:''}</button>`:`<span class="slot empty"><span class="unk">·</span><span>vaga</span></span>`}).join('');
  return `<h2>${esc(x.nome)} <span class="tnv">Nv. ${x.nv||1}</span></h2>${edit&&!isP()?`<label class="tnvl">Nível do treinador <input type="number" min="1" max="100" data-tnv value="${x.nv||1}"></label>`:''}<p class="sub" style="margin-top:0">${nb} de 8 insígnias · ${caps.length} Pokémon capturados</p><h3 class="th">Insígnias</h3><div class="bdgs">${bl}</div><h3 class="th">Equipe</h3><div class="team">${slots}</div>${!isP()&&FBMODE?'<p class="note">Só o jogador monta e muda a equipe, no aparelho dele. Aqui você vê como ela está.</p>':''}${tedit&&!caps.length?(isP()?'<p class="note">Assim que você capturar Pokémon, eles aparecem aqui para montar a sua equipe.</p>':'<p class="note">A equipe só aceita Pokémon que este treinador já capturou. Marque “Capturado” para ele primeiro.</p>'):''}${tedit&&isP()&&caps.length?'<p class="note">Monte a sua equipe com até 6 dos Pokémon que você já capturou. O Mestre vê na hora.</p>':''}${edit?'<p class="note">Clique numa insígnia para dar ou tirar. Para mudar o nível de um Pokémon dele, abra o Pokémon (toque na imagem) e use − e + embaixo: com este treinador escolhido, o nível fica salvo para ele. Tudo aparece para o jogador.</p>':''}${H.trainerExtra(id,isP()?false:edit)}`}
+V.est=p=>H.estView?H.estView():'<h2>Estoque</h2><p class="note">Carregando…</p>';
 V.trein=p=>{const ids=Object.keys(TR).sort((a,b)=>TR[a].nome.localeCompare(TR[b].nome));
  if(isP()){if(ME&&TR[ME])return trCard(ME,false,FBMODE);return `<h2>Treinador</h2><p>Entre com o seu nome e PIN para ver as suas insígnias e a sua equipe.</p>`}
  const t=curT();if(t!='grupo'&&TR[t])return trCard(t,canEdit(),canEdit()&&!FBMODE);
@@ -165,7 +166,7 @@ function cap(){const p=byNo(cur),dc=8+Math.floor(L/2)+(+$('cr').value),ball=+$('
  o.innerHTML=`<p class="sub">Dificuldade ${dc} · bônus +${bonus}</p><div class="big">${pc}%</div><div class="bar"><b style="width:${pc}%"></b></div><p>Precisa tirar <b>${Math.max(2,dc-bonus)}</b> ou mais no d20. O 1 natural faz o Pokémon fugir. Em média, ${pc?Math.ceil(100/pc):'∞'} bola(s).</p>`}
 function fight(A,B){const a={...A},b={...B};for(let i=0;i<80;i++){const ord=a.s.AGI>=b.s.AGI?[[a,b],[b,a]]:[[b,a],[a,b]];for(const[x,y]of ord){if(x.hp<=0||y.hp<=0)continue;let best=null,bv=-1;const cp=x.p.n==132,XM=cp?y.mv:x.mv,XT=cp?y.p.t:x.p.t,XS=cp?y.s:x.s;for(const m of XM){const at=D.S.includes(m[1])?XS.INT:XS.FOR;const n=+m[3][0],f=+m[3].slice(1);const ev=((n*(f+1))/2+at+(XT.includes(m[1])?2:0))*mult(m[1],y.p.t);if(ev>bv){bv=ev;best=[m,at,n,f]}}
  if(!best)continue;const[m,at,n,f]=best;if(r(20)+at>=y.s.CD){let dmg=at+(XT.includes(m[1])?2:0);for(let k=0;k<n;k++)dmg+=r(f);y.hp-=Math.floor(dmg*mult(m[1],y.p.t))}}if(a.hp<=0)return 0;if(b.hp<=0)return 1}return 0}
-function gate(p){const k=lv(p.n);if(tab=='lista'||tab=='evo'||tab=='mapa'||tab=='trein')return null;
+function gate(p){const k=lv(p.n);if(tab=='lista'||tab=='evo'||tab=='mapa'||tab=='trein'||tab=='est')return null;
  if(k==0)return `<div class="lock"><p class="sub">${no3(p.n)}</p><div class="big">???</div><p>Este Pokémon ainda não foi registrado. Quando o grupo encontrar, o Mestre libera aqui.</p></div>`;
  if(k==1)return `<div class="lock"><p class="sub">${no3(p.n)} · Visto</p><div class="big">${esc(p.nm)}</div><p>Você já viu este Pokémon, mas ainda não capturou. Capture um para ver ${tab=='golpes'?'os golpes':tab=='fraq'?'as fraquezas':'os dados'}.</p></div>`;return null}
 function sizeOut(){const Lp=document.querySelector('.L'),Rp=document.querySelector('.R');if(!Lp||!Rp)return;if(innerWidth<=700){out.style.height='';return}out.style.height='330px';const extra=Rp.offsetHeight-Lp.offsetHeight;out.style.height=Math.max(240,330-extra)+'px'}
@@ -180,7 +181,7 @@ function render(){syncLevel();const p=byNo(cur);const g=isP()?gate(p):null;out.i
  if(tab=='trein'){const id=curT();if(!isP()&&TR[id]&&canEdit()){const tv=out.querySelector('[data-tnv]');if(tv)tv.onchange=async()=>{const v=Math.max(1,Math.min(100,Math.round(+tv.value||1)));const up=v>(TR[id].nv||1);TR[id].nv=v;if(up){X.SFX&&X.SFX.badge();X.journal&&X.journal(id,'ins','Subiu para o nível '+v+' de treinador')}render();await saveTr(id)};out.querySelectorAll('.bdg[data-b]').forEach(b=>b.onclick=async()=>{TR[id].ins=(TR[id].ins|0)^(1<<+b.dataset.b);if(TR[id].ins>>(+b.dataset.b)&1){X.SFX&&X.SFX.badge();X.journal&&X.journal(id,'ins','Ganhou a Insígnia '+BADGE[+b.dataset.b][0]+' ('+BADGE[+b.dataset.b][1]+')')}render();await saveTr(id)});if(!FBMODE)out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(id,+s.dataset.k,+s.value||0))}
  if(tab=='trein'&&isP()&&FBMODE&&ME&&TR[ME]){out.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>setTeam(ME,+s.dataset.k,+s.value||0))}
  if(tab=='trein')H.bindTrainer(isP()?ME:curT());
- H.afterRender&&H.afterRender();}
+ }
  if(tab=='mato'){$('rt').onchange=e=>save('dexR',e.target.value);$('bu').onchange=e=>save('dexB',e.target.value);
   $('rmato').onclick=()=>{const R=D.R[+$('rt').value],nat=r(100),bu=Math.max(0,Math.min(10,+$('bu').value||0)),v=nat==100?100:Math.min(99,nat+bu);
    const col=v==100?0:v<=45?0:v<=75?1:v<=92?2:v<=97?3:4,nm=R[2][col],[lo,hi]=R[1].split('–').map(Number),lv=col==4?hi:lo+Math.floor(Math.random()*(hi-lo+1)),q=byN(nm);
@@ -190,7 +191,9 @@ function render(){syncLevel();const p=byNo(cur);const g=isP()?gate(p):null;out.i
   if(lastInfo)H.onMato(lastInfo)}
  if(tab=='duel'){$('db').onchange=e=>save('dexD',e.target.value);$('dlb').onchange=e=>save('dexDL',e.target.value);
   $('rduel').onclick=()=>{const pa=byNo(cur),pb=byN($('db').value),Lb=+$('dlb').value||1,A={p:pa,s:st(pa,L),mv:atkMoves(pa.n,L)},B={p:pb,s:st(pb,Lb),mv:atkMoves(pb.n,Lb)};A.hp=A.s.vida;B.hp=B.s.vida;let w=0;for(let i=0;i<2000;i++)w+=fight(A,B);const pc=Math.round(w/20);blink();
-   $('oduel').innerHTML=`<p class="sub">${esc(pa.nm)} ${L} contra ${esc(pb.nm)} ${Lb}</p><div class="big">${pc}% de vitória</div><div class="bar"><b style="width:${pc}%"></b></div><p class="sub">Sem poções nem trocas. Cada lado usa o golpe de maior dano esperado.</p>`}}}
+   $('oduel').innerHTML=`<p class="sub">${esc(pa.nm)} ${L} contra ${esc(pb.nm)} ${Lb}</p><div class="big">${pc}% de vitória</div><div class="bar"><b style="width:${pc}%"></b></div><p class="sub">Sem poções nem trocas. Cada lado usa o golpe de maior dano esperado.</p>`}}
+ /* depois de cada desenho, em qualquer aba: os módulos (equipe, lugar, música, estoque…) se atualizam */
+ H.afterRender&&H.afterRender();}
 /* ---------- modos e sincronização ---------- */
 function regUI(){const r=$('reg');r.hidden=MODE!='mestre';const k=lv(cur);r.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.s==k);b.disabled=!!pend[cur]||!canEdit()});
  let n=r.querySelector('.regnote');const msg=!canEdit()?(FBMODE?'Toque na sua foto (no canto) e em “🔑 Conectar para liberar” para mexer daqui.':'Só a conta dona desta Pokédex consegue liberar Pokémon.'):!db?'Modo local: fica salvo só neste navegador. Use “Código para os jogadores” para enviar.':'';
@@ -300,7 +303,7 @@ $('glist').addEventListener('click',async e=>{const v=e.target.closest('[data-v]
  if(v){TARGET=v.dataset.v;LS.set('dexTarget',TARGET);$('gmodal').hidden=true;applyMode();blink();return}
  if(d){const k=d.dataset.d;if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Confirmar?';setTimeout(()=>{d.classList.remove('sure');d.textContent='Remover'},4000);return}
   delete TR[k];delete TREG[k];if(TARGET==k){TARGET='grupo';LS.set('dexTarget','grupo')}saveCache();renderTrainers();applyMode();
-  if(db){try{await db.doc('trainers/'+k).delete();await db.doc('reg/'+k).delete()}catch(err){$('gerr').textContent='Não deu para remover agora. Tente de novo.'}}}});
+  if(db){try{await db.doc('trainers/'+k).delete();await db.doc('reg/'+k).delete();if(FBMODE)for(const p of ['eqp','est','ess','estres','bcmd','hp','bag','nick','foto','hist'])await FB.write(p+'/'+k,null).catch(()=>{})}catch(err){$('gerr').textContent='Não deu para remover agora. Tente de novo.'}}}});
 $('gadd').addEventListener('submit',async e=>{e.preventDefault();const nome=$('gnome').value.trim().slice(0,24),pin=$('gpin').value.trim();
  if(!nome){$('gerr').textContent='Escreva o nome.';return}if(!/^\d{4}$/.test(pin)){$('gerr').textContent='O PIN precisa ter 4 números.';return}
  if(Object.values(TR).some(x=>x.nome.toLowerCase()==nome.toLowerCase())){$('gerr').textContent='Já existe um treinador com esse nome.';return}

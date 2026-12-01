@@ -2,7 +2,7 @@
 // esses casos ficam no roteiro manual (docs/testes-manuais.md).
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { novoContexto, noMenu } from './ajuda.js';
+import { novoContexto, noMenu, conectarMestre } from './ajuda.js';
 
 const ruins = async (p) => {
   const r = await new AxeBuilder({ page: p }).withRules(['color-contrast']).analyze();
@@ -25,8 +25,7 @@ for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestr
   const ctx = await novoContexto(browser, { colorScheme: esquema });
   const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
-  await noMenu(m, '#fbbtn'); await m.fill('#fbe', 'mestre@teste'); await m.fill('#fbp', 'x'); await m.click('#fbform button[type=submit]');
-  await expect(m.locator('#fbbtn')).toContainText('Conectado');
+  await conectarMestre(m);
   await m.click('#gbtn'); await m.fill('#gnome', 'Ana'); await m.fill('#gpin', '1234'); await m.evaluate(() => document.getElementById('gadd').requestSubmit());
   await expect(m.locator('#tgt option', { hasText: 'Ana' })).toHaveCount(1); await m.click('#gclose');
   const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
@@ -70,7 +69,7 @@ test('contraste: Grimório e página inicial', async ({ browser }) => {
   const erros = [];
   await g.goto('./'); erros.push(...(await ruins(g)).map(x => 'site: ' + x));
   await g.goto('grimorio/'); await g.waitForTimeout(800);
-  for (const h of ['caminhos', 'tabelas']) { await g.evaluate(h => { location.hash = '#' + h; }, h); await g.waitForTimeout(500); erros.push(...(await ruins(g)).map(x => h + ': ' + x)); }
+  for (const h of ['caminhos', 'tabelas']) { await g.evaluate(h => { location.hash = '#' + h; }, h); await g.waitForTimeout(1500); /* espera a página virar: no meio da animação as cores se misturam */ erros.push(...(await ruins(g)).map(x => h + ': ' + x)); }
   await g.goto('grimorio/mesa.html'); await g.waitForTimeout(600); erros.push(...(await ruins(g)).map(x => 'mesa: ' + x));
   expect(erros).toEqual([]);
 });

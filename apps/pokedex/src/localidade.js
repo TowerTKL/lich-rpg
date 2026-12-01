@@ -66,6 +66,7 @@ export function installLocal(C) {
     const v = { nm: p.nm, kind: p.kind, m: p.m, from: S.loc ? S.loc.nm : null, by: MEIOS[by] ? by : 'pe', note: String(note || '').trim().slice(0, 90), ts: Date.now() };
     try {
       await FB.write('loc', v);
+      S.loc = v; drawChip(); if (C.tab() === 'mato') C.render();
       if (p.m >= 0) C.save('dexR', p.m);
       for (const t of Object.keys(C.TR())) C.journal && C.journal(t, 'loc', `Chegou em ${p.kind === 'cidade' ? cityName(p.nm) : p.nm}`);
       toast(`Grupo a caminho de ${p.nm}.`);
@@ -106,7 +107,7 @@ export function installLocal(C) {
   C.hooks.afterRender = () => {
     prevAR && prevAR();
     if (C.tab() !== 'mato' || !C.FBMODE()) return;
-    const sel = $('rt'), L = S.loc; if (!sel || !L) return;
+    const sel = document.getElementById('rt'), L = S.loc; if (!sel || !L) return;
     const wrap = sel.parentElement; let nota = wrap.querySelector('.mato-loc');
     if (L.m >= 0) {
       sel.value = String(L.m); sel.disabled = true; C.save('dexR', L.m);
@@ -124,7 +125,7 @@ export function installLocal(C) {
   C.hooks.start = () => {
     prevStart && prevStart(); if (!C.FBMODE()) return;
     FB.stream('loc', v => {
-      S.loc = v && typeof v === 'object' && v.nm ? v : null; drawChip();
+      S.loc = v && typeof v === 'object' && v.nm ? v : null; drawChip(); if (C.tab() === 'mato') C.render();
       if (S.loc) { if (S.loc.m >= 0 && master()) C.save('dexR', S.loc.m); show(S.loc); }
       if (C.tab() === 'mapa') C.render();
     }, () => { });

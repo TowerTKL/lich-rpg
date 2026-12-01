@@ -1,5 +1,32 @@
 # 📝 Histórico de mudanças
 
+## 30/11/2026, 22h30: revisão de ponta a ponta
+
+- **Estoque com botão próprio:** "Estoque", ao lado de Treinador (o jogador fica com 4 + 4 botões). Na aba Treinador fica só um resumo, com o botão para abrir.
+- **Laboratório do Professor virou um evento:**
+  - o Mestre abre e fecha na aba Estoque ("Abrir o Laboratório");
+  - os jogadores veem a cena do Professor e vão direto ao estoque;
+  - enquanto está aberto: guardar e buscar Pokémon e usar o altar;
+  - não depende mais de o grupo estar em Pallet.
+- **Correções achadas na revisão:**
+  - **Equipe, música, lugar e mochila ficam em dia em qualquer aba.** Um erro antigo fazia essas partes se atualizarem só depois de abrir a aba Treinador; era também o motivo de o Mato não travar no lugar do grupo.
+  - **Evolução com repetido:** se o jogador já tinha a evolução, o nível dela não é mais sobrescrito.
+  - **Captura de espécie nova com 20 Pokémon:** vai para o Professor, em vez de passar de 20.
+  - **Centro Pokémon:** cura também os Pokémon guardados.
+  - **Pedidos ao Mestre:** o jogador não recebe mais "o Mestre precisa estar com a Pokédex aberta" quando o relógio do celular está diferente do do Mestre.
+  - **Aba Treinador:** não se apaga mais o que o jogador está preenchendo (troca, equipe) quando o estoque muda.
+  - **Mestre:** quando age pelo jogador no estoque, vê o resultado.
+  - **Troca entre jogadores:** voltou a funcionar com o estoque.
+  - **"Curar todos" no Centro:** não registra a cura mais de uma vez com cliques repetidos.
+  - **Treinador apagado:** leva junto a equipe, o estoque, as essências, a mochila, a foto e o diário dele.
+  - **Tutorial:** os textos foram atualizados para o menu atual.
+- **Testes novos:**
+  - estoque cheio, captura repetida, espécie nova indo para o Professor;
+  - essência de outra espécie, Centro curando os guardados;
+  - Mato travado no lugar do grupo;
+  - Laboratório abrindo e fechando.
+- **Regra do Firebase para a foto do jogador** pronta no arquivo `database.rules.json` (falta publicar).
+
 ## 30/11/2026, 16h30: estoque de Pokémon, Laboratório, altar e mochila ao lado
 
 - **Estoque de Pokémon:**

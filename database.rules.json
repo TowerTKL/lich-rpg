@@ -30,6 +30,12 @@
             ".validate": "newData.isString() && newData.val().length <= 20 && $n.matches(/^[0-9]+$/)"
           }
         }
+      },
+      "foto": {
+        "$t": {
+          ".write": "root.child('pkx/trainers/' + $t).exists()",
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length < 40000 && newData.val().beginsWith('data:image/'))"
+        }
       }
     },
     "pkxapp": {

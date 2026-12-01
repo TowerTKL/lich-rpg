@@ -101,7 +101,7 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
 - [ ] Estoque: capturar um shiny de uma espécie que o jogador já tem. Os dois aparecem no estoque, e o antigo continua.
 - [ ] "Usar este": a equipe e a batalha passam a usar o nível e o shiny do exemplar escolhido.
 - [ ] Com 20 Pokémon: a próxima captura vai para o Professor, com o aviso.
-- [ ] Em Pallet: guardar e buscar com o Professor; fora de Pallet, os botões somem.
+- [ ] O Mestre abre o Laboratório na aba Estoque: o jogador vê a cena do Professor, guarda e busca Pokémon. Quando o Mestre fecha, os botões e o altar somem.
 - [ ] Altar: levar 2 iguais e conferir a essência (soma dos níveis); dá-la a um da mesma espécie e conferir o nível novo.
   - [ ] Com outra espécie, a essência não aparece como opção.
 - [ ] Mochila na área azul, embaixo da equipe, no computador. No celular, aparece embaixo da Pokédex.

@@ -10,7 +10,7 @@ const TIPO = { Grass: 'Planta', Fire: 'Fogo', Water: 'Água', Electric: 'Elétri
 const COR = { Planta: '#4caf50', Fogo: '#f07a2a', 'Água': '#3c8fe0', 'Elétrico': '#e7b800' };
 
 /* Professor em pixel art (desenho próprio: jaleco, óculos, cabelo castanho) */
-const PROF = (() => {
+export const PROF = (() => {
   const M = [
     '.....HHHHHH.....', '....HHHHHHHH....', '...HHHHHHHHHH...', '...HHSSSSSSHH...', '...HSSSSSSSSH...', '...SGGSSSSGGS...', '...SGWSSSSGWS...',
     '...SSSSSSSSSS...', '....SSSMMSSS....', '.....SSSSSS.....', '...CCCCTTCCCC...', '..CCCCCTTCCCCC..', '.CCCCCCRRCCCCCC.', '.CCSCCCRRCCCSCC.',
@@ -127,6 +127,7 @@ export function installInicial(C) {
   function fechar(depois) { ov.hidden = true; ov.className = 'ini-ov'; ov.innerHTML = ''; S.open = false; document.body.classList.remove('ini-on'); C.render && C.render(); if (depois) setTimeout(() => C.tutorialAuto && C.tutorialAuto(), 900); }
   C.inicialPreview = () => cena(me() || Object.keys(C.TR())[0] || '', { preview: true });
   C.inicialAberto = () => S.open;
+  C.inicialCfg = () => S.cfg;
   C.inicialPendente = () => {
     const t = me(); if (!t || !C.FBMODE()) return false;
     try { if (localStorage.getItem(doneKey(t)) || localStorage.getItem('dexSemInicial') === '1') return false; } catch (e) { }

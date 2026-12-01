@@ -40,7 +40,7 @@ function showEvo(e){if(!e||e.ts<=seenEvo||Date.now()-e.ts>120000){return}seenEvo
 async function evolve(t,from,to){
  const REG=C.TREG(),T=C.TR();if(!REG[t]||REG[t][from]!==2)return toast('Este treinador não tem esse Pokémon.');
  const nk=nickOf(t,from),lv=lvOf(t,from),hp=(S.hp[t]||{})[from];
- const ainda=C.estEvolve?await C.estEvolve(t,from,to):false;REG[t][from]=ainda?2:1;REG[t][to]=2;T[t].lvs={...(T[t].lvs||{}),[to]:lv};
+ const ev=C.estEvolve?await C.estEvolve(t,from,to):null;REG[t][from]=ev&&ev.ainda?2:1;REG[t][to]=2;if(!(ev&&ev.temAlvo))T[t].lvs={...(T[t].lvs||{}),[to]:lv};
  const eq=[...new Set(C.teamOf(t).map(n=>n===from?to:n))];C.setEQP(t,eq);C.saveCache();C.render();
  try{await C.writeTrainer(t);await C.saveTr(t);await FB.writeOpen('eqp/'+t,eq.length?eq:null);
   if(nk){await FB.writeOpen(`nick/${t}/${to}`,nk);await FB.writeOpen(`nick/${t}/${from}`,null)}
@@ -62,7 +62,7 @@ C.hooks.trainerExtra=(id,edit)=>{
    ${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
  return base+`<div class="xbt"><h3 class="th">Equipe</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
-  ${C.estHTML&&C.estHTML(id,owner)?C.estHTML(id,owner):pc.length?`<p class="sub" style="margin:10px 0 4px">No PC (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}
+  ${pc.length?`<p class="sub" style="margin:10px 0 4px">Fora da equipe (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}${C.estResumo?C.estResumo(id):''}
   ${master?'<p class="note">✨ mostra para quem a espécie evolui. Ela fica marcada em amarelo se ainda não chegou no nível; você decide.</p>':''}
   <h3 class="th">📜 Jornada</h3>${H.length?`<ol class="jlist">${H.map(h=>`<li><span>${ICON[h.k]||'•'}</span> ${esc(h.tx)} <small>${new Date(h.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small></li>`).join('')}</ol>`:'<p class="note">As capturas, insígnias, trocas, evoluções e vitórias aparecem aqui.</p>'}</div>`};
 C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;C.estBind&&C.estBind(root,t);

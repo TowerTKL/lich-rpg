@@ -168,19 +168,20 @@ export function installPerfil(C) {
   /* ---------- mini tutorial ---------- */
   const PASSOS = {
     jogador: [
-      ['.pf-chip', 'Este é você. Toque na foto para ver o seu perfil, trocar a foto, mudar as configurações ou sair.'],
+      ['.pf-chip', 'Este é você, com o seu nível de treinador. Toque na foto para ver o perfil, trocar a foto, ajustar o som e a tela, ou sair.'],
       ['.myteam', 'Esta é a sua equipe. A barra mostra a Vida de cada um. Quem estiver sem Vida fica cinza, e daqui você pede o Centro Pokémon.'],
       ['.screen', 'A tela da Pokédex. Use as setas (ou ▲▼◀▶) para passar os Pokémon. Os que você ainda não viu aparecem como “?”.'],
-      ['.keys', 'Os botões azuis mostram os dados, golpes, fraquezas e evoluções. Em “Treinador” você monta a equipe e vê a mochila.'],
+      ['.keys', 'Os botões azuis mostram os dados, golpes, fraquezas e evoluções. Em “Treinador” você monta a equipe; em “Estoque” ficam todos os seus Pokémon (até 20 com você; o resto fica com o Professor quando o Mestre abrir o Laboratório).'],
       ['.pf-sync', 'Quando o Mestre começar uma batalha, a tela de luta abre sozinha no seu celular. Na sua vez, escolha LUTAR, MOCHILA, POKÉMON ou FUGIR.'],
     ],
     mestre: [
-      ['.pf-chip', 'O seu menu de Mestre: conectar a conta (para salvar e sincronizar), músicas das batalhas, código para os jogadores, configurações e sair.'],
+      ['.pf-chip', 'O seu menu de Mestre: conectar a conta (para salvar e sincronizar), músicas para todos, código para os jogadores, configurações e sair. Deixe a Pokédex aberta durante a sessão: é o seu aparelho que atende os pedidos dos jogadores e escolhe a música.'],
       ['#reg', 'Em “Liberando para”, escolha o grupo ou um treinador e marque o Pokémon como Visto ou Capturado. Em “Treinadores” você cadastra os jogadores com um PIN.'],
-      ['.keys [data-t=mato]', 'Mato: rola um encontro no lugar e lança para os jogadores verem ao vivo.'],
+      ['.keys [data-t=mato]', 'Mato: rola um encontro (d100) no lugar onde o grupo está e lança para os jogadores verem ao vivo.'],
       ['.keys [data-t=cap]', 'Captura: o encontro ao vivo e o painel ⚔️ Batalha (selvagem, treinador ou BOSS, com até 4 jogadores).'],
-      ['.keys [data-t=mapa]', 'Mapa: leve o grupo para outro lugar. Todo mundo vê a viagem e a placa com o nome do lugar.'],
-      ['.keys [data-t=trein]', 'Treinador: insígnias, mochila, Vida, Centro Pokémon, evoluções e shiny de cada jogador.'],
+      ['.keys [data-t=mapa]', 'Mapa: leve o grupo para outro lugar. Todo mundo vê a viagem e a música muda junto.'],
+      ['.keys [data-t=trein]', 'Treinador: nível do treinador, insígnias, mochila, Vida, Centro Pokémon, evoluções e shiny de cada jogador.'],
+      ['.keys [data-t=est]', 'Estoque: todos os Pokémon de cada jogador. Daqui você abre e fecha o Laboratório do Professor (guardar Pokémon sem limite e o altar).'],
     ],
   };
   const tip = mk('div', 'tut'); tip.hidden = true; document.body.appendChild(tip);
