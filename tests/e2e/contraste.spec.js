@@ -38,7 +38,7 @@ for (const esquema of ['light', 'dark']) test(`contraste: tela de batalha, Mestr
   await a.locator('#tlist [data-t]', { hasText: 'Ana' }).click(); await a.fill('#pin', '1234'); await a.click('#tpin button[type=submit]');
   await a.click('.keys [data-t=trein]'); await a.waitForTimeout(600); if (await a.locator('[data-toteam="25"]').count()) await a.locator('[data-toteam="25"]').click();
   await expect.poll(async () => (await a.evaluate(() => JSON.parse(localStorage.__fbmock).pkx.eqp || {}))[id]).toEqual([25]);
-  await m.bringToFront(); await m.click('.keys [data-t=cap]'); await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
+  await m.bringToFront(); await m.click('.keys [data-t=cap]'); await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
   await expect(m.locator('.arena')).toBeVisible(); await m.waitForTimeout(6000);
   const erros = [];
   const t = await m.evaluate(() => JSON.parse(localStorage.__fbmock).pkx.bat.turn);

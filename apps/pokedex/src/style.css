@@ -954,3 +954,45 @@ body{font-variant-ligatures:none}
 .lab-pc{position:absolute;right:8%;top:30%;display:flex;gap:6px}
 .lab-pc i{width:34px;height:52px;background:linear-gradient(#8fa0b5,#5d6d82);border:3px solid #3d4b5c;border-radius:4px;box-shadow:inset 0 10px 0 #9fd0ff,inset 0 14px 0 #3d4b5c}
 .lab-ov .ini-opts{bottom:150px}
+/* ---------- preparar batalha (aba Captura, Mestre) ---------- */
+.arsetup{background:linear-gradient(#1b2b33,#142027);border:3px solid #000;border-radius:12px;box-shadow:inset 0 0 0 2px #ffffff12;padding:12px 14px 14px;color:#e8f0f2}
+.as-head{display:flex;align-items:center;gap:10px;margin:-12px -14px 12px;padding:10px 14px;background:linear-gradient(#e0263a,#b5121f);border-bottom:3px solid #6b0710;border-radius:9px 9px 0 0}
+.as-head .th{margin:0;color:#fff;font:700 19px "Pixelify Sans",Rubik,sans-serif;text-shadow:2px 2px 0 #0006;border:0;padding:0}
+.as-ball{width:24px;height:24px;border-radius:50%;background:linear-gradient(#f2f2f2 0 46%,#222 46% 54%,#fff 54%);box-shadow:inset 0 12px 0 #e3242b,0 0 0 2px #222;position:relative;flex:none}
+.as-ball::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);background:#fff;border:2px solid #222;border-radius:50%}
+.as-sec{margin:0 0 12px}
+.as-sec h4{margin:0 0 6px;font:700 13px Rubik,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9fe0b4}
+.as-sec h4 small{text-transform:none;letter-spacing:0;color:#a9bcc4;font-weight:500;margin-left:6px}
+.arsetup label{color:#dbe6ea}
+.arsetup input:not([type=checkbox]),.arsetup select,.arsetup textarea{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:6px 8px;font:500 14px Rubik,system-ui,sans-serif;color-scheme:dark}
+.arsetup input:focus,.arsetup select:focus,.arsetup textarea:focus{outline:none;border-color:#f3c623}
+.arpart{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.as-tr{display:grid!important;grid-template-columns:auto 54px 1fr;align-items:center;gap:8px;background:#22343c;border:2px solid #3d5a66;border-radius:10px;padding:6px 8px;cursor:pointer;transition:border-color .15s,background .15s}
+.as-tr:has(input:checked){border-color:#f3c623;background:#2b3d33;box-shadow:0 0 0 1px #f3c62355}
+.as-tr input[type=checkbox]{accent-color:#f3c623;width:18px;height:18px}
+.as-mon{width:54px;height:54px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 3px 2px #0007)}
+.as-tr:not(:has(input:checked)) .as-mon{filter:grayscale(1) brightness(.7)}
+.as-tn{display:flex;flex-direction:column;gap:4px;min-width:0}.as-tn b{color:#fff}
+.as-tn select{width:100%;min-width:0}
+.as-kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.as-k{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:6px;cursor:pointer;box-shadow:inset -3px -3px 0 #0003,inset 3px 3px 0 #ffffff40;font-family:Rubik,system-ui,sans-serif}
+.as-k i{font-style:normal;font-size:24px;line-height:32px}.as-k img{width:32px;height:32px;image-rendering:pixelated}
+.as-k b{font:700 15px "Pixelify Sans",Rubik,sans-serif}.as-k small{font-size:11px;opacity:.85}
+.as-k:hover,.as-k:focus-visible{background:#8cc8f7;outline:none}
+.as-k.on{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+.as-k[data-ark=boss].on{background:#8d4be0;color:#fff;border-color:#4b2380}
+.as-foe{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start}
+@media(max-width:560px){.as-foe{grid-template-columns:1fr}}
+.as-prev{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:130px;border-radius:10px;padding:8px;text-align:center;
+  background:radial-gradient(ellipse 60% 18% at 50% 78%,#0005,transparent 70%),linear-gradient(#bfe3ff,#e8f6ff 55%,#9fd27a 56%,#79b85a);border:3px solid #000;color:#1d2330}
+.as-prev img{width:80px;height:80px;image-rendering:pixelated;object-fit:contain;animation:asBob 1.6s ease-in-out infinite}
+.as-prev i{font-style:normal;font-size:34px}.as-prev b{font:700 15px "Pixelify Sans",Rubik,sans-serif}.as-prev small{font-size:12px;color:#33404a}
+.as-prev.boss{background:radial-gradient(circle at 50% 45%,#b06cff66,transparent 60%),linear-gradient(#2a1446,#0a0612);color:#fff}.as-prev.boss small{color:#d9c6ff}
+.as-prev.boss img{width:96px;height:96px;filter:drop-shadow(0 0 10px #b06cff)}
+.as-tteam{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.as-tteam img{width:36px;height:36px;animation:none}
+@keyframes asBob{50%{transform:translateY(-4px)}}
+.as-fields{display:flex;flex-direction:column;gap:6px}.as-fields label{font-size:13px}
+.as-go{width:100%;font:700 19px "Pixelify Sans",Rubik,sans-serif!important;background:linear-gradient(#e0263a,#b5121f)!important;color:#fff!important;border:3px solid #6b0710!important;border-radius:8px!important;padding:12px!important;box-shadow:inset 0 3px 0 #ff6b78,0 4px 0 #6b0710!important;text-shadow:2px 2px 0 #0006;cursor:pointer}
+.as-go:hover,.as-go:focus-visible{filter:brightness(1.1);outline:3px solid #f3c623;outline-offset:2px}
+.arsetup .note{color:#a9bcc4}
+@media(prefers-reduced-motion:reduce){.as-prev img{animation:none}}

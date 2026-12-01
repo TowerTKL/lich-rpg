@@ -75,7 +75,7 @@ test('Pokédex: mesa completa com Mestre e dois jogadores', async ({ browser }) 
   await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '4');
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[ids['Ana']]?.[0]).toBe(4);
   await m.click('.keys [data-t=cap]');
-  await m.selectOption('#ark', 'trein'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
+  await m.click('[data-ark="trein"]'); await m.fill('#arnm', 'Líder Brock'); await m.fill('#artm', 'Geodude 2');
   await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible(); await expect(m.locator('.arena .ar-gm')).toBeVisible();
   await expect(a.locator('.ar-hud.foe')).toContainText('Geodude');
@@ -113,7 +113,7 @@ test('Pokédex: batalha selvagem com Mochila e Poké Bola', async ({ browser }) 
   await a.click('.keys [data-t=trein]'); await a.selectOption('select[data-k="0"]', '25');
   await expect.poll(async () => (await banco(m)).pkx?.eqp?.[id]).toEqual([25]);
   await m.bringToFront(); await m.click('.keys [data-t=cap]');
-  await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
+  await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Rattata'); await m.fill('#arv', '3'); await m.click('#argo');
   await expect(a.locator('.arena')).toBeVisible();
   for (let i = 0; i < 8; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;
@@ -147,7 +147,7 @@ test('Pokédex: grupo de duas jogadoras contra um BOSS', async ({ browser }) => 
   }
   await m.bringToFront(); await m.click('.keys [data-t=cap]');
   await m.check(`[data-pt="${ids.Ana}"]`); await m.check(`[data-pt="${ids.Bia}"]`);
-  await m.selectOption('#ark', 'boss'); await m.fill('#arn', 'Mewtwo'); await m.fill('#arv', '6'); await m.selectOption('#arbx', '2'); await m.selectOption('#arba', '2');
+  await m.click('[data-ark="boss"]'); await m.fill('#arn', 'Mewtwo'); await m.fill('#arv', '6'); await m.selectOption('#arbx', '2'); await m.selectOption('#arba', '2');
   await m.click('#argo');
   for (const p of Object.values(pags)) { await expect(p.locator('.arena')).toBeVisible(); await expect(p.locator('.ar-hud.foe .ar-who')).toHaveText('BOSS'); await expect(p.locator('.ar-ahuds .ar-hud')).toHaveCount(2); }
   const bat0 = (await banco(m)).pkx.bat; expect(bat0.P).toHaveLength(2); expect(bat0.ord.filter(k => k === 'B')).toHaveLength(2);
@@ -192,7 +192,7 @@ test('Pokédex: Pokémon sem Vida, pedido de Centro Pokémon e shiny capturado',
   await expect(a.locator('.myteam .mt-m.ko')).toHaveCount(0);
   await a.click('.cen-close');
   // Pikachu shiny selvagem capturado com Master Ball
-  await m.click('.keys [data-t=cap]'); await m.selectOption('#ark', 'selv'); await m.fill('#arn', 'Pikachu'); await m.fill('#arv', '5'); await m.check('#arsh'); await m.click('#argo');
+  await m.click('.keys [data-t=cap]'); await m.click('[data-ark="selv"]'); await m.fill('#arn', 'Pikachu'); await m.fill('#arv', '5'); await m.check('#arsh'); await m.click('#argo');
   await expect(a.locator('.ar-hud.foe')).toContainText('✦');
   for (let i = 0; i < 6; i++) {
     const bat = (await banco(m)).pkx?.bat; if (!bat || bat.st === 'fim') break;

@@ -364,25 +364,47 @@ export function installArena(C) {
     const TR = C.TR(), ids = Object.keys(TR).filter(id => C.teamOf(id).length).sort((a, b) => TR[a].nome.localeCompare(TR[b].nome)), L = S.live;
     if (S.bat && S.bat.st !== 'fim') return base + `<div class="lvpanel xbt arsetup"><h3 class="th">⚔️ Batalha</h3><p>Batalha em andamento contra <b>${esc(nameB(S.bat))}</b>.</p><button type="button" class="main" id="aropen">Abrir a tela de batalha</button></div>`;
     const liveOk = L && L.st !== 'fuga' && L.st !== 'pego';
-    return base + `<div class="lvpanel xbt arsetup"><h3 class="th">⚔️ Batalha</h3>
-     ${ids.length ? `<p class="sub" style="margin:0 0 6px">Quem luta (até 4 jogadores) e com qual Pokémon começa:</p>
-     <div class="arpart">${ids.map((id, j) => `<label class="arp"><input type="checkbox" data-pt="${id}" ${j === 0 ? 'checked' : ''}><b>${esc(TR[id].nome)}</b><select data-pl="${id}" aria-label="Primeiro Pokémon de ${esc(TR[id].nome)}">${C.teamOf(id).map((n, k) => { const x = C.mon(id, n); return `<option value="${k}" ${x.hp <= 0 ? 'disabled' : ''}>${esc(x.nm)} · Nv ${x.lv} · ${x.hp}/${x.max}</option>`; }).join('')}</select></label>`).join('')}</div>
-     <label for="ark">Adversário</label><select id="ark">${liveOk ? `<option value="live">${esc(byNo(L.n).nm)} selvagem do encontro (Nv ${L.lv})</option>` : ''}<option value="selv">Pokémon selvagem…</option><option value="trein">Treinador do Mestre (até 6 Pokémon)…</option><option value="boss">👑 BOSS…</option></select>
+    const kinds = [...(liveOk ? [['live', '⚡', 'Do encontro', `${esc(byNo(L.n).nm)} Nv ${L.lv}`, img(L.n)]] : []), ['selv', '🌿', 'Selvagem', 'um Pokémon do mato'], ['trein', '🧢', 'Treinador', 'até 6 Pokémon'], ['boss', '👑', 'BOSS', 'em grupo, várias ações']];
+    const k0 = kinds[0][0];
+    return base + `<div class="lvpanel xbt arsetup">
+     <div class="as-head"><span class="as-ball" aria-hidden="true"></span><h3 class="th">Preparar batalha</h3></div>
+     ${ids.length ? `<div class="as-sec"><h4>1 · Quem luta <small>até 4 jogadores</small></h4>
+     <div class="arpart">${ids.map((id, j) => { const team = C.teamOf(id).map(n => C.mon(id, n)); const f = team.findIndex(x => x.hp > 0); return `<label class="arp as-tr"><input type="checkbox" data-pt="${id}" ${j === 0 ? 'checked' : ''}>
+       <img class="as-mon ${team[f] && team[f].sh ? 'shiny' : ''}" data-plimg="${id}" src="${img((team[Math.max(0, f)] || {}).n || 25)}" alt="" style="${team[f] && team[f].sh ? C.shStyle(team[f].n) : ''}">
+       <span class="as-tn"><b>${esc(TR[id].nome)}</b><select data-pl="${id}" aria-label="Primeiro Pokémon de ${esc(TR[id].nome)}">${team.map((x, k) => `<option value="${k}" ${x.hp <= 0 ? 'disabled' : ''}>${esc(x.nm)} · Nv ${x.lv} · ${x.hp}/${x.max}${x.hp <= 0 ? ' (sem Vida)' : ''}</option>`).join('')}</select></span></label>`; }).join('')}</div></div>
+     <div class="as-sec"><h4>2 · Adversário</h4>
+     <input type="hidden" id="ark" value="${k0}">
+     <div class="as-kinds" role="radiogroup" aria-label="Tipo de adversário">${kinds.map(([k, ic, t, sub, im]) => `<button type="button" class="as-k${k === k0 ? ' on' : ''}" data-ark="${k}" role="radio" aria-checked="${k === k0}">${im ? `<img src="${im}" alt="">` : `<i>${ic}</i>`}<b>${t}</b><small>${sub}</small></button>`).join('')}</div>
+     <div class="as-foe"><div class="as-prev" aria-live="polite"></div><div class="as-fields">
      <div id="ar_selv" class="row2"><div><label for="arn">Espécie</label><input id="arn" list="arlist" placeholder="nome ou nº"></div><div><label for="arv">Nível</label><input id="arv" type="number" min="1" max="100" value="10"></div></div>
      <div id="ar_boss"><div class="row2"><div><label for="arbn">Nome do BOSS (opcional)</label><input id="arbn" maxlength="30" placeholder="Ex.: Mewtwo enfurecido"></div><div><label for="arbx">Vida do BOSS</label><select id="arbx"><option value="2">× 2</option><option value="3" selected>× 3</option><option value="4">× 4</option><option value="5">× 5</option></select></div></div>
        <div class="row2"><div><label for="arba">Ações por rodada</label><select id="arba"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div><div><label class="arp"><input type="checkbox" id="arbc" checked> Dá para capturar no fim</label></div></div></div>
      <div id="ar_trein"><label for="arnm">Nome do treinador</label><input id="arnm" maxlength="30" placeholder="Ex.: Líder Brock"><label for="artm">Pokémon do treinador (um por linha ou separados por vírgula)</label><textarea id="artm" rows="3" placeholder="Geodude 12&#10;Onix 14"></textarea></div>
-     <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
      <label class="arp" id="ar_shw"><input type="checkbox" id="arsh"> ✦ Shiny (brilhante, raro)</label>
-     <label for="arter">Terreno</label><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}" ${C.locTerrain && C.locTerrain() === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-     <button type="button" class="main" id="argo">⚔️ Começar a batalha</button>
+     </div></div></div>
+     <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
+     <div class="as-sec"><h4>3 · Terreno</h4><select id="arter">${Object.entries(TERRENOS).map(([k, v]) => `<option value="${k}" ${C.locTerrain && C.locTerrain() === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+     <button type="button" class="main as-go" id="argo">⚔️ Começar a batalha</button>
      <p class="note">A tela de batalha abre para todos. Cada jogador escolhe LUTAR, MOCHILA, POKÉMON ou FUGIR no próprio celular, na ordem da Agilidade, e o seu aparelho rola os dados. Você controla o adversário e escolhe o alvo de cada ataque do BOSS.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
   };
   C.hooks.bindCap = () => {
     prevBC(); const op = $('aropen'); if (op) op.onclick = () => { S.min = false; visible(true); };
     const go = $('argo'); if (!go) return;
-    const kind = () => { const k = $('ark').value; $('ar_shw').hidden = !(k === 'selv' || k === 'boss'); $('ar_selv').hidden = !(k === 'selv' || k === 'boss'); $('ar_boss').hidden = k !== 'boss'; $('ar_trein').hidden = k !== 'trein'; };
+    const prev = () => {
+      const k = $('ark').value, box = document.querySelector('.as-prev'); if (!box) return;
+      const sp = () => { const v = $('arn').value.trim().toLowerCase(), num = parseInt(v, 10); return v ? (C.P.find(x => x.n === num) || C.P.find(x => x.nm.toLowerCase() === v.replace(/^\d+\s*·\s*/, '')) || C.P.find(x => x.nm.toLowerCase().startsWith(v))) : null; };
+      let h = '';
+      if (k === 'live' && S.live) h = `<img src="${img(S.live.n)}" alt=""><b>${esc(byNo(S.live.n).nm)}</b><small>Nv ${S.live.lv}${S.live.sh ? ' · ✦' : ''}</small>`;
+      else if (k === 'trein') { const ls = parseTeam(C.P, $('artm').value); h = ls.length ? `<span class="as-tteam">${ls.slice(0, 6).map(x => `<img src="${img(x.n)}" alt="" title="${esc(byNo(x.n).nm)} Nv ${x.lv}">`).join('')}</span><b>${esc($('arnm').value.trim() || 'Treinador')}</b><small>${ls.length} Pokémon</small>` : '<i>🧢</i><small>Escreva os Pokémon do treinador</small>'; }
+      else { const p = sp(); h = p ? `<img src="${img(p.n)}" alt="" class="${$('arsh').checked ? 'shiny' : ''}" style="${$('arsh').checked ? C.shStyle(p.n) : ''}"><b>${k === 'boss' ? '👑 ' : ''}${esc(p.nm)}</b><small>Nv ${+$('arv').value || 10}${k === 'boss' ? ' · BOSS' : ''}</small>` : `<i>${k === 'boss' ? '👑' : '🌿'}</i><small>Digite a espécie</small>`; }
+      box.innerHTML = h; box.classList.toggle('boss', k === 'boss');
+    };
+    const kind = () => { const k = $('ark').value; $('ar_shw').hidden = !(k === 'selv' || k === 'boss'); $('ar_selv').hidden = !(k === 'selv' || k === 'boss'); $('ar_boss').hidden = k !== 'boss'; $('ar_trein').hidden = k !== 'trein';
+      document.querySelectorAll('[data-ark]').forEach(b => { const on = b.dataset.ark === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); prev(); };
     kind(); $('ark').onchange = kind;
+    document.querySelectorAll('[data-ark]').forEach(b => b.onclick = () => { $('ark').value = b.dataset.ark; SFX.menu && SFX.menu(); kind(); });
+    ['arn', 'arv', 'arnm', 'artm'].forEach(id => { const e = $(id); if (e) e.oninput = prev; }); const shc = $('arsh'); if (shc) shc.onchange = prev;
+    document.querySelectorAll('[data-pl]').forEach(sel => sel.onchange = () => { const t = sel.dataset.pl, x = C.mon(t, C.teamOf(t)[+sel.value]), im = document.querySelector(`[data-plimg="${t}"]`); if (im && x) { im.src = img(x.n); im.className = 'as-mon' + (x.sh ? ' shiny' : ''); im.style.cssText = x.sh ? C.shStyle(x.n) : ''; } });
     document.querySelectorAll('.arpart select').forEach(s => { const f = [...s.options].find(o => !o.disabled); if (f) f.selected = true; });
     go.onclick = () => {
       const chosen = [...document.querySelectorAll('[data-pt]:checked')].map(x => x.dataset.pt).slice(0, 4);

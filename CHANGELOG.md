@@ -1,5 +1,13 @@
 # 📝 Histórico de mudanças
 
+## 01/12/2026: preparar batalha com cara de Pokédex
+
+- A montagem da batalha (aba Captura, Mestre) foi redesenhada:
+  - cartões dos jogadores com o sprite do primeiro Pokémon (os que não lutam ficam cinza);
+  - botões grandes para o adversário: do encontro, Selvagem, Treinador e 👑 BOSS;
+  - prévia do adversário que muda enquanto você digita (o BOSS aparece num fundo sombrio, e o treinador mostra a equipe dele);
+  - terreno e um botão vermelho grande "⚔️ Começar a batalha".
+
 ## 30/11/2026, 22h30: revisão de ponta a ponta
 
 - **Estoque com botão próprio:** "Estoque", ao lado de Treinador (o jogador fica com 4 + 4 botões). Na aba Treinador fica só um resumo, com o botão para abrir.
