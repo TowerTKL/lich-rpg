@@ -1,5 +1,15 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: nível de treinador, missões e prêmios
+
+- **Nível de treinador:** sobe com XP de treinador, que vem das missões. Do nível N para o N+1 são precisos 100 × N; o máximo é 50.
+- **Missões em quatro faixas** (Fácil, Média, Difícil e Lendária), indo da primeira captura até Articuno, Zapdos e Moltres, Mewtwo, Mew e a Pokédex completa:
+  - a Pokédex confere sozinha e mostra o progresso (3/5, 1/4…);
+  - o Mestre cria missões próprias, que valem para todos, e marca quando foram cumpridas.
+- **Prêmios a cada nível** vão direto para a mochila: Poké Bolas variadas (Great, Ultra e Master), Poções, Reviver e dinheiro.
+- **Tela de prêmio:** o jogador vê "Nível 2 de treinador!" com a lista do que ganhou.
+- **Mestre:** ao mudar o nível na aba Treinador, os prêmios dos níveis ganhos também são entregues.
+
 ## 02/12/2026: XP dos Pokémon e evolução clássica
 
 - **XP controlada pelo Mestre:**

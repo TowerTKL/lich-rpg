@@ -415,6 +415,33 @@ test('Pokédex: XP do Mestre, nível novo para o jogador e evolução', async ({
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: missões, nível de treinador e prêmio na mochila', async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await cadastrar(m, 'Ana', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '16'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');   // primeira captura
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await a.click('.keys [data-t=trein]');
+  await expect(a.locator('.mi-facil li.ok')).toContainText('primeiro Pokémon', { timeout: 20000 });   // missão automática
+  await expect(a.locator('.mi .note').first()).toContainText('XP de treinador 50/100');
+  await expect(a.locator('.mi-new')).toHaveCount(0);   // só o Mestre cria missões
+  // o Mestre cria uma missão e marca como feita
+  await m.bringToFront(); await m.click('.keys [data-t=trein]');
+  await m.fill('.mi-new input:first-child', 'Expulsar a Equipe Rocket do Mt. Moon'); await m.locator('.mi-new input[type=number]').fill('150'); await m.click('.mi-new button');
+  await m.locator('li', { hasText: 'Expulsar a Equipe Rocket' }).locator('[data-mok]').click();
+  // 50 + 150 = 200: nível 2, prêmio de 5 Pokébolas e 2 Poções
+  await a.bringToFront(); await expect(a.locator('.tlv-ov')).toContainText('Nível 2 de treinador', { timeout: 20000 });
+  await expect(a.locator('.tlv-ov')).toContainText('Pokébola'); await a.click('.tlv-ov button');
+  await expect(a.locator('.pf-lv')).toHaveText('Nv. 2', { timeout: 15000 });
+  await expect(a.locator('.mybag')).toContainText('Pokébola', { timeout: 15000 });
+  await expect.poll(async () => (await banco(m)).pkx.bag[id].pb, { timeout: 15000 }).toBe(5);
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');

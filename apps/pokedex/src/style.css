@@ -1064,3 +1064,31 @@ body{font-variant-ligatures:none}
 .lvup-box p{margin:0}.lvup-evo{font-size:14px;color:#7a2fd0}
 .evoov .estage{background:radial-gradient(circle at 50% 55%,#2b4a7a,#0d1a30 72%);border-radius:14px;border:3px solid #202020;width:220px;height:220px}
 .evoov .estage img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
+/* ---------- nível de treinador e missões ---------- */
+.mi .th .tnv{margin-left:6px}
+.mi-bar{height:10px;background:#0c1418;border:2px solid #000;border-radius:6px;overflow:hidden;margin:4px 0 2px}
+.mi-bar i{display:block;height:100%;background:linear-gradient(90deg,#f3c623,#ffe27a)}
+.mi-tier{background:#1c2a30;border:2px solid #3d5a66;border-radius:10px;padding:4px 10px;margin:6px 0;color:#e8f0f2}
+.mi-tier summary{cursor:pointer;font:700 15px "Pixelify Sans",Rubik,sans-serif;padding:4px 0}
+.mi-tier summary small{font:600 12px Rubik,sans-serif;color:#a9bcc4;margin-left:6px}
+.mi-facil summary{color:#9fe0b4}.mi-media summary{color:#8fc8ff}.mi-dificil summary{color:#ffb36b}.mi-lendaria summary{color:#d9b8ff}
+.mi-tier ul{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:4px}
+.mi-tier li{display:flex;align-items:center;gap:8px;font-size:14px}
+.mi-tier li span{flex:1}.mi-tier li small{color:#a9bcc4}
+.mi-tier li b{font:700 13px "Pixelify Sans",Rubik,sans-serif;color:#f3c623}
+.mi-tier li.ok{opacity:.6}.mi-tier li.ok span{text-decoration:line-through}
+.mi-tier li button{font:700 12px "Pixelify Sans",Rubik,sans-serif;background:#3ea4e6;color:#04243f;border:2px solid #0d4f86;border-radius:4px;padding:2px 8px;cursor:pointer}
+.mi-tier li .mi-del{background:#2b3d45;color:#fff;border-color:#000}
+.mi-new{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mi-new input,.mi-new select{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:5px 8px;font:500 14px Rubik,sans-serif}
+.mi-new input:first-child{flex:1;min-width:180px}.mi-new input[type=number]{width:80px}
+.mi-new button{font:700 14px "Pixelify Sans",Rubik,sans-serif;background:#f3c623;color:#3a2a00;border:2px solid #8a6a00;border-radius:4px;padding:5px 12px;cursor:pointer}
+.tlv-ov{position:fixed;inset:0;z-index:135;display:grid;place-items:center;background:#000a}
+.tlv-ov[hidden]{display:none}
+.tlv-box{background:#18252b;color:#e8f0f2;border:5px solid #c8162a;border-radius:16px 34px 16px 16px;box-shadow:0 0 0 3px #6b0710,0 24px 60px #000c;padding:18px 24px;text-align:center;min-width:min(340px,92vw);animation:iniIn .5s ease-out}
+.tlv-medal{font-size:56px;animation:tlvSpin 1.2s ease-out}
+@keyframes tlvSpin{from{transform:scale(.2) rotate(-200deg)}to{transform:none}}
+.tlv-box h3{margin:4px 0 8px;font:700 24px "Pixelify Sans",Rubik,sans-serif;color:#f3c623}
+.tlv-box ul{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:4px}
+.tlv-box li b{color:#f3c623}
+.tlv-box button{font:700 17px "Pixelify Sans",Rubik,sans-serif;background:#f3c623;color:#3a2a00;border:2px solid #8a6a00;border-radius:6px;padding:8px 22px;cursor:pointer}
