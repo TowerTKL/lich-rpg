@@ -1022,3 +1022,45 @@ body{font-variant-ligatures:none}
   .mp-tools{flex-direction:row;flex-wrap:wrap}.mp-tools .mp-tool{width:auto}
 }
 @media(max-width:640px){.mpanel{grid-template-columns:1fr;margin:8px 10px}}
+/* ---------- evolução clássica: silhuetas piscando cada vez mais rápido, clarão e a forma nova ---------- */
+.evoov{background:radial-gradient(circle at 50% 42%,#2b3f6e,#05070d 70%)}
+.evoov .ebox{background:#f8f8f0;border:4px solid #3a6fb0;box-shadow:inset 0 0 0 3px #a9c8ec,0 20px 60px #000c;color:#1d2330;min-width:min(380px,92vw)}
+.evoov .estage{width:200px;height:200px}
+.evoov .estage .e1,.evoov .estage .e2{animation:none;opacity:1}
+.evoov .e1{animation:evoA 4.2s steps(1,end) forwards!important}
+.evoov .e2{opacity:0;animation:evoB 4.2s steps(1,end) forwards!important}
+@keyframes evoA{0%{filter:none;opacity:1}10%{filter:brightness(0) invert(1);opacity:1}20%{opacity:0}30%{opacity:1}38%{opacity:0}46%{opacity:1}52%{opacity:0}58%{opacity:1}62%{opacity:0}66%{opacity:1}69%{opacity:0}72%{opacity:1}74%{opacity:0}76%{opacity:1}78%,100%{opacity:0}}
+@keyframes evoB{0%,19%{opacity:0;filter:brightness(0) invert(1)}20%{opacity:1}30%{opacity:0}38%{opacity:1}46%{opacity:0}52%{opacity:1}58%{opacity:0}62%{opacity:1}66%{opacity:0}69%{opacity:1}72%{opacity:0}74%{opacity:1}76%{opacity:0}78%{opacity:1;filter:brightness(0) invert(1)}88%,100%{opacity:1;filter:none}}
+.evoov .eglow{position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,#fff8 0,#9fd0ff55 40%,transparent 70%);animation:evoGlow 1s ease-in-out infinite alternate}
+@keyframes evoGlow{to{transform:scale(1.12);opacity:.6}}
+.evoov .eflash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;animation:evoFlash 4.2s forwards}
+@keyframes evoFlash{0%,76%{opacity:0}80%{opacity:1}92%,100%{opacity:0}}
+.evoov .e0{margin:10px 0 4px;font-size:18px}
+.evoov .ebox .e3{opacity:0;animation:fadein .5s 3.9s forwards}
+.evoov .ebox.calmo .e1{animation:none!important;opacity:0}.evoov .ebox.calmo .e2{animation:none!important;opacity:1}.evoov .ebox.calmo .eflash{display:none}.evoov .ebox.calmo .e3{animation:none;opacity:1}
+/* ---------- XP ---------- */
+.xpbar{display:block;height:5px;margin:3px 0 0;background:#0c1418;border:1px solid #3d5a66;border-radius:3px;overflow:hidden;max-width:160px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#3ea4e6,#8fd3ff)}
+.xptx{display:block;font-size:11px;color:#a9bcc4}
+.xpb{font:700 12px "Pixelify Sans",Rubik,sans-serif;background:#3ea4e6;color:#04243f;border:2px solid #0d4f86;border-radius:4px;padding:2px 6px;cursor:pointer}
+.xp-form{display:inline-flex;gap:4px}.xp-form input{width:64px;background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:4px;padding:2px 4px}
+.xp-form button{font:700 12px "Pixelify Sans",Rubik,sans-serif;background:#f3c623;color:#3a2a00;border:2px solid #8a6a00;border-radius:4px;cursor:pointer}
+.xp-fim{display:flex;flex-direction:column;gap:6px;width:100%;background:#fff;border:3px solid #3a6fb0;border-radius:8px;padding:8px 10px;margin:6px 0;color:#1d2330}
+.xp-fim>b{font:700 15px "Pixelify Sans",Rubik,sans-serif}
+.xp-row{display:grid;grid-template-columns:40px 1fr 80px;align-items:center;gap:8px;font-size:14px}
+.xp-row img{width:40px;height:40px;image-rendering:pixelated}
+.xp-row input{width:80px;border:2px solid #3a6fb0;border-radius:4px;padding:4px;font:600 14px Rubik,sans-serif}
+.xp-fim [data-xpgo]{align-self:flex-end;font:700 15px "Pixelify Sans",Rubik,sans-serif;background:#3ea4e6;color:#04243f;border:2px solid #0d4f86;border-radius:4px;padding:6px 14px;cursor:pointer}
+.evo-avisos{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:125;display:flex;flex-direction:column;gap:8px;width:min(560px,94vw);pointer-events:none}
+.evo-av{pointer-events:auto;display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:8px;background:#18252b;color:#e8f0f2;border:3px solid #f3c623;border-radius:12px;padding:8px 10px;box-shadow:0 10px 30px #000a;font-size:14px}
+.evo-av img{width:44px;height:44px;image-rendering:pixelated}
+.evo-av button{font:700 13px "Pixelify Sans",Rubik,sans-serif;border-radius:4px;padding:6px 10px;cursor:pointer;border:2px solid #8a6a00;background:#f3c623;color:#3a2a00}
+.evo-av [data-no]{background:#2b3d45;color:#fff;border-color:#000}
+@media(max-width:560px){.evo-av{grid-template-columns:44px 1fr}.evo-av button{grid-column:span 1}}
+.lvup-ov{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:126;cursor:pointer}
+.lvup-ov[hidden]{display:none}
+.lvup-box{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;align-items:center;background:#fff;border:4px solid #3a6fb0;border-radius:10px;box-shadow:inset 0 0 0 3px #a9c8ec,0 12px 40px #0009;padding:10px 16px;min-width:min(360px,92vw);color:#1d2330;font:600 17px "Pixelify Sans",Rubik,sans-serif;animation:iniIn .4s ease-out}
+.lvup-box img{grid-row:span 2;width:64px;height:64px;image-rendering:pixelated}
+.lvup-box p{margin:0}.lvup-evo{font-size:14px;color:#7a2fd0}
+.evoov .estage{background:radial-gradient(circle at 50% 55%,#2b4a7a,#0d1a30 72%);border-radius:14px;border:3px solid #202020;width:220px;height:220px}
+.evoov .estage img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}

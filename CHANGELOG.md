@@ -1,5 +1,21 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: XP dos Pokémon e evolução clássica
+
+- **XP controlada pelo Mestre:**
+  - cada Pokémon tem uma barra de XP na aba Treinador;
+  - o Mestre dá XP pelo botão "+XP" de cada Pokémon e, no fim de cada vitória, pelo painel "XP da vitória", que já vem com uma sugestão pela força do adversário;
+  - para subir de nível são precisos nível × 10 de XP, e o Mestre muda esse número em Configurações;
+  - a XP pode subir vários níveis de uma vez e guarda a sobra.
+- **Nível novo:** o jogador vê "Pidgey subiu para o nível 18!" na tela dele.
+- **Evolução no nível certo:**
+  - o Mestre recebe o aviso "pode evoluir", com "Evoluir agora" ou "Agora não";
+  - o jogador vê que o Pokémon pode evoluir e que o Mestre decide quando.
+- **Animação de evolução clássica:**
+  - as silhuetas brancas piscam cada vez mais rápido, vem um clarão e aparece a forma nova;
+  - a música de evolução toca para todos.
+- **Correção:** a evolução às vezes se perdia porque a ficha era recarregada no meio da gravação.
+
 ## 01/12/2026, 14h30: painel do Mestre fora da Pokédex
 
 - **Painel do Mestre à esquerda, fora da Pokédex** (no celular, fica em cima dela). Ele reúne:

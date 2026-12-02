@@ -35,20 +35,28 @@ const ICON={cap:'🔴',ins:'🏅',evo:'✨',tro:'🔁',bat:'⚔️',cen:'🏥',l
 const eo=document.createElement('div');eo.className='evoov';eo.hidden=true;eo.setAttribute('role','dialog');eo.setAttribute('aria-live','polite');document.body.appendChild(eo);
 let seenEvo=0;try{seenEvo=+(sessionStorage.getItem('dexEvoSeen')||0)}catch(e){}
 function showEvo(e){if(!e||e.ts<=seenEvo||Date.now()-e.ts>120000){return}seenEvo=e.ts;try{sessionStorage.setItem('dexEvoSeen',e.ts)}catch(x){}
- const a=byNo(e.from),z=byNo(e.to);eo.innerHTML=`<div class="ebox"><div class="estage"><img class="e1" src="${img(e.from)}" alt=""><img class="e2" src="${img(e.to)}" alt=""></div><p>O que? ${esc(e.nick||a.nm)} está evoluindo!</p><p class="e3">Parabéns! ${esc(e.nick||a.nm)} de ${esc(tname(e.t))} evoluiu para <b>${esc(z.nm)}</b>!</p><button type="button">Fechar</button></div>`;
- eo.hidden=false;SFX.badge&&setTimeout(()=>SFX.badge(),2600);eo.querySelector('button').onclick=()=>{eo.hidden=true};setTimeout(()=>{eo.hidden=true},9000)}
+ const a=byNo(e.from),z=byNo(e.to);const red=document.documentElement.classList.contains('menos-anim')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ eo.innerHTML=`<div class="ebox${red?' calmo':''}"><div class="estage"><span class="eglow"></span><img class="e1" src="${img(e.from)}" alt=""><img class="e2" src="${img(e.to)}" alt=""><span class="eflash"></span></div><p class="e0">O quê? ${esc(e.nick||a.nm)} está evoluindo!</p><p class="e3">Parabéns! ${esc(e.nick||a.nm)} de ${esc(tname(e.t))} evoluiu para <b>${esc(z.nm)}</b>!</p><button type="button">Fechar</button></div>`;
+ eo.hidden=false;SFX.shine&&SFX.shine();SFX.badge&&setTimeout(()=>SFX.badge(),red?600:4600);eo.querySelector('button').onclick=()=>{eo.hidden=true};setTimeout(()=>{eo.hidden=true},13000)}
 async function evolve(t,from,to){
  const REG=C.TREG(),T=C.TR();if(!REG[t]||REG[t][from]!==2)return toast('Este treinador não tem esse Pokémon.');
  const nk=nickOf(t,from),lv=lvOf(t,from),hp=(S.hp[t]||{})[from];
- const ev=C.estEvolve?await C.estEvolve(t,from,to):null;REG[t][from]=ev&&ev.ainda?2:1;REG[t][to]=2;if(!(ev&&ev.temAlvo))T[t].lvs={...(T[t].lvs||{}),[to]:lv};
+ const ev=C.estEvolve?await C.estEvolve(t,from,to):null;
+ /* aplica na ficha ATUAL (ela pode ser recarregada do banco durante cada gravação): repetido antes de cada gravação */
+ const xpf=((T[t]||{}).xp||{})[from];
+ const aplicar=()=>{const R2=C.TREG(),T2=C.TR();if(!R2[t]||!T2[t])return false;R2[t][from]=ev&&ev.ainda?2:1;R2[t][to]=2;
+  if(!(ev&&ev.temAlvo)){T2[t].lvs={...(T2[t].lvs||{}),[to]:lv};if(xpf)T2[t].xp={...(T2[t].xp||{}),[to]:xpf}}
+  if(!(ev&&ev.ainda)&&T2[t].xp&&T2[t].xp[from]){T2[t].xp={...T2[t].xp};delete T2[t].xp[from]}return true};
+ if(!aplicar())return;
  const eq=[...new Set(C.teamOf(t).map(n=>n===from?to:n))];C.setEQP(t,eq);C.saveCache();C.render();
- try{await C.writeTrainer(t);await C.saveTr(t);await FB.writeOpen('eqp/'+t,eq.length?eq:null);
+ try{aplicar();await C.writeTrainer(t);aplicar();await C.saveTr(t);aplicar();await C.writeTrainer(t);await FB.writeOpen('eqp/'+t,eq.length?eq:null);
   if(nk){await FB.writeOpen(`nick/${t}/${to}`,nk);await FB.writeOpen(`nick/${t}/${from}`,null)}
   if(hp!=null){const nm=st(byNo(to),lv).vida,om=st(byNo(from),lv).vida;await FB.write(`hp/${t}/${to}`,Math.max(0,Math.min(nm,+hp+nm-om)));await FB.write(`hp/${t}/${from}`,null)}
-  await FB.write('evo',{t,from,to,nick:nk||'',ts:Date.now()});C.journal(t,'evo',`${nk||byNo(from).nm} evoluiu para ${byNo(to).nm}`)}
+  C.musicaEvento&&C.musicaEvento('evolucao',14000);await FB.write('evo',{t,from,to,nick:nk||'',ts:Date.now()});C.journal(t,'evo',`${nk||byNo(from).nm} evoluiu para ${byNo(to).nm}`)}
  catch(e){toast('Não deu para salvar a evolução. Confira a internet.')}
 }
 
+C.evolve=evolve;
 /* ---------- ficha do treinador: equipe, PC, apelidos, evolução e jornada ---------- */
 const prevTE=C.hooks.trainerExtra,prevBT=C.hooks.bindTrainer,prevCE=C.hooks.capExtra,prevBC=C.hooks.bindCap,prevStart=C.hooks.start;
 C.hooks.trainerExtra=(id,edit)=>{
@@ -57,15 +65,15 @@ C.hooks.trainerExtra=(id,edit)=>{
  const eq=C.teamOf(id),pc=C.capOf(id).filter(n=>!eq.includes(n));
  const row=(n,inTeam)=>{const p=byNo(n),lv=lvOf(id,n),evs=evolutionsOf(p).map(e=>({...e,to:C.P.find(q=>q.nm===e.nm)})).filter(e=>e.to);
   const sh=C.isShiny(id,n);
-  return `<li class="${inTeam&&hpOf(id,n)<=0?'ko':''}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?C.shStyle(n):''}"><span class="pn"><b>${sh?'✦ ':''}${esc(label(id,n))}</b>${nickOf(id,n)?` <small>(${esc(p.nm)})</small>`:''}<small>Nv ${lv}${inTeam?(hpOf(id,n)<=0?' · <b class="sv">✖ Sem Vida</b>':` · ${hpOf(id,n)}/${maxHp(id,n)} de Vida`):''}</small></span>
+  return `<li class="${inTeam&&hpOf(id,n)<=0?'ko':''}"><img src="${img(n)}" alt="" class="${sh?'shiny':''}" style="${sh?C.shStyle(n):''}"><span class="pn"><b>${sh?'✦ ':''}${esc(label(id,n))}</b>${nickOf(id,n)?` <small>(${esc(p.nm)})</small>`:''}<small>Nv ${lv}${inTeam?(hpOf(id,n)<=0?' · <b class="sv">✖ Sem Vida</b>':` · ${hpOf(id,n)}/${maxHp(id,n)} de Vida`):''}</small>${C.xpBar?C.xpBar(id,n):''}</span>
    <span class="pa">${owner||master?`<button type="button" data-nick="${n}" title="Dar apelido">✏️</button>`:''}${owner&&!inTeam&&eq.length<6?`<button type="button" data-toteam="${n}">→ Equipe</button>`:''}${owner&&inTeam?`<button type="button" data-topc="${n}">→ PC</button>`:''}
-   ${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
+   ${master?`<button type="button" class="xpb" data-xp="${n}" title="Dar XP">+XP</button>`:''}${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
  return base+`<div class="xbt"><h3 class="th">Equipe</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
   ${pc.length?`<p class="sub" style="margin:10px 0 4px">Fora da equipe (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}${C.estResumo?C.estResumo(id):''}
   ${master?'<p class="note">✨ mostra para quem a espécie evolui. Ela fica marcada em amarelo se ainda não chegou no nível; você decide.</p>':''}
   <h3 class="th">📜 Jornada</h3>${H.length?`<ol class="jlist">${H.map(h=>`<li><span>${ICON[h.k]||'•'}</span> ${esc(h.tx)} <small>${new Date(h.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small></li>`).join('')}</ol>`:'<p class="note">As capturas, insígnias, trocas, evoluções e vitórias aparecem aqui.</p>'}</div>`};
-C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;C.estBind&&C.estBind(root,t);
+C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;C.estBind&&C.estBind(root,t);C.xpBind&&C.xpBind(root,t);
  root.querySelectorAll('[data-nick]').forEach(b=>b.onclick=()=>{const n=+b.dataset.nick;const li=b.closest('li');const cur=nickOf(t,n);
   li.querySelector('.pn').innerHTML=`<form class="nkf"><input maxlength="20" value="${esc(cur)}" placeholder="${esc(byNo(n).nm)}" aria-label="Apelido"><button>Salvar</button></form>`;const f=li.querySelector('form');f.querySelector('input').focus();
   f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim().slice(0,20);(S.nick[t]=S.nick[t]||{})[n]=v;writeO(`nick/${t}/${n}`,v||null);C.render()}});

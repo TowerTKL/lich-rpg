@@ -20,9 +20,10 @@ export function installEstoque(C) {
   const sprite = (x, cls = '') => `<img src="${img(x.n)}" alt="" class="${cls} ${x.sh ? 'shiny' : ''}" style="${x.sh ? C.shStyle(x.n) : ''}">`;
   const W = (p, v) => FB.write(p, v);
   /* muda nível/shiny da espécie na ficha ATUAL do treinador (a ficha pode ter sido recarregada durante uma gravação) */
-  async function fichaEspecie(t, n, lv, sh) {
+  async function fichaEspecie(t, n, lv, sh, xp) {
     const T = C.TR()[t]; if (!T) return;
     T.lvs = { ...(T.lvs || {}), [n]: lv }; T.sh = { ...(T.sh || {}) }; if (sh) T.sh[n] = 1; else delete T.sh[n];
+    if (xp !== undefined) { T.xp = { ...(T.xp || {}) }; if (xp) T.xp[n] = xp; else delete T.xp[n]; }
     await C.saveTr(t);
   }
 
@@ -40,14 +41,14 @@ export function installEstoque(C) {
         if (v !== 2) continue; const n = +k;
         const a = ativoDe(E, n);
         if (a) {   // a ficha do treinador manda no exemplar em uso (o Mestre muda nível/shiny/evolução por lá)
-          const T = C.TR()[t] || {}, lv = (T.lvs || {})[n] || 5, sh = (T.sh || {})[n] ? 1 : 0;
-          if (a[1].lv !== lv || (a[1].sh ? 1 : 0) !== sh) { E[a[0]] = { ...a[1], lv, sh }; await W(`est/${t}/${a[0]}`, E[a[0]]).catch(() => { }); }
+          const T = C.TR()[t] || {}, lv = (T.lvs || {})[n] || 5, sh = (T.sh || {})[n] ? 1 : 0, xp = (T.xp || {})[n] || 0;
+          if (a[1].lv !== lv || (a[1].sh ? 1 : 0) !== sh || (a[1].xp || 0) !== xp) { E[a[0]] = { ...a[1], lv, sh, xp }; if (!xp) delete E[a[0]].xp; await W(`est/${t}/${a[0]}`, E[a[0]]).catch(() => { }); }
           continue;
         }
         const cand = Object.entries(E).find(([, x]) => x.n === n && x.at !== 'prof');
         if (cand) {   // promove outro exemplar dele
           E[cand[0]] = { ...cand[1], ativo: 1 }; await W(`est/${t}/${cand[0]}`, E[cand[0]]).catch(() => { });
-          await fichaEspecie(t, n, cand[1].lv, cand[1].sh);
+          await fichaEspecie(t, n, cand[1].lv, cand[1].sh, cand[1].xp || 0);
         } else if (!Object.values(E).some(x => x.n === n)) {   // primeira vez: cria o exemplar a partir da ficha
           const T = C.TR()[t] || {}, id = novoId(); E[id] = { n, lv: (T.lvs || {})[n] || 5, sh: (T.sh || {})[n] ? 1 : 0, at: 'eu', ativo: 1, ts: Date.now() };
           await W(`est/${t}/${id}`, E[id]).catch(() => { });
@@ -112,8 +113,9 @@ export function installEstoque(C) {
       case 'ativar': {
         if (!x || x.at === 'prof' || x.ativo) return resp(t, 'Não deu para usar este Pokémon.', 'erro');
         const a = ativoDe(E, x.n), m = C.mon(t, x.n);
-        await fichaEspecie(t, x.n, x.lv, x.sh);   // primeiro a ficha, depois o estoque
-        if (a) { E[a[0]] = { ...a[1], ativo: 0, hp: m.hp < m.max ? m.hp : null }; if (E[a[0]].hp == null) delete E[a[0]].hp; await W(`est/${t}/${a[0]}`, E[a[0]]); }
+        const xa = ((C.TR()[t] || {}).xp || {})[x.n] || 0;   // a XP do que sai de uso, antes de trocar
+        await fichaEspecie(t, x.n, x.lv, x.sh, x.xp || 0);   // primeiro a ficha, depois o estoque
+        if (a) { E[a[0]] = { ...a[1], ativo: 0, xp: xa, hp: m.hp < m.max ? m.hp : null }; if (!xa) delete E[a[0]].xp; if (E[a[0]].hp == null) delete E[a[0]].hp; await W(`est/${t}/${a[0]}`, E[a[0]]); }
         E[c.id] = { ...x, ativo: 1 }; const hp = x.hp; delete E[c.id].hp; await W(`est/${t}/${c.id}`, E[c.id]);
         await W(`hp/${t}/${x.n}`, hp == null ? null : hp).catch(() => { });
         return resp(t, `Agora você usa o ${byNo(x.n).nm} de nível ${x.lv}${x.sh ? ' ✦' : ''}.`, 'ok');
@@ -146,8 +148,8 @@ export function installEstoque(C) {
         if (!e || !x) return resp(t, 'Não deu para usar esta essência.', 'erro');
         if (!mesmaFamilia(C.P, e.n, x.n)) return resp(t, `A essência de ${byNo(e.n).nm} só serve para a mesma espécie.`, 'erro');
         const g = ganhoEssencia(e.lv), de = x.lv, para = Math.min(100, de + g);
-        if (x.ativo) await fichaEspecie(t, x.n, para, x.sh);
-        E[c.id] = { ...x, lv: para }; await W(`est/${t}/${c.id}`, E[c.id]);
+        if (x.ativo) await fichaEspecie(t, x.n, para, x.sh, 0);
+        E[c.id] = { ...x, lv: para }; delete E[c.id].xp; await W(`est/${t}/${c.id}`, E[c.id]);
         delete S.ess[t][c.eid]; await W(`ess/${t}/${c.eid}`, null);
         C.journal && C.journal(t, 'evo', `${byNo(x.n).nm} absorveu uma essência e foi do nível ${de} para o ${para}`);
         return resp(t, para > de ? `${byNo(x.n).nm} absorveu a essência e subiu do nível ${de} para o ${para}!` : `${byNo(x.n).nm} absorveu a essência, mas não sentiu diferença.`, 'essencia');

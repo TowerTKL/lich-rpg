@@ -106,6 +106,7 @@ export function installPerfil(C) {
       <label class="pf-tg"><input type="checkbox" data-c="som" ${SFX.on ? 'checked' : ''}> 🔊 Efeitos sonoros (golpes, Poké Bola, menus)</label>
       <label class="pf-vol">Volume dos efeitos <input type="range" min="0" max="1" step=".05" data-c="svol" value="${SFX.vol}"></label>
       <p class="pf-now">${C.musicaAgora && C.musicaAgora() ? '▶ Tocando: ' + esc(C.musicaAgora()) : ''}</p>
+      ${m && C.xpCfgHTML ? C.xpCfgHTML() : ''}
       ${m && C.inicialCfgHTML ? C.inicialCfgHTML() : ''}
       <h4 class="pf-h">Tela</h4>
       <label class="pf-tg"><input type="checkbox" data-c="anim" ${localStorage.getItem('dexPoucaAnim') === '1' ? 'checked' : ''}> 🐢 Menos animações</label>
@@ -113,6 +114,7 @@ export function installPerfil(C) {
       ${m ? `<h4 class="pf-h">Mesa</h4><div class="pf-row"><button type="button" data-c="trein">👥 Treinadores e senha do Mestre</button></div>` : ''}</div>`);
     o.querySelector('[data-c=som]').onchange = e => SFX.set(e.target.checked);
     if (m && C.inicialCfgBind) C.inicialCfgBind(o);
+    if (m && C.xpCfgBind) C.xpCfgBind(o);
     o.querySelector('[data-c=mon]').onchange = e => C.musicaOn && C.musicaOn(e.target.checked);
     o.querySelector('[data-c=mvol]').oninput = e => C.musicaVol && C.musicaVol(e.target.value);
     o.querySelector('[data-c=svol]').oninput = e => SFX.setVol(e.target.value);

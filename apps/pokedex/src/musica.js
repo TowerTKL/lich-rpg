@@ -152,6 +152,7 @@ export function installMusica(C) {
       low = !!S.share.vida && b.P.some(p => { const x = act(p); return x && x.hp > 0 && x.hp / x.max <= .2; });
     }
     let forc = S.share.forc && S.share.forc.id ? S.share.forc : null;
+    if (S.evt && Date.now() < S.evt.ate) forc = { id: S.evt.k };   // evolução: toca a música dela por alguns segundos
     if (forc && forc.bat && (!b || b.id !== forc.bat)) forc = null;   // a troca feita no ⏭ vale só para aquela luta
     const L = C.curLoc && C.curLoc();
     return { forcada: forc, bat: b, nomeDoBoss, shiny, vidaBaixa: low, sel: S.share.sel || {}, fim: S.fimK && Date.now() < S.fimAte ? S.fimK : null, centro: !!document.querySelector('.cen-ov:not([hidden])'), lugar: L && L.nm };
@@ -200,6 +201,7 @@ export function installMusica(C) {
     setShare('forc', { id: n.id, nm: n.nm, ts: Date.now(), bat: b.id });
     toast('🎵 ' + n.nm);
   };
+  C.musicaEvento = (k, ms) => { S.evt = { k, ate: Date.now() + (ms || 12000) }; tick(); setTimeout(tick, (ms || 12000) + 200); };
   C.musicaToggle = () => { S.cfg.on = !on(); saveCfg(); tick(); if (on()) unlock(); };
   C.musicaVol = v => { if (v == null) return vol(); S.cfg.vol = Math.max(0, Math.min(1, +v)); saveCfg(); try { P && P.setVolume(Math.round(vol() * 100)); } catch (e) { } audio.volume = vol(); };
   C.musicaOn = v => { if (v == null) return on(); S.cfg.on = !!v; saveCfg(); tick(); if (v) unlock(); };

@@ -218,8 +218,8 @@ export function installArena(C) {
     m.className = 'ar-menu';
     if (b.st === 'fim') {
       const tx = { P: b.kind === 'boss' ? 'BOSS derrotado!' : 'Vitória!', B: 'Derrota…', cap: 'Capturado!', fuga: 'Fim da batalha.' }[b.end] || 'Fim da batalha.';
-      m.innerHTML = `<div class="ar-end"><b class="e-${b.end || 'x'}">${tx}</b>${master() ? `${b.end === 'P' ? b.P.filter(p => p.t && act(p).hp > 0).map(p => { const x = act(p); return `<button type="button" data-lvup="${esc(p.t)}">⬆ ${esc(x.nm)} (${esc(p.nm)}) → nível ${x.lv + 1}</button>`; }).join('') : ''}<button type="button" data-close>Fechar a batalha para todos</button>` : '<button type="button" data-hide>Voltar para a Pokédex</button>'}</div>`;
-      m.querySelectorAll('[data-lvup]').forEach(x => x.onclick = () => levelUp(x, x.dataset.lvup));
+      m.innerHTML = `<div class="ar-end"><b class="e-${b.end || 'x'}">${tx}</b>${master() ? `${C.xpFimHTML ? C.xpFimHTML(b, act) : ''}<button type="button" data-close>Fechar a batalha para todos</button>` : '<button type="button" data-hide>Voltar para a Pokédex</button>'}</div>`;
+      C.xpFimBind && C.xpFimBind(m);
       const cl = m.querySelector('[data-close]'); if (cl) cl.onclick = () => { writeM('bat', null); writeM('bcmd', null); };
       const hd = m.querySelector('[data-hide]'); if (hd) hd.onclick = () => q('.ar-x').click();
       return;
@@ -304,17 +304,6 @@ export function installArena(C) {
       resolve(k, { k: c.k || 'mv', mv: c.mv, it: c.it, j: c.j }); return;
     }
   }
-  async function levelUp(btn, t) {
-    const b = S.bat, k = keyOfTrainer(b, t), sd = sideOf(b, k), x = act(sd), tr = C.TR()[t]; if (!tr) return;
-    btn.disabled = true; tr.lvs = { ...(tr.lvs || {}), [x.n]: x.lv + 1 };
-    try {
-      await C.saveTr(t); C.journal && C.journal(t, 'bat', `${x.nm} subiu para o nível ${x.lv + 1}`);
-      const nb = JSON.parse(JSON.stringify(b)); act(sideOf(nb, k)).lv++;
-      nb.log.push({ tx: `${x.nm} subiu para o nível ${x.lv + 1}!`, t: Date.now(), fx: { k: 'lvup' }, h: { B: act(nb.B).hp, P: nb.P.map(p => act(p).hp) }, ia: nb.P.map(p => p.i), ib: nb.B.i });
-      await writeM('bat', nb); SFX.badge && SFX.badge(); C.render();
-    } catch (e) { toast('Não deu para salvar o nível.'); btn.disabled = false; }
-  }
-
   /* ---------- painel do Mestre ---------- */
   function drawGM() {
     const g = q('.ar-gm'), b = S.bat; if (!master() || !b) { g.innerHTML = ''; return; }

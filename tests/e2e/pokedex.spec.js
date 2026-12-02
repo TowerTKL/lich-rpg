@@ -388,6 +388,33 @@ test('Pokédex: estoque cheio, captura repetida, Centro cura os guardados e Mato
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: XP do Mestre, nível novo para o jogador e evolução', async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await cadastrar(m, 'Ana', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '16'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');   // Ana tem um Pidgey (nível 5)
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await a.click('.keys [data-t=trein]');
+  await expect(a.locator('.xptx').first()).toContainText('XP 0/50', { timeout: 15000 });
+  await expect(a.locator('[data-xp]')).toHaveCount(0);   // só o Mestre dá XP
+  await m.bringToFront(); await m.click('.keys [data-t=trein]');
+  await m.locator('li', { hasText: 'Pidgey' }).locator('[data-xp]').click();
+  await m.fill('.xp-form input', '1430'); await m.click('.xp-form button');
+  await expect(m.locator('.evo-av')).toContainText('Pidgeotto', { timeout: 15000 });   // chegou ao 18: o Mestre decide
+  await expect(m.locator('li', { hasText: 'Pidgey' }).locator('small').first()).toContainText('Nv 18');
+  await a.bringToFront(); await expect(a.locator('.lvup-ov')).toContainText('nível 18', { timeout: 15000 });
+  await expect(a.locator('.lvup-ov')).toContainText('pode evoluir');
+  await m.bringToFront(); await m.click('.evo-av [data-ok]');
+  await expect(m.locator('.evoov')).toBeVisible({ timeout: 15000 });
+  await a.bringToFront(); await expect(a.locator('.evoov')).toContainText('Pidgeotto', { timeout: 15000 });
+  await a.click('.evoov button'); await a.click('.keys [data-t=trein]'); await a.waitForTimeout(3000); await expect(a.locator('#out .plist li', { hasText: 'Pidgeotto' })).toContainText('Nv 18', { timeout: 15000 });
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
