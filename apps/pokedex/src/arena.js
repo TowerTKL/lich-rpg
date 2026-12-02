@@ -182,7 +182,7 @@ export function installArena(C) {
     const f = forcedMove(x);
     if (f != null) { const m = C.MV[f]; return `<button type="button" class="mvbtn" data-mv="${f}" style="--tc:${TC[m[1]] || '#888'}"><b>Continuar: ${esc(m[0])}</b><small>${x.car != null ? (x.dig ? 'sai do subsolo e ataca' : 'solta o golpe carregado') : x.lk ? 'não consegue parar' : 'está tomado pela fúria'}</small></button>`; }
     const ok = movesOf(C, x), ter = S.bat ? S.bat.ter : null;
-    return C.knownIdx(spOf(x), x.lv).map(i => { const m = C.MV[i], off = !ok.includes(i), tm = ter ? terrainMods(ter, m[1]) : { dmg: 0, hit: 0 }; return `<button type="button" class="mvbtn" data-mv="${i}" style="--tc:${TC[m[1]] || '#888'}" ${off ? 'disabled title="Bloqueado"' : ''}><b>${esc(m[0])}${off ? ' 🔒' : ''}</b><small>${typeChip(m[1])} ${m[4] ? 'Dano ' + esc(m[4][0] + 'd' + m[4].slice(1)) : 'Efeito'}${tm.dmg || tm.hit ? ` <span class="tbon ${tm.dmg + tm.hit > 0 ? 'up' : 'dn'}">${tm.dmg + tm.hit > 0 ? '▲' : '▼'} terreno</span>` : ''}</small>${m[5] ? `<em>${esc(m[5])}</em>` : ''}</button>`; }).join('') || '<p class="ar-note">Este Pokémon ainda não conhece golpes.</p>';
+    return C.knownIdx(spOf(x), x.lv).map(i => { const m = C.MV[i], off = !ok.includes(i), tm = ter ? terrainMods(ter, m[1]) : { dmg: 0, hit: 0 }; return `<button type="button" class="mvbtn" data-mv="${i}" data-desc="${esc(m[5] || '')}" style="--tc:${TC[m[1]] || '#888'}" ${off ? 'disabled title="Bloqueado"' : ''}><b>${esc(m[0])}${off ? ' 🔒' : ''}</b><small>${typeChip(m[1])} ${m[4] ? 'Dano ' + esc(m[4][0] + 'd' + m[4].slice(1)) : 'Efeito'}${tm.dmg || tm.hit ? ` <span class="tbon ${tm.dmg + tm.hit > 0 ? 'up' : 'dn'}">${tm.dmg + tm.hit > 0 ? '▲' : '▼'} terreno</span>` : ''}</small>${m[5] ? `<em>${esc(m[5])}</em>` : ''}</button>`; }).join('') || '<p class="ar-note">Este Pokémon ainda não conhece golpes.</p>';
   }
   function teamHTML(sd, { forced, rev, attr = 'data-j' } = {}) {
     return `<div class="ar-team">${sd.team.map((x, j) => { const pct = Math.round(x.hp / x.max * 100), off = rev ? x.hp > 0 : x.hp <= 0 || j === sd.i; return `<button type="button" class="tmb ${j === sd.i ? 'cur' : ''}" ${attr}="${j}" ${off ? 'disabled' : ''}><img src="${img(x.n)}" alt=""><span><b>${esc(x.nm)}</b> <small>Nv${x.lv}</small><span class="mbar"><i style="width:${pct}%" class="${pct <= 20 ? 'r' : pct <= 50 ? 'y' : ''}"></i></span><small>${x.hp}/${x.max}${x.hp <= 0 ? ' · desmaiado' : j === sd.i ? ' · em campo' : ''}</small></span></button>`; }).join('')}</div>${forced ? '' : '<button type="button" class="ar-back" data-m="main">Voltar</button>'}`;
@@ -197,6 +197,18 @@ export function installArena(C) {
       <button type="button" class="cmd" data-m="fight">LUTAR</button><button type="button" class="cmd" data-m="bag">MOCHILA</button>
       <button type="button" class="cmd" data-m="team">POKÉMON</button><button type="button" class="cmd" data-k="fuga" ${b.kind === 'selv' ? '' : 'disabled'}>FUGIR</button></div>`;
   const waitHTML = tx => `<div class="ar-wait"><span class="ar-dots"><i></i><i></i><i></i></span>${tx}</div>`;
+  /* menu: a descrição do golpe aparece embaixo; setas do teclado andam pela grade 2×2 */
+  let menuPronto = false;
+  function prepMenu() {
+    const mm = q('.ar-menu'); if (!mm || menuPronto) return; menuPronto = true;
+    const info = e => { const b = e.target.closest && e.target.closest('.mvbtn'), i = mm.querySelector('.ar-mvinfo'); if (b && i) i.textContent = b.dataset.desc || 'Sem efeito extra.'; };
+    mm.addEventListener('mouseover', info); mm.addEventListener('focusin', info);
+    mm.addEventListener('keydown', e => {
+      if (!/^Arrow/.test(e.key)) return;
+      const bs = [...mm.querySelectorAll('.ar-main .cmd, .ar-moves .mvbtn')].filter(b => !b.disabled); const i = bs.indexOf(document.activeElement); if (i < 0) return;
+      const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key]; const n = bs[i + d]; if (n) { e.preventDefault(); n.focus(); }
+    });
+  }
   function over(html) { const o = q('.ar-over'); if (!html) { o.hidden = true; o.innerHTML = ''; return o; } o.hidden = false; o.innerHTML = `<div class="ar-ovbox">${html}</div>`; return o; }
 
   /* quem este aparelho controla agora: o próprio lado do jogador, o lado que o Mestre assumiu, ou o adversário */
@@ -211,11 +223,16 @@ export function installArena(C) {
   }
   function drawMenu() {
     const b = S.bat, m = q('.ar-menu'); if (!b) return;
+    prepMenu();
+    queueMicrotask(() => {
+      const i = m.querySelector('.ar-mvinfo'), f = m.querySelector('.ar-moves .mvbtn:not(:disabled)'); if (i && !i.textContent && f) i.textContent = f.dataset.desc || 'Sem efeito extra.';
+      const c = m.querySelector('.ar-main .cmd:not(:disabled), .ar-moves .mvbtn:not(:disabled)'); if (c && !m.contains(document.activeElement) && matchMedia('(hover: hover)').matches) c.focus({ preventScroll: true });
+    });
     q('.ar-x').textContent = master() ? '⬅ Pokédex' : 'Fechar';
     q('.ar-tag').textContent = master() ? 'Mestre' : myKey() ? (b.P.length > 1 ? 'Seu grupo' : 'Sua batalha') : 'Assistindo';
     q('.ar-gmbtn').hidden = !master();
     over(null);
-    if (playing) { m.innerHTML = ''; m.className = 'ar-menu busy'; return; }
+    if (playing) { m.innerHTML = '<div class="ar-wait"><span class="ar-dots"><i></i><i></i><i></i></span></div>'; m.className = 'ar-menu busy'; return; }
     m.className = 'ar-menu';
     if (b.st === 'fim') {
       const tx = { P: b.kind === 'boss' ? 'BOSS derrotado!' : 'Vitória!', B: 'Derrota…', cap: 'Capturado!', fuga: 'Fim da batalha.' }[b.end] || 'Fim da batalha.';
@@ -235,7 +252,7 @@ export function installArena(C) {
         } else if (S.menu === 'bteam') { m.innerHTML = '<div class="ar-ask">Trocar o Pokémon do adversário</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>${esc(sd.nm)}</h4>${teamHTML(sd, { attr: 'data-bj' })}`); }
         else m.innerHTML = `<div class="ar-ask">Vez de <b>${esc(x.nm)}</b>${b.kind === 'boss' ? ' (BOSS)' : ''}. Escolha o golpe:</div><div class="ar-moves">${movesHTML(x)}</div><div class="ar-gmrow"><button type="button" data-rand>🎲 Golpe e alvo sorteados</button>${b.kind === 'trein' && aliveIdx(b.B).length > 1 ? '<button type="button" data-m="bteam">Trocar Pokémon</button>' : ''}</div>`;
       }
-      else if (S.menu === 'fight') m.innerHTML = `<div class="ar-moves">${movesHTML(x)}</div><button type="button" class="ar-back" data-m="main">Voltar</button>`;
+      else if (S.menu === 'fight') m.innerHTML = `<div class="ar-mvhead"><span>Escolha o golpe</span><button type="button" class="ar-back" data-m="main">◀ Voltar</button></div><div class="ar-moves">${movesHTML(x)}</div><p class="ar-mvinfo" aria-live="polite"></p>`;
       else if (S.menu === 'bag') { m.innerHTML = '<div class="ar-ask">MOCHILA</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>Mochila de ${esc(sd.nm)}</h4>${bagHTML(b, sd.t)}`); }
       else if (S.menu === 'team') { m.innerHTML = '<div class="ar-ask">POKÉMON</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>Equipe de ${esc(sd.nm)}</h4>${teamHTML(sd)}`); }
       else if (S.menu === 'rev') { m.innerHTML = '<div class="ar-ask">Reviver em quem?</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>Usar Reviver em quem?</h4>${teamHTML(sd, { rev: true })}`); }

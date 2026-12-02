@@ -1164,3 +1164,17 @@ body{font-variant-ligatures:none}
 @keyframes insSpin{from{transform:scale(.1) rotate(-540deg);opacity:0}to{transform:none;opacity:1}}
 .ev-box.ins h3{margin:8px 0 0;font:700 26px "Pixelify Sans",Rubik,sans-serif;color:#8a6a00}
 @media(prefers-reduced-motion:reduce){.ins-badge svg{animation:none}.mb-loja{animation:none}}
+/* ---------- menu da luta mais caprichado ---------- */
+.ar-main .cmd{border-radius:6px;border-left:6px solid transparent;transition:background .12s,border-color .12s}
+.ar-main .cmd[data-m=fight]{--c:#e5484d}.ar-main .cmd[data-m=bag]{--c:#e0a800}.ar-main .cmd[data-m=team]{--c:#3ccf5d}.ar-main .cmd[data-k=fuga]{--c:#3e7fd0}
+.ar-main .cmd:hover,.ar-main .cmd:focus-visible,.ar-main .cmd:focus{border-left-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.ar-main .cmd:focus::before{opacity:1}
+.ar-mvhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ar-mvhead span{font-size:15px;font-weight:700;color:#383838}
+.ar-mvhead .ar-back{margin:0;padding:4px 12px}
+.ar-moves .mvbtn{padding:5px 9px;min-height:54px;justify-content:center}
+.ar-moves .mvbtn b{font-size:16px}
+.ar-moves .mvbtn em{display:none}
+.ar-moves .mvbtn:focus{outline:2px solid var(--ink);background:color-mix(in srgb,var(--tc) 16%,#fff)}
+.ar-mvinfo{margin:0;min-height:2.6em;font-size:13px;line-height:1.3;color:#383838;background:#f0f0ea;border-radius:6px;padding:5px 8px}
+.ar-mvinfo:empty{display:none}

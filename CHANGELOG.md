@@ -1,5 +1,11 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: menu da luta mais caprichado
+
+- **LUTAR, MOCHILA, POKÉMON e FUGIR** ganharam cor própria e dá para navegar com as setas do teclado.
+- **Escolha do golpe:** título "Escolha o golpe", botão "◀ Voltar" e a descrição do golpe aparece embaixo ao passar o mouse ou focar.
+- Enquanto o texto da luta passa, a caixa do menu mostra três pontinhos em vez de ficar vazia.
+
 ## 02/12/2026: Poké Mart, itens fora da batalha e Ginásio
 
 - **Eventos no painel do Mestre:** 🧪 Laboratório, 🛒 Poké Mart e 🏟️ Ginásio, todos abertos e fechados num toque.
