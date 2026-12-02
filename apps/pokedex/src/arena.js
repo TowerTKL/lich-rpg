@@ -312,6 +312,7 @@ export function installArena(C) {
       const b = r.bat;
       if (b.st === 'fim') {
         if (b.B.live && ['cap', 'fuga', 'P'].includes(b.end)) writeM('live', null);
+        if (b.rocket && C.rocketFim) C.rocketFim(b);
         if (C.journal && b.pvp && b.B.t && (b.end === 'P' || b.end === 'B')) C.journal(b.B.t, 'bat', b.end === 'B' ? `Venceu ${b.P[0].nm} num duelo` : `Perdeu o duelo para ${b.P[0].nm}`);
         if (C.journal && (b.end === 'P' || b.end === 'B')) for (const p of b.P) if (p.t) C.journal(p.t, 'bat', b.pvp ? (b.end === 'P' ? `Venceu ${b.B.nm} num duelo` : `Perdeu o duelo para ${b.B.nm}`) : b.end === 'P' ? `${b.kind === 'boss' ? 'Derrotou o BOSS' : 'Venceu'} ${nameB(b)}${b.P.length > 1 ? ' em grupo' : ''}` : `Perdeu para ${nameB(b)}`);
       }
@@ -417,7 +418,7 @@ export function installArena(C) {
     b.pvp.pago = 1; onBat(b); writeM('bat', b); toast(`💰 ₽ ${v} para ${C.trainerName(ven)}.`);
   }
   /* evento de ginásio: abre a preparação já com o líder */
-  C.arenaPreset = (nm, tm) => { S.form = { v: { ark: 'trein', arnm: nm, artm: tm }, pt: {}, pl: {} }; const k = document.querySelector('[data-t="cap"]'); if (k) k.click(); else C.render(); };
+  C.arenaPreset = (nm, tm, extra) => { S.form = { v: { ark: 'trein', arnm: nm, artm: tm }, pt: {}, pl: {}, extra: extra || null }; const k = document.querySelector('[data-t="cap"]'); if (k) k.click(); else C.render(); };
   C.hooks.bindCap = () => {
     prevBC(); const op = $('aropen'); if (op) op.onclick = () => { S.min = false; visible(true); };
     const go = $('argo'); if (!go) return;
@@ -446,7 +447,7 @@ export function installArena(C) {
       prev();
       const guarda = () => {
         const v = {}; ['ark', 'arn', 'arv', 'arnm', 'artm', 'arter', 'arsh', 'arbn', 'arbx', 'arba', 'arbc'].forEach(id => { const e = $(id); if (e) v[id] = e.type === 'checkbox' ? e.checked : e.value; });
-        S.form = { v, pt: Object.fromEntries([...document.querySelectorAll('[data-pt]')].map(c => [c.dataset.pt, c.checked])), pl: Object.fromEntries([...document.querySelectorAll('[data-pl]')].map(c => [c.dataset.pl, c.value])) };
+        S.form = { v, pt: Object.fromEntries([...document.querySelectorAll('[data-pt]')].map(c => [c.dataset.pt, c.checked])), pl: Object.fromEntries([...document.querySelectorAll('[data-pl]')].map(c => [c.dataset.pl, c.value])), extra: (S.form && S.form.extra) || null };
       };
       form.addEventListener('input', guarda); form.addEventListener('change', guarda); form.addEventListener('click', () => setTimeout(guarda, 0));
     }
@@ -490,6 +491,8 @@ export function installArena(C) {
         const max = C.st(byNo(n), lv).vida; B = { nm: 'Selvagem', i: 0, wild: true, live, team: [{ n, lv, hp: max, max, nm: byNo(n).nm + ' selvagem', ...(sh ? { sh: 1 } : {}) }] };
       }
       const b = newBattle(C, { kind: k === 'trein' ? 'trein' : k === 'boss' ? 'boss' : 'selv', ter: $('arter').value, P, B });
+      // batalha preparada por um evento (Equipe Rocket): guarda a marca se o Mestre não trocou o adversário
+      const ex = S.form && S.form.extra; if (ex && k === 'trein' && B.nm === (S.form.v || {}).arnm) Object.assign(b, ex);
       S.min = false; S.closed = ''; onBat(b); for (const p of P) writeM('bcmd/' + p.t, null); writeM('bat', b);
     };
   };

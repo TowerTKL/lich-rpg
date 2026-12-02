@@ -21,7 +21,7 @@ const maxHp=(t,n)=>st(byNo(n),lvOf(t,n)).vida;
 const hpOf=(t,n)=>{const v=(S.hp[t]||{})[n];return v==null?maxHp(t,n):Math.max(0,Math.min(maxHp(t,n),+v))};
 /* ficha de batalha de um Pokémon do treinador (usada pela tela de batalha) */
 C.isShiny=(t,n)=>!!(((C.TR()[t]||{}).sh||{})[n]);
-C.mon=(t,n)=>({n,lv:lvOf(t,n),hp:hpOf(t,n),max:maxHp(t,n),nm:label(t,n),...(C.isShiny(t,n)?{sh:1}:{})});
+C.mon=(t,n)=>({n,lv:lvOf(t,n),hp:hpOf(t,n),max:maxHp(t,n),nm:label(t,n),...(C.isShiny(t,n)?{sh:1}:{}),...(C.bsOf&&C.bsOf(t,n)?{bs:C.bsOf(t,n)}:{})});
 C.hooks.monInfo=(t,n)=>C.FBMODE()?C.mon(t,n):null;
 C.trainerName=tname;
 const writeM=(p,v)=>FB.write(p,v).catch(()=>toast(own?'Não deu para salvar. Confira a internet.':'Conecte a conta do Mestre (🔑) primeiro.'));
@@ -70,7 +70,7 @@ C.hooks.trainerExtra=(id,edit)=>{
    ${master?`<button type="button" class="xpb" data-xp="${n}" title="Dar XP">+XP</button>`:''}${master?`<button type="button" class="shb ${sh?'on':''}" data-shiny="${n}" title="${sh?'Tirar o shiny':'Marcar como shiny'}">✦</button>`:''}${master?evs.map(e=>`<button type="button" class="evb ${e.lv&&lv<e.lv?'early':''}" data-evo="${n}" data-to="${e.to.n}" title="${esc(e.how)}">✨ ${esc(e.nm)}${e.lv&&lv<e.lv?` (nv ${e.lv})`:''}</button>`).join(''):''}</span></li>`};
  const H=Object.values(S.hist[id]||{}).sort((a,b)=>b.t-a.t).slice(0,12);
  return base+`<div class="xbt"><h3 class="th">Equipe</h3><ul class="plist">${eq.map(n=>row(n,true)).join('')}</ul>
-  ${pc.length?`<p class="sub" style="margin:10px 0 4px">Fora da equipe (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}${C.estResumo?C.estResumo(id):''}${C.misHTML?C.misHTML(id):''}${C.conqHTML?C.conqHTML(id):''}${C.mosHTML?C.mosHTML():''}
+  ${pc.length?`<p class="sub" style="margin:10px 0 4px">Fora da equipe (${pc.length})</p><ul class="plist pc">${pc.map(n=>row(n,false)).join('')}</ul>`:''}${C.estResumo?C.estResumo(id):''}${C.misHTML?C.misHTML(id):''}${C.rouboHTML?C.rouboHTML(id):''}${C.conqHTML?C.conqHTML(id):''}${C.mosHTML?C.mosHTML():''}
   ${master?'<p class="note">✨ mostra para quem a espécie evolui. Ela fica marcada em amarelo se ainda não chegou no nível; você decide.</p>':''}
   <h3 class="th">📜 Jornada</h3>${H.length?`<ol class="jlist">${H.map(h=>`<li><span>${ICON[h.k]||'•'}</span> ${esc(h.tx)} <small>${new Date(h.t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small></li>`).join('')}</ol>`:'<p class="note">As capturas, insígnias, trocas, evoluções e vitórias aparecem aqui.</p>'}</div>`};
 C.hooks.bindTrainer=t=>{prevBT(t);const root=$('out');if(!root||!C.FBMODE())return;C.estBind&&C.estBind(root,t);C.xpBind&&C.xpBind(root,t);C.misBind&&C.misBind(root,t);C.itemBind&&C.itemBind(root,t);

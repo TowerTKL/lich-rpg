@@ -1,5 +1,13 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: a Equipe Rocket rouba de verdade
+
+- Quando a Equipe Rocket ataca, ela **rouba na hora** um Pokémon do grupo: ele sai da equipe e do estoque do jogador. Você pode sortear o alvo ou escolher. O sorteio prefere quem ainda tem outro Pokémon para lutar.
+- A batalha contra a Rocket já vem montada e marcada:
+  - **o grupo vence:** o Pokémon volta para o dono, em uso, com **+1 em todos os atributos de batalha** (FOR, INT, VIG, AGI, HAB e CD). O bônus fica no Pokémon (aparece como 💪+1 no estoque), vale nas batalhas e acompanha em trocas;
+  - **o grupo perde:** a Rocket vai embora com ele e o treinador fica sem esse Pokémon.
+- Enquanto a Rocket está com o Pokémon, o dono vê o aviso na aba Treinador. No painel, o Mestre pode preparar a batalha de novo ou resolver na mão: venceu ou perdeu, com dois toques para confirmar.
+
 ## 02/12/2026: aventura em Kanto (céu, MOs, jornada, encontros, rival, Rocket, duelos, conquistas, resumo e backup)
 
 O painel do Mestre ganhou três seções novas: 🌍 Mundo, 🧭 Aventura e 📒 Sessão.

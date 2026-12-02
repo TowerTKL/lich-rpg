@@ -102,3 +102,13 @@ describe('resumo da sessão', () => {
   });
 });
 it('nenhuma fala é copiada dos jogos ou do desenho', () => { expect(String(fonte.default)).not.toMatch(/Prepare-se para encrenca|decolando na velocidade da luz/i); });
+
+import { comBonus, ATRS_BONUS } from '../src/regras-batalha.js';
+describe('bônus de status (Pokémon recuperado da Equipe Rocket)', () => {
+  it('+1 em cada atributo de batalha, sem mexer na Vida', () => {
+    const s = { vida: 30, FOR: 3, INT: 2, VIG: 2, AGI: 4, HAB: 1, CD: 11 };
+    expect(comBonus({ ...s }, 1)).toEqual({ vida: 30, FOR: 4, INT: 3, VIG: 3, AGI: 5, HAB: 2, CD: 12 });
+    expect(comBonus({ ...s }, 0)).toEqual(s);
+    expect(ATRS_BONUS).toEqual(['FOR', 'INT', 'VIG', 'AGI', 'HAB', 'CD']);
+  });
+});

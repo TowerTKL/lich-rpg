@@ -25,6 +25,7 @@ async function mestre(ctx) {
   await conectarMestre(m); return m;
 }
 async function capturar(m, id, ns) { await m.selectOption('#tgt', id); for (const n of ns) { await m.fill('#q', String(n)); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]'); } }
+const fechar = async pg => { await pg.waitForTimeout(600); for (const o of ['.tlv-ov:not([hidden]) button', '.cq-ov:not([hidden]) button', '.ev-ov:not([hidden]) [data-x]']) while (await pg.locator(o).count()) await pg.locator(o).first().click(); };
 const mexe = (pg, f, arg) => pg.evaluate(([src, a]) => { const s = JSON.parse(localStorage.__fbmock); new Function('s', 'a', src)(s, a); localStorage.__fbmock = JSON.stringify(s); }, [f, arg]);
 
 test('Aventura: céu no Mato, MOs travando a viagem e mapa da jornada', async ({ browser }) => {
@@ -68,7 +69,7 @@ test('Aventura: céu no Mato, MOs travando a viagem e mapa da jornada', async ({
   expect(ctx.erros).toEqual([]);
 });
 
-test('Aventura: encontro na rota, rival e Equipe Rocket', async ({ browser }) => {
+test('Aventura: encontro na rota e rival', async ({ browser }) => {
   test.setTimeout(240000);
   const ctx = await novoContexto(browser);
   const m = await mestre(ctx);
@@ -98,11 +99,6 @@ test('Aventura: encontro na rota, rival e Equipe Rocket', async ({ browser }) =>
   await expect(m.locator('#artm')).toHaveValue(/Charmander/, { timeout: 15000 });
   await expect.poll(async () => (await banco(m)).pkx.rival, { timeout: 15000 }).toMatchObject({ ini: 4, enc: 1 });
   await a.bringToFront(); await expect(a.locator('.cena.rival')).toBeVisible({ timeout: 15000 }); await a.click('.cena [data-x]');
-  // Equipe Rocket
-  await m.bringToFront(); await m.locator('.mpanel summary', { hasText: 'Equipe Rocket' }).click();
-  await m.selectOption('.mpanel [data-rk]', 'dupla'); await m.click('.mpanel [data-av="rocket"]');
-  await expect(m.locator('#arnm')).toHaveValue('Dupla da Equipe Rocket', { timeout: 15000 });
-  await a.bringToFront(); await expect(a.locator('.cena.rocket')).toContainText('Os olhos deles estão no', { timeout: 15000 });
   expect(ctx.erros).toEqual([]);
 });
 
@@ -173,5 +169,49 @@ test('Aventura: conquistas da Pokédex, resumo da sessão e backup', async ({ br
   fs.writeFileSync(arq + '.x.json', '{"oi":1}');
   await m.setInputFiles('.mpanel [data-ss-file]', arq + '.x.json');
   await expect(m.locator('.mpanel [data-bkinfo]')).toContainText('não é um backup');
+  expect(ctx.erros).toEqual([]);
+});
+
+test('Aventura: a Equipe Rocket rouba, a vitória devolve com +1 e a derrota leva embora', async ({ browser }) => {
+  test.setTimeout(480000);
+  const ctx = await novoContexto(browser);
+  const m = await mestre(ctx);
+  const id = await cadastrar(m, 'Ana', '1234');
+  await capturar(m, id, [25, 19]);
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q');
+  await mexe(a, 's.pkx.eqp = { ...(s.pkx.eqp || {}), [a]: [25, 19] }; s.pkx.trainers[a].lvs = { 25: 80, 19: 4 };', id);
+  await entrarJogador(a, 'Ana', '1234');
+  await m.bringToFront();
+  await expect.poll(async () => Object.values((await banco(m)).pkx.est?.[id] || {}).filter(x => x.n === 19).length, { timeout: 20000 }).toBe(1);
+  // rouba o Rattata da Ana
+  await m.locator('.mpanel summary', { hasText: 'Equipe Rocket' }).click();
+  await m.selectOption('.mpanel [data-rk]', 'recruta'); await m.selectOption('.mpanel [data-rkalvo]', `${id}:19`);
+  await m.click('.mpanel [data-av="rocket"]');
+  await expect.poll(async () => { const s = (await banco(m)).pkx; return [s.roubo?.n, (s.eqp[id] || []).includes(19), Object.values(s.est?.[id] || {}).some(x => x.n === 19)]; }, { timeout: 20000 }).toEqual([19, false, false]);
+  await a.bringToFront(); await expect(a.locator('.cena.rocket')).toContainText('roubou o Rattata de Ana', { timeout: 15000 }); await a.click('.cena [data-x]'); await fechar(a);
+  await a.click('.keys [data-t=trein]'); await expect(a.locator('.rb-tr')).toContainText('Rattata', { timeout: 15000 });
+  // a batalha já vem marcada: a Ana luta com o Pikachu e o Mestre joga pela Rocket
+  await m.bringToFront(); await expect(m.locator('#arnm')).toHaveValue('Recruta da Equipe Rocket', { timeout: 15000 });
+  await m.check(`[data-pt="${id}"]`); await m.click('#argo');
+  await expect.poll(async () => (await banco(m)).pkx.bat?.rocket, { timeout: 15000 }).toBeTruthy();
+  for (let i = 0; i < 160; i++) {
+    const bat = (await banco(m)).pkx.bat; if (!bat || bat.st === 'fim') break;
+    if ((bat.need || []).length) { const r = m.locator('.ar-menu [data-rand], .ar-menu .tm-b:not(:disabled)'); if (await r.count()) await r.first().click(); }
+    else if (bat.turn === 'p0') { await a.bringToFront(); for (const o of ['.tlv-ov:not([hidden]) button', '.ev-ov:not([hidden]) [data-x]']) if (await a.locator(o).count()) await a.locator(o).first().click(); const f = a.locator('.cmd[data-m="fight"]'); if (await f.count()) { await f.click(); const d = a.locator('.ar-moves .mvbtn:not(:disabled)', { hasText: 'Dano' }); await (await d.count() ? d : a.locator('.ar-moves .mvbtn:not(:disabled)')).first().click(); } }
+    else { await m.bringToFront(); const r = m.locator('.ar-menu [data-rand]'); if (await r.count()) await r.click(); }
+    await m.waitForTimeout(1500);
+  }
+  await expect.poll(async () => (await banco(m)).pkx.bat?.end, { timeout: 30000 }).toBe('P');
+  // venceu: o Rattata volta para a equipe, em uso, com +1
+  await expect.poll(async () => { const s = (await banco(m)).pkx; const e = Object.values(s.est?.[id] || {}).find(x => x.n === 19); return [s.roubo || null, (s.eqp[id] || []).includes(19), e && e.bs, e && e.ativo]; }, { timeout: 20000 }).toEqual([null, true, 1, 1]);
+  await a.bringToFront(); await expect(a.locator('.cena.recupera')).toContainText('+1', { timeout: 15000 }); await a.click('.cena [data-x]'); await fechar(a);
+  await a.locator('.ar-x').click().catch(() => { }); await fechar(a); await a.click('.keys [data-t=est]'); await expect(a.locator('.es-bs')).toContainText('+1', { timeout: 15000 });
+  // de novo, e desta vez o Mestre marca a derrota: o Rattata vai embora
+  await m.bringToFront(); await m.click('.ar-x').catch(() => { });
+  await m.selectOption('.mpanel [data-rkalvo]', `${id}:19`); await m.click('.mpanel [data-av="rocket"]');
+  await expect.poll(async () => (await banco(m)).pkx.roubo?.ex?.bs, { timeout: 20000 }).toBe(1);
+  await m.click('.mpanel [data-av="rklose"]'); await m.click('.mpanel [data-av="rklose"]');
+  await expect.poll(async () => { const s = (await banco(m)).pkx; return [s.roubo || null, (s.eqp[id] || []).includes(19), Object.values(s.est?.[id] || {}).some(x => x.n === 19)]; }, { timeout: 20000 }).toEqual([null, false, false]);
+  await a.bringToFront(); await expect(a.locator('.cena.rocket')).toContainText('foi embora com o Rattata', { timeout: 15000 });
   expect(ctx.erros).toEqual([]);
 });

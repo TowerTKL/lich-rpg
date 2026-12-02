@@ -8,7 +8,7 @@ import { SFX } from './sfx.js';
 
 export function installEncontros(C) {
   const { esc, toast, FB, byNo, img } = C;
-  const S = { rival: { nm: 'Rival', ini: 7, enc: 0 }, enc: null, seen: {} };
+  const S = { rival: { nm: 'Rival', ini: 7, enc: 0 }, enc: null, seen: {}, roubo: null };
   const isMestre = () => !C.isP() && C.FBMODE() && C.canEdit();
   const W = (p, v) => FB.write(p, v);
   const NM = () => Object.fromEntries((C.BAGITENS || []).map(([k, nm]) => [k, nm]));
@@ -66,14 +66,65 @@ export function installEncontros(C) {
     toast(`😤 ${r.nm} apareceu (encontro nº ${r.enc}).`);
   }
   /* ---------- Equipe Rocket ---------- */
-  async function rocket(tipo) {
-    const R = ROCKET[tipo] || ROCKET.recruta, tm = rocketEquipe(tipo, nvGrupo());
-    const alvos = ids().flatMap(t => C.teamOf(t).map(n => [t, n])), alvo = alvos[Math.floor(Math.random() * alvos.length)];
-    const linhas = [...R.fala]; if (alvo) linhas.push(`Os olhos ${tipo === 'dupla' ? 'deles' : 'dele'} estão no ${C.mon(alvo[0], alvo[1]).nm} de ${nome(alvo[0])}!`);
-    await cena({ tit: R.nm, ic: '🚀', linhas, cls: 'rocket', ...(alvo ? { n: alvo[1] } : {}) });
-    C.arenaPreset && C.arenaPreset(R.nm, tm);
-    toast('🚀 A Equipe Rocket apareceu!');
+  /* Equipe Rocket: rouba um Pokémon do grupo na hora. Vencer a batalha devolve o Pokémon com +1 em todos os
+     atributos; perder deixa o treinador sem ele. Dados: /pkx/roubo {id, t, n, ex, tipo, nm, tm, ts}. */
+  const nomeMon = (t, ex) => (ex && ex.nk) || byNo(ex.n).nm;
+  async function gravaFicha(t, n, tem) {
+    const R = C.TREG(); if (!R[t]) return;
+    R[t][n] = tem ? 2 : 1; C.saveCache && C.saveCache();
+    await C.writeTrainer(t); await C.saveTr(t);
   }
+  async function rocket(tipo, alvoSel) {
+    if (S.roubo) return toast('A Equipe Rocket ainda está com um Pokémon do grupo. Resolva esse antes.');
+    const R = ROCKET[tipo] || ROCKET.recruta, tm = rocketEquipe(tipo, nvGrupo());
+    const todos = ids().flatMap(t => C.teamOf(t).map(n => [t, n]));
+    const comReserva = todos.filter(([t]) => C.teamOf(t).length > 1);   // de preferência quem ainda tem com quem lutar
+    const alvo = alvoSel ? alvoSel.split(':').map((v, i) => i ? +v : v) : (comReserva.length ? comReserva : todos)[Math.floor(Math.random() * (comReserva.length || todos.length))];
+    if (!alvo || !C.TR()[alvo[0]] || !C.teamOf(alvo[0]).includes(alvo[1])) return toast('Ninguém do grupo tem Pokémon na equipe para a Rocket roubar.');
+    const [t, n] = alvo, nk = C.mon(t, n).nm;
+    // tira tudo de uma vez, antes de qualquer espera, como na troca
+    const r = C.estTirar ? C.estTirar(t, n) : { ex: { n, lv: C.mon(t, n).lv }, aindaTem: false, gravar: async () => { } };
+    const ex = { ...r.ex, nk: nk !== byNo(n).nm ? nk : '' }; if (!ex.nk) delete ex.nk;
+    const eq = C.teamOf(t).filter(m => m !== n); if (!r.aindaTem) C.setEQP(t, eq);
+    const roubo = { id: 'r' + Date.now().toString(36), t, n, ex, tipo, nm: R.nm, tm, ts: Date.now() };
+    S.roubo = roubo;
+    try {
+      await gravaFicha(t, n, r.aindaTem); await r.gravar();
+      if (!r.aindaTem) await FB.writeOpen('eqp/' + t, eq.length ? eq : null);
+      await W('roubo', roubo);
+    } catch (e) { toast('Não deu para salvar o roubo. Confira a internet.'); }
+    C.journal && C.journal(t, 'bat', `A Equipe Rocket roubou ${nomeMon(t, ex)}`);
+    await cena({ tit: R.nm, ic: '🚀', n, ...(ex.sh ? { sh: 1 } : {}), cls: 'rocket', linhas: [...R.fala, `A Equipe Rocket roubou o ${nomeMon(t, ex)} de ${nome(t)}!`, 'Vençam a batalha para recuperá-lo. Se perderem, ele vai embora com eles.'] });
+    C.arenaPreset && C.arenaPreset(R.nm, tm, { rocket: roubo.id });
+    toast(`🚀 A Equipe Rocket roubou o ${nomeMon(t, ex)} de ${nome(t)}!`);
+  }
+  async function rocketDevolve(ganhou) {
+    const r = S.roubo; if (!r) return; S.roubo = null;
+    const { t, n } = r, ex = { ...r.ex, bs: ((r.ex && r.ex.bs) | 0) + (ganhou ? 1 : 0) };
+    await W('roubo', null).catch(() => { });
+    if (!C.TR()[t]) return C.render();
+    if (ganhou) {
+      const p = C.estPor ? C.estPor(t, ex) : { jaTinha: false, gravar: async () => { } };
+      const eq = C.teamOf(t), vaiEq = !p.jaTinha && !eq.includes(n) && eq.length < 6, novaEq = [...eq, n];
+      if (vaiEq) C.setEQP(t, novaEq);
+      // grava a lista montada aqui: durante as esperas a equipe pode ser recarregada do banco sem ele
+      try { await gravaFicha(t, n, true); await p.gravar(); if (vaiEq) { C.setEQP(t, novaEq); await FB.writeOpen('eqp/' + t, novaEq); } } catch (e) { toast('Não deu para devolver. Confira a internet.'); }
+      C.journal && C.journal(t, 'bat', `Recuperou ${nomeMon(t, ex)} da Equipe Rocket (+1 em todos os atributos)`);
+      await cena({ tit: 'Recuperado!', ic: '💪', n, ...(ex.sh ? { sh: 1 } : {}), cls: 'recupera', linhas: [`Vocês venceram a Equipe Rocket e o ${nomeMon(t, ex)} voltou para ${nome(t)}!`, `Ele voltou mais forte: +1 em FOR, INT, VIG, AGI, HAB e CD.`] });
+      toast(`💪 ${nomeMon(t, ex)} voltou para ${nome(t)} com +1 nos atributos.`);
+    } else {
+      C.journal && C.journal(t, 'bat', `A Equipe Rocket levou ${nomeMon(t, ex)} embora`);
+      await cena({ tit: r.nm, ic: '🚀', n, ...(ex.sh ? { sh: 1 } : {}), cls: 'rocket', linhas: [`A Equipe Rocket venceu e foi embora com o ${nomeMon(t, ex)} de ${nome(t)}…`] });
+      toast(`🚀 A Equipe Rocket levou o ${nomeMon(t, ex)}.`);
+    }
+    C.render();
+  }
+  /* a batalha marcada com o roubo terminou (chamado pela tela de batalha no aparelho do Mestre) */
+  C.rocketFim = b => { if (!S.roubo || b.rocket !== S.roubo.id) return; if (b.end === 'P') rocketDevolve(true); else if (b.end === 'B') rocketDevolve(false); };
+  C.rouboHTML = t => {
+    const r = S.roubo; if (!r || r.t !== t) return '';
+    return `<div class="xbt rb-tr"><p>🚀 <b>${esc(nomeMon(t, r.ex))}</b> está com a ${esc(r.nm)}. Vençam a batalha para recuperá-lo, com +1 em todos os atributos!</p></div>`;
+  };
   /* ---------- duelo entre jogadores ---------- */
   async function duelo(root) {
     const a = root.querySelector('[data-dua]').value, b = root.querySelector('[data-dub]').value, ap = Math.max(0, Math.round(+root.querySelector('[data-duap]').value || 0));
@@ -99,9 +150,15 @@ export function installEncontros(C) {
           <label>Inicial<select data-rv="ini">${INICIAIS_RIVAL.map(([n, nm]) => `<option value="${n}" ${+r.ini === n ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></label>
           <p class="mp-note">Próxima equipe: ${esc(rivalEquipe(+r.ini, (r.enc | 0) + 1, nvGrupo()))}</p>
           <button type="button" data-av="rival">😤 O rival aparece!</button>${r.enc ? '<button type="button" class="mp-lnk" data-av="rv0">recomeçar a contagem</button>' : ''}</details>
-        <details class="mp-det"><summary>🚀 Equipe Rocket</summary>
+        <details class="mp-det"><summary>🚀 Equipe Rocket${S.roubo ? ' <small>com um Pokémon do grupo</small>' : ''}</summary>
+          ${S.roubo ? `<p class="mp-note">🚀 ${esc(S.roubo.nm)} está com o <b>${esc(nomeMon(S.roubo.t, S.roubo.ex))}</b> de ${esc(nome(S.roubo.t))}. A batalha resolve sozinha; se precisar, resolva aqui:</p>
+          <button type="button" data-av="rkbat">⚔️ Preparar a batalha de novo</button>
+          <button type="button" data-av="rkwin">✔ O grupo venceu (devolver com +1)</button>
+          <button type="button" data-av="rklose">✘ O grupo perdeu (fica com a Rocket)</button>` : `
           <select data-rk aria-label="Quem aparece">${Object.entries(ROCKET).map(([k, x]) => `<option value="${k}">${esc(x.nm)}</option>`).join('')}</select>
-          <button type="button" data-av="rocket">🚀 A Equipe Rocket ataca!</button></details>
+          <select data-rkalvo aria-label="Qual Pokémon roubar"><option value="">Alvo sorteado</option>${tr.flatMap(t => C.teamOf(t).map(n => `<option value="${t}:${n}">${esc(nome(t))}: ${esc(C.mon(t, n).nm)}</option>`)).join('')}</select>
+          <button type="button" data-av="rocket">🚀 A Equipe Rocket ataca!</button>
+          <p class="mp-note">Ela rouba o Pokémon na hora. Vencendo, ele volta com +1 em todos os atributos; perdendo, vai embora.</p>`}</details>
         ${tr.length >= 2 ? `<details class="mp-det"><summary>🤝 Duelo entre jogadores</summary>
           <label>Desafiante<select data-dua>${tr.map((t, i) => `<option value="${t}" ${i === 0 ? 'selected' : ''}>${esc(nome(t))}</option>`).join('')}</select></label>
           <label>Contra<select data-dub>${tr.map((t, i) => `<option value="${t}" ${i === 1 ? 'selected' : ''}>${esc(nome(t))}</option>`).join('')}</select></label>
@@ -114,7 +171,9 @@ export function installEncontros(C) {
         if (k === 'enc') return sortear();
         if (k === 'rival') { b.disabled = true; await rival(); return; }
         if (k === 'rv0') { S.rival = { ...S.rival, enc: 0 }; await W('rival', S.rival).catch(() => { }); return C.render(); }
-        if (k === 'rocket') { b.disabled = true; await rocket(root.querySelector('[data-rk]').value); return; }
+        if (k === 'rocket') { b.disabled = true; await rocket(root.querySelector('[data-rk]').value, root.querySelector('[data-rkalvo]').value); C.render(); return; }
+        if (k === 'rkbat' && S.roubo) return C.arenaPreset && C.arenaPreset(S.roubo.nm, S.roubo.tm, { rocket: S.roubo.id });
+        if (k === 'rkwin' || k === 'rklose') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent += ' · toque de novo'; return; } b.disabled = true; return rocketDevolve(k === 'rkwin'); }
         if (k === 'duelo') return duelo(root);
       });
       root.querySelectorAll('[data-en]').forEach(b => b.onclick = () => encAcao(b.dataset.en, root));
@@ -148,6 +207,7 @@ export function installEncontros(C) {
     const obj = v => (v && typeof v === 'object' ? v : null);
     FB.stream('rival', v => { const r = obj(v); if (r) S.rival = { nm: String(r.nm || 'Rival').slice(0, 20), ini: INICIAIS_RIVAL.some(x => x[0] === +r.ini) ? +r.ini : 7, enc: Math.max(0, +r.enc | 0) }; }, () => { });
     FB.stream('cena', v => mostrar(obj(v)), () => { });
+    FB.stream('roubo', v => { const r = obj(v); S.roubo = r && r.t && +r.n > 0 && r.ex && +r.ex.n > 0 ? r : null; if (C.tab() === 'trein') C.render(); }, () => { });
     FB.stream('achado', v => achado(obj(v)), () => { });
   };
 }

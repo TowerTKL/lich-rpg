@@ -103,6 +103,23 @@ export function installEstoque(C) {
     return { aindaTem: Object.values(A).some(x => x.n === n), jaTinha, gravar: async () => { for (const [p, v] of w) await W(p, v).catch(() => { }); agendar(); } };
   };
 
+  /* bônus de status do exemplar em uso (vem de recuperar o Pokémon da Equipe Rocket) */
+  C.bsOf = (t, n) => { const a = ativoDe(S.est[t] || {}, n); return a ? (a[1].bs | 0) : 0; };
+  /* Equipe Rocket: tira o exemplar em uso (síncrono, como na troca); devolve { ex, aindaTem, gravar } */
+  C.estTirar = (t, n) => {
+    const A = S.est[t] = S.est[t] || {}, a = ativoDe(A, n), w = [];
+    const T = C.TR()[t] || {}, ex = a ? { ...a[1] } : { n, lv: (T.lvs || {})[n] || 5, sh: (T.sh || {})[n] ? 1 : 0, ...((T.xp || {})[n] ? { xp: T.xp[n] } : {}) };
+    if (a) { delete A[a[0]]; w.push([`est/${t}/${a[0]}`, null]); }
+    delete ex.hp; delete ex.ativo; delete ex.at;
+    return { ex, aindaTem: Object.values(A).some(x => x.n === n), gravar: async () => { for (const [p, v] of w) await W(p, v).catch(() => { }); agendar(); } };
+  };
+  /* devolve um exemplar ao treinador; se ele não tem outro da espécie, passa a ser o exemplar em uso */
+  C.estPor = (t, ex) => {
+    const B = S.est[t] = S.est[t] || {}, jaTinha = Object.values(B).some(x => x.n === ex.n), id = novoId();
+    B[id] = { ...ex, ativo: jaTinha ? 0 : 1, at: !jaTinha || comTreinador(B) < LIMITE ? 'eu' : 'prof', ts: Date.now() }; delete B[id].hp;
+    return { jaTinha, gravar: async () => { await W(`est/${t}/${id}`, B[id]).catch(() => { }); if (!jaTinha) await fichaEspecie(t, ex.n, ex.lv, ex.sh, ex.xp || 0); agendar(); } };
+  };
+
   /* pedidos do jogador (ou o próprio Mestre clicando) */
   let reqAtual = 0;
   async function resp(t, tx, k) { S.res[t] = { tx, k, ts: Date.now(), req: reqAtual }; await W('estres/' + t, S.res[t]).catch(() => { }); }
@@ -190,7 +207,7 @@ export function installEstoque(C) {
         if (lab && x.at === 'prof') bt.push(`<button type="button" data-eg="${id}">Trazer</button>`);
         if (lab && !x.ativo) bt.push(`<label class="es-alt" title="Levar ao altar"><input type="checkbox" data-es="${id}" ${sel ? 'checked' : ''}> 🕯️</label>`);
       }
-      return `<div class="es-c${x.ativo ? ' on' : ''}${sel ? ' sel' : ''}">${sprite(x)}<b>${x.sh ? '✦ ' : ''}${esc(byNo(x.n).nm)}</b><small>Nv ${x.lv}${naEq ? ' · na equipe' : x.ativo ? ' · em uso' : ''}</small><span class="es-b">${bt.join('')}</span></div>`;
+      return `<div class="es-c${x.ativo ? ' on' : ''}${sel ? ' sel' : ''}">${sprite(x)}<b>${x.sh ? '✦ ' : ''}${esc(byNo(x.n).nm)}</b><small>Nv ${x.lv}${x.bs ? ` · <span class="es-bs" title="+${x.bs} em todos os atributos (recuperado da Equipe Rocket)">💪+${x.bs}</span>` : ''}${naEq ? ' · na equipe' : x.ativo ? ' · em uso' : ''}</small><span class="es-b">${bt.join('')}</span></div>`;
     };
     const ess = Object.entries(S.ess[t] || {});
     const selV = validarSacrificio(E, [...S.sel]);

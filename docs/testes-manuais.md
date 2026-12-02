@@ -110,7 +110,8 @@ Coisas que os testes automáticos não conseguem ver: aparência, som, celular d
 - [ ] MOs: viajar para as Ilhas Seafoam sem Surf. O primeiro toque avisa o que falta, o segundo vai mesmo assim. Voar para uma cidade onde o grupo nunca foi também avisa.
 - [ ] Mapa da jornada: depois de 3 viagens, o mapa mostra o caminho tracejado e apaga os lugares não visitados.
 - [ ] Encontro na rota: sortear até sair item, entregar a um jogador e conferir a cena "Você achou" e a mochila.
-- [ ] Rival e Equipe Rocket: o jogador vê a cena, e a preparação da batalha vem com a equipe pronta.
+- [ ] Rival: o jogador vê a cena, e a preparação da batalha vem com a equipe pronta.
+- [ ] Equipe Rocket: o Pokémon escolhido some da equipe e do estoque do jogador. Vencer a batalha devolve com 💪+1 no estoque. Perder (ou "O grupo perdeu" no painel) deixa o jogador sem ele.
 - [ ] Duelo entre jogadores com aposta: cada um joga no próprio celular. No fim, "Pagar a aposta" passa o dinheiro.
 - [ ] Conquistas: ao chegar em 10 espécies capturadas, o jogador vê o Professor com o prêmio, e a medalha aparece na aba Treinador.
 - [ ] Resumo da sessão: "Começar a sessão", jogar um pouco e abrir o resumo. Ele mostra as capturas e as viagens de cada um, e o botão Copiar funciona.

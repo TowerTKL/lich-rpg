@@ -1233,3 +1233,6 @@ body[data-hora=noite][data-clima=chuva] .bgslides,body[data-hora=noite][data-cli
 .rs-wa{align-self:center;font:700 14px Rubik,sans-serif;color:#1a7f3c}
 .ar-ap{margin:4px 0;font:600 14px Rubik,sans-serif}
 .kmap.jornada .kc.nv::before{content:'';position:absolute;inset:20%;border-radius:4px;background:#3a3f46d9}
+.es-bs{color:#b35c00;font-weight:700}
+.rb-tr{border:3px solid #b0303a;background:#fdeaec}.rb-tr p{margin:4px 0;font:600 14px/1.4 Rubik,sans-serif;color:#5a1018}
+.cena.recupera{border-color:#2f7a4f}.cena.recupera .ev-top{background:#2f7a4f}

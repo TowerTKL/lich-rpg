@@ -133,7 +133,10 @@ const grp = k => k === 'B' ? 'B' : 'P';
 export const spOf = x => x.tf || x.n;                       // espécie em uso (Transformação)
 const mods = x => (x.m = x.m || {});
 const typesOf = (C, x) => x.ty || C.byNo(spOf(x)).t;
-const statsOf = (C, x) => C.st(C.byNo(spOf(x)), x.lv);
+/* bônus de status (x.bs): +1 em cada atributo de batalha por vez que o Pokémon foi recuperado da Equipe Rocket */
+export const ATRS_BONUS = ['FOR', 'INT', 'VIG', 'AGI', 'HAB', 'CD'];
+export const comBonus = (s, bs) => { if (bs > 0) for (const k of ATRS_BONUS) s[k] += bs; return s; };
+const statsOf = (C, x) => comBonus(C.st(C.byNo(spOf(x)), x.lv), x.bs | 0);
 /* golpes que este Pokémon pode escolher agora (Transformação usa os da cópia; Desabilitar bloqueia um) */
 export const movesOf = (C, x) => C.knownIdx(spOf(x), x.lv).filter(i => !(x.dis && x.dis.mv === i && x.dis.t > 0));
 /* golpe forçado: carregando, travado (Debater-se) ou Fúria */
@@ -487,7 +490,7 @@ export function parseTeam(P, txt) {
 
 /* um golpe isolado, sem estado (usado só para simulações rápidas) */
 export function attack(C, atk, def, i, rnd = Math.random) {
-  const m = C.MV[i], pa = C.byNo(atk.n), pd = C.byNo(def.n), sp = C.SPEC.includes(m[1]), s = C.st(pa, atk.lv), a = sp ? s.INT : s.FOR, cd = C.st(pd, def.lv).CD;
+  const m = C.MV[i], pa = C.byNo(atk.n), pd = C.byNo(def.n), sp = C.SPEC.includes(m[1]), s = comBonus(C.st(pa, atk.lv), atk.bs | 0), a = sp ? s.INT : s.FOR, cd = comBonus(C.st(pd, def.lv), def.bs | 0).CD;
   const r = d(rnd, 20), who = atk.nm || pa.nm, out = { r, a, tot: r + a, cd, dmg: 0, hit: false, mul: 1, crit: false, txt: '', mv: m[0], ty: m[1] };
   const die = dieOf(m);
   if (!die) { out.txt = `${who} usou ${m[0]}! ${m[5] || ''}`; out.fx = true; return out; }
