@@ -1092,3 +1092,7 @@ body{font-variant-ligatures:none}
 .tlv-box ul{list-style:none;padding:0;margin:8px 0 14px;display:flex;flex-direction:column;gap:4px}
 .tlv-box li b{color:#f3c623}
 .tlv-box button{font:700 17px "Pixelify Sans",Rubik,sans-serif;background:#f3c623;color:#3a2a00;border:2px solid #8a6a00;border-radius:6px;padding:8px 22px;cursor:pointer}
+.as-npcs{display:flex;gap:6px;margin:0 0 8px}
+.as-npcs select{flex:1;min-width:0}
+.as-npcs button{font:700 13px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.as-npcs #ardel{background:#2b3d45;color:#fff;border-color:#000}

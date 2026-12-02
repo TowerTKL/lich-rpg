@@ -1,5 +1,11 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: treinadores salvos
+
+- **Preparar batalha → Treinador:** uma lista "📋 Treinadores salvos" com os 8 Líderes de Ginásio, a Elite 4 e a Equipe Rocket de Kanto, com as equipes dos jogos. Escolheu, o nome e a equipe se preenchem sozinhos.
+- **"💾 Salvar"** guarda os seus treinadores, que aparecem em "Os seus". O ✕ apaga.
+- **Correção:** a preparação da batalha voltava ao início quando chegavam dados novos do banco. Agora ela lembra o que você já escolheu e digitou.
+
 ## 02/12/2026: nível de treinador, missões e prêmios
 
 - **Nível de treinador:** sobe com XP de treinador, que vem das missões. Do nível N para o N+1 são precisos 100 × N; o máximo é 50.

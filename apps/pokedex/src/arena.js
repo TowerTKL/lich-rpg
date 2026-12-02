@@ -4,6 +4,7 @@
 // Todos veem a mesma batalha (/pkx/bat). Cada jogador manda o comando (/pkx/bcmd/<treinador>) e o aparelho
 // do Mestre resolve com as regras de regras-batalha.js. O Mestre tem um painel ao lado.
 import { SFX } from './sfx.js';
+import { TREINADORES_KANTO } from './treinadores.js';
 import { BALLS, POTIONS, STATUS, act, aliveIdx, isOut, newBattle, step, parseTeam, pKeys, sideOf, keyOfTrainer, movesOf, forcedMove, spOf, terrainMods } from './regras-batalha.js';
 
 const TERRENOS = { grama: 'Grama', caverna: 'Caverna', agua: 'Água', ginasio: 'Ginásio', cidade: 'Cidade', noite: 'Noite' };
@@ -368,7 +369,7 @@ export function installArena(C) {
      <div id="ar_selv" class="row2"><div><label for="arn">Espécie</label><input id="arn" list="arlist" placeholder="nome ou nº"></div><div><label for="arv">Nível</label><input id="arv" type="number" min="1" max="100" value="10"></div></div>
      <div id="ar_boss"><div class="row2"><div><label for="arbn">Nome do BOSS (opcional)</label><input id="arbn" maxlength="30" placeholder="Ex.: Mewtwo enfurecido"></div><div><label for="arbx">Vida do BOSS</label><select id="arbx"><option value="2">× 2</option><option value="3" selected>× 3</option><option value="4">× 4</option><option value="5">× 5</option></select></div></div>
        <div class="row2"><div><label for="arba">Ações por rodada</label><select id="arba"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div><div><label class="arp"><input type="checkbox" id="arbc" checked> Dá para capturar no fim</label></div></div></div>
-     <div id="ar_trein"><label for="arnm">Nome do treinador</label><input id="arnm" maxlength="30" placeholder="Ex.: Líder Brock"><label for="artm">Pokémon do treinador (um por linha ou separados por vírgula)</label><textarea id="artm" rows="3" placeholder="Geodude 12&#10;Onix 14"></textarea></div>
+     <div id="ar_trein"><div class="as-npcs"><select id="arnpc" aria-label="Treinadores salvos"><option value="">📋 Treinadores salvos…</option>${TREINADORES_KANTO.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([nm, tm], i) => `<option value="k:${esc(g)}:${i}">${esc(nm)}</option>`).join('')}</optgroup>`).join('')}${Object.keys(S.npcs || {}).length ? `<optgroup label="Os seus">${Object.entries(S.npcs).map(([id, x]) => `<option value="c:${esc(id)}">${esc(x.nm)}</option>`).join('')}</optgroup>` : ''}</select><button type="button" id="arsave" title="Guardar este treinador para usar de novo">💾 Salvar</button><button type="button" id="ardel" hidden title="Apagar este treinador salvo">✕</button></div><label for="arnm">Nome do treinador</label><input id="arnm" maxlength="30" placeholder="Ex.: Líder Brock"><label for="artm">Pokémon do treinador (um por linha ou separados por vírgula)</label><textarea id="artm" rows="3" placeholder="Geodude 12&#10;Onix 14"></textarea></div>
      <label class="arp" id="ar_shw"><input type="checkbox" id="arsh"> ✦ Shiny (brilhante, raro)</label>
      </div></div></div>
      <datalist id="arlist">${C.P.map(p => `<option value="${p.n} · ${esc(p.nm)}">`).join('')}</datalist>
@@ -393,6 +394,34 @@ export function installArena(C) {
     kind(); $('ark').onchange = kind;
     document.querySelectorAll('[data-ark]').forEach(b => b.onclick = () => { $('ark').value = b.dataset.ark; SFX.menu && SFX.menu(); kind(); });
     ['arn', 'arv', 'arnm', 'artm'].forEach(id => { const e = $(id); if (e) e.oninput = prev; }); const shc = $('arsh'); if (shc) shc.onchange = prev;
+    /* a aba se redesenha quando chegam dados novos: a preparação guarda e devolve o que o Mestre já escolheu */
+    const form = document.querySelector('.arsetup');
+    if (form) {
+      const F = S.form || {};
+      for (const [id, v] of Object.entries(F.v || {})) { const e = $(id); if (e && e.type !== 'hidden') { if (e.type === 'checkbox') e.checked = v; else e.value = v; } }
+      if (F.v && F.v.ark && document.querySelector(`[data-ark="${F.v.ark}"]`)) { $('ark').value = F.v.ark; kind(); }
+      for (const [t, on] of Object.entries(F.pt || {})) { const c = document.querySelector(`[data-pt="${t}"]`); if (c) c.checked = on; }
+      for (const [t, v] of Object.entries(F.pl || {})) { const c = document.querySelector(`[data-pl="${t}"]`); if (c) { c.value = v; c.dispatchEvent(new Event('change')); } }
+      prev();
+      const guarda = () => {
+        const v = {}; ['ark', 'arn', 'arv', 'arnm', 'artm', 'arter', 'arsh', 'arbn', 'arbx', 'arba', 'arbc'].forEach(id => { const e = $(id); if (e) v[id] = e.type === 'checkbox' ? e.checked : e.value; });
+        S.form = { v, pt: Object.fromEntries([...document.querySelectorAll('[data-pt]')].map(c => [c.dataset.pt, c.checked])), pl: Object.fromEntries([...document.querySelectorAll('[data-pl]')].map(c => [c.dataset.pl, c.value])) };
+      };
+      form.addEventListener('input', guarda); form.addEventListener('change', guarda); form.addEventListener('click', () => setTimeout(guarda, 0));
+    }
+    const npc = $('arnpc');
+    if (npc) {
+      const pega = v => { if (!v) return null; if (v.startsWith('k:')) { const [, g, i] = v.split(':'); const l = (TREINADORES_KANTO.find(x => x[0] === g) || [, []])[1][+i]; return l ? { nm: l[0], tm: l[1] } : null; } return (S.npcs || {})[v.slice(2)] || null; };
+      npc.onchange = () => { const x = pega(npc.value); $('ardel').hidden = !npc.value.startsWith('c:'); if (!x) return; $('arnm').value = x.nm; $('artm').value = x.tm; prev(); };
+      $('arsave').onclick = async () => {
+        const nm = $('arnm').value.trim(), tm = $('artm').value.trim();
+        if (!nm || !parseTeam(C.P, tm).length) return toast('Escreva o nome e os Pokémon do treinador antes de salvar.');
+        const id = (Object.entries(S.npcs || {}).find(([, x]) => x.nm.toLowerCase() === nm.toLowerCase()) || [Date.now().toString(36)])[0];
+        S.npcs = { ...(S.npcs || {}), [id]: { nm, tm } };
+        try { await writeM('npcs/' + id, { nm, tm }); toast(`💾 ${nm} salvo.`); } catch (e) { toast('Não deu para salvar.'); }
+      };
+      $('ardel').onclick = async () => { const b = $('ardel'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Apagar?'; return; } const id = npc.value.slice(2); delete S.npcs[id]; await writeM('npcs/' + id, null).catch(() => { }); toast('Treinador apagado.'); C.render(); };
+    }
     document.querySelectorAll('[data-pl]').forEach(sel => sel.onchange = () => { const t = sel.dataset.pl, x = C.mon(t, C.teamOf(t)[+sel.value]), im = document.querySelector(`[data-plimg="${t}"]`); if (im && x) { im.src = img(x.n); im.className = 'as-mon' + (x.sh ? ' shiny' : ''); im.style.cssText = x.sh ? C.shStyle(x.n) : ''; } });
     document.querySelectorAll('.arpart select').forEach(s => { const f = [...s.options].find(o => !o.disabled); if (f) f.selected = true; });
     go.onclick = () => {
@@ -425,6 +454,7 @@ export function installArena(C) {
   };
   C.hooks.start = () => {
     prevStart && prevStart(); if (!C.FBMODE()) return;
+    FB.stream('npcs', v => { S.npcs = v && typeof v === 'object' ? v : {}; }, () => { });
     FB.stream('bat', v => { onBat(v && typeof v === 'object' && Array.isArray(v.P) && v.B && v.B.team ? v : null); checkCmd(); if (C.tab() === 'cap' && !document.activeElement?.closest?.('.arsetup')) C.render(); }, () => { });
     FB.stream('bcmd', v => { S.bcmd = v && typeof v === 'object' ? v : {}; checkCmd(); if (S.bat && !playing) drawMenu(); }, () => { });
     FB.stream('live', v => { S.live = v && typeof v === 'object' ? v : null; }, () => { });

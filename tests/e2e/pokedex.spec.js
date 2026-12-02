@@ -442,6 +442,27 @@ test('Pokédex: missões, nível de treinador e prêmio na mochila', async ({ br
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: treinadores salvos na preparação da batalha', async ({ browser }) => {
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await cadastrar(m, 'Ana', '1234');
+  await m.click('.mp-tools [data-t=cap]'); await m.click('[data-ark="trein"]');
+  await m.selectOption('#arnpc', { label: 'Líder Brock (Pewter)' });
+  await expect(m.locator('#arnm')).toHaveValue('Líder Brock (Pewter)');
+  await expect(m.locator('#artm')).toHaveValue('Geodude 12, Onix 14');
+  await expect(m.locator('.as-prev .as-tteam img')).toHaveCount(2);
+  await m.fill('#arnm', 'Caçador do Mt. Moon'); await m.fill('#artm', 'Zubat 10, Geodude 11');
+  await m.click('#arsave');
+  await expect.poll(async () => Object.values((await banco(m)).pkx.npcs || {}).map(x => x.nm)).toContain('Caçador do Mt. Moon');
+  await m.reload(); await m.waitForSelector('#q'); await conectarMestre(m);
+  await m.click('.mp-tools [data-t=cap]'); await m.click('[data-ark="trein"]');
+  await m.selectOption('#arnpc', { label: 'Caçador do Mt. Moon' });
+  await expect(m.locator('#artm')).toHaveValue('Zubat 10, Geodude 11');
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
