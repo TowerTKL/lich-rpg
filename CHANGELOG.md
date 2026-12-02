@@ -1,5 +1,11 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: tabela do Mato editável
+
+- **Mato → "📋 Tabela":** mostra quais Pokémon saem em cada faixa do d100 naquele lugar (1–45, 46–75, 76–92, 93–97, 98–99 e o shiny no 100) e a faixa de nível.
+- **"✏️ Editar a tabela":** você troca os Pokémon e o nível, e a mudança vale para a mesa toda.
+- **"Voltar à original"** restaura a tabela dos jogos.
+
 ## 02/12/2026: treinadores salvos
 
 - **Preparar batalha → Treinador:** uma lista "📋 Treinadores salvos" com os 8 Líderes de Ginásio, a Elite 4 e a Equipe Rocket de Kanto, com as equipes dos jogos. Escolheu, o nome e a equipe se preenchem sozinhos.

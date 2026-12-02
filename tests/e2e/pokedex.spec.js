@@ -463,6 +463,23 @@ test('Pokédex: treinadores salvos na preparação da batalha', async ({ browser
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: o Mestre edita a tabela do Mato de um lugar', async ({ browser }) => {
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await m.click('.mp-tools [data-t=mato]'); await m.selectOption('#rt', '0');
+  await m.click('.mt-tab summary'); await expect(m.locator('.mt-tab table')).toContainText('Pidgey');
+  await m.click('[data-mted]');
+  for (let k = 0; k < 5; k++) await m.fill(`[data-mts="${k}"]`, 'Pikachu');
+  await m.fill('[data-mtlo]', '7'); await m.fill('[data-mthi]', '7'); await m.click('.mt-form button[type=submit]');
+  await expect(m.locator('.mt-tab summary')).toContainText('sua versão');
+  await expect.poll(async () => ((await banco(m)).pkx.mato || {})[0]?.nv).toBe('7–7');
+  await m.click('#rmato'); await expect(m.locator('#omato')).toContainText('Pikachu'); await expect(m.locator('#omato')).toContainText('Nível 7');
+  await m.click('[data-mtrs]'); await expect(m.locator('.mt-tab table')).toContainText('Pidgey');
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');

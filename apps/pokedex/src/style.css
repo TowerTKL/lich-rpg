@@ -1096,3 +1096,14 @@ body{font-variant-ligatures:none}
 .as-npcs select{flex:1;min-width:0}
 .as-npcs button{font:700 13px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .as-npcs #ardel{background:#2b3d45;color:#fff;border-color:#000}
+/* ---------- tabela do Mato editável ---------- */
+.mt-tab{margin:8px 0}
+.mt-tab details{background:#1c2a30;border:2px solid #3d5a66;border-radius:10px;padding:4px 10px;color:#e8f0f2}
+.mt-tab summary{cursor:pointer;font:700 14px "Pixelify Sans",Rubik,sans-serif;padding:4px 0}.mt-tab summary small{color:#9fe0b4;font-family:Rubik,sans-serif}
+.mt-tab table{width:100%;border-collapse:collapse;font-size:13px}.mt-tab td{padding:3px 6px;border-top:1px solid #2b3d45}.mt-tab td:first-child{color:#a9bcc4;white-space:nowrap}
+.mt-tab button,.mt-form button{font:700 13px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:4px 10px;cursor:pointer;margin:2px 6px 6px 0}
+.mt-form{display:flex;flex-direction:column;gap:6px;background:#1c2a30;border:2px solid #f3c623;border-radius:10px;padding:10px;color:#e8f0f2}
+.mt-form label{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px;font-size:13px}
+.mt-form input{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:4px 8px;font:500 14px Rubik,sans-serif}
+.mt-nv{display:flex;gap:10px}.mt-nv label{grid-template-columns:auto 70px}
+.mt-act button[type=submit]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
