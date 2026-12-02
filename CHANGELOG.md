@@ -1,5 +1,10 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: Pokédex no celular e no tablet
+
+- **Tablet em pé (e celular):** a Pokédex vira uma coluna só, maior e centralizada.
+- **Tablet deitado e notebook pequeno:** a Pokédex inteira encolhe para caber na largura e na altura, sem barra de rolagem de lado.
+
 ## 02/12/2026: menu da luta mais caprichado
 
 - **LUTAR, MOCHILA, POKÉMON e FUGIR** ganharam cor própria e dá para navegar com as setas do teclado.

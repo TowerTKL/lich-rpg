@@ -155,14 +155,21 @@ export function installPerfil(C) {
 
   /* ---------- a Pokédex cabe na altura da janela (computador): sem barra de rolagem ---------- */
   const dex = document.querySelector('.dex');
+  const COLUNA = matchMedia('(max-width:700px),(max-width:1024px) and (orientation:portrait)');
   function caber() {
     if (!dex) return;
     dex.style.zoom = '';
-    if (innerWidth < 900 || innerHeight < 480) return;
-    const H = document.documentElement.scrollHeight, h = dex.getBoundingClientRect().height;
-    if (H <= innerHeight + 1) return;
-    const z = Math.max(.62, Math.min(1, (innerHeight - (H - h) - 6) / h));
-    dex.style.zoom = z.toFixed(3);
+    if (COLUNA.matches) return; // no celular e no tablet em pé a Pokédex vira uma coluna só (CSS)
+    // largura: tablet e janelas estreitas encolhem a Pokédex inteira, sem barra de lado
+    const W = document.documentElement.clientWidth, w = Math.max(dex.offsetWidth, dex.scrollWidth) + 30; // + a sobra da tampa direita
+    let z = w > W - 12 ? (W - 12) / w : 1;
+    // altura (computador): cabe na janela sem barra de rolagem
+    if (innerWidth >= 900 && innerHeight >= 480) {
+      dex.style.zoom = z.toFixed(3);
+      const H = document.documentElement.scrollHeight, h = dex.getBoundingClientRect().height;
+      if (H > innerHeight + 1) z = Math.min(z, Math.max(.62, (innerHeight - (H - h) - 6) / h * z));
+    }
+    dex.style.zoom = z < .999 ? z.toFixed(3) : '';
   }
   let ct = null; addEventListener('resize', () => { clearTimeout(ct); ct = setTimeout(caber, 120); });
   C.caber = caber; setTimeout(caber, 300); document.fonts && document.fonts.ready.then(caber);
@@ -219,7 +226,7 @@ export function installPerfil(C) {
     if (role !== lastRole) { lastRole = role; draw(); if (role) setTimeout(() => { if ((!tm || tm.hidden) && !document.body.classList.contains('arena-on') && !document.body.classList.contains('ini-on') && !(C.inicialPendente && C.inicialPendente()) && tip.hidden) tutorial(false); }, 900); }
   };
   C.hooks.afterRender = () => { prevRender && prevRender(); draw(); checkRole(); };
-  setInterval(() => { if (dex && document.documentElement.scrollHeight > innerHeight + 1 && innerWidth >= 900) caber(); }, 2000);
+  setInterval(() => { if (dex && ((document.documentElement.scrollHeight > innerHeight + 1 && innerWidth >= 900) || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) caber(); }, 2000);
   setInterval(checkRole, 1500);
   C.tutorialAuto = () => { if (tip.hidden) tutorial(false); };
   draw();
