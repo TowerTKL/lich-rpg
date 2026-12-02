@@ -216,9 +216,9 @@ export function installArena(C) {
     const mk = myKey(), need = b.need || [];
     if (mk) return (b.turn === mk || need.includes(mk)) ? mk : null;
     if (!master()) return null;
-    if (need.includes('B')) return 'B';
+    if (need.includes('B') && !b.B.t) return 'B';
     if (S.gmFor && (b.turn === S.gmFor || need.includes(S.gmFor))) return S.gmFor;
-    if (!need.length && b.turn === 'B') return 'B';
+    if (!need.length && b.turn === 'B' && !b.B.t) return 'B';
     return null;
   }
   function drawMenu() {
@@ -235,18 +235,21 @@ export function installArena(C) {
     if (playing) { m.innerHTML = '<div class="ar-wait"><span class="ar-dots"><i></i><i></i><i></i></span></div>'; m.className = 'ar-menu busy'; return; }
     m.className = 'ar-menu';
     if (b.st === 'fim') {
-      const tx = { P: b.kind === 'boss' ? 'BOSS derrotado!' : 'Vitória!', B: 'Derrota…', cap: 'Capturado!', fuga: 'Fim da batalha.' }[b.end] || 'Fim da batalha.';
-      m.innerHTML = `<div class="ar-end"><b class="e-${b.end || 'x'}">${tx}</b>${master() ? `${C.xpFimHTML ? C.xpFimHTML(b, act) : ''}<button type="button" data-close>Fechar a batalha para todos</button>` : '<button type="button" data-hide>Voltar para a Pokédex</button>'}</div>`;
+      const ven = b.pvp ? (b.end === 'P' ? b.P[0] : b.end === 'B' ? b.B : null) : null;
+      const tx = b.pvp ? (ven ? `${ven.nm} venceu!` : 'Fim do duelo.') : { P: b.kind === 'boss' ? 'BOSS derrotado!' : 'Vitória!', B: 'Derrota…', cap: 'Capturado!', fuga: 'Fim da batalha.' }[b.end] || 'Fim da batalha.';
+      const aposta = b.pvp && b.pvp.ap && ven ? (b.pvp.pago ? `<p class="ar-ap">💰 Aposta paga: ₽ ${b.pvp.ap} para ${esc(ven.nm)}.</p>` : master() ? `<button type="button" data-aposta>💰 Pagar a aposta (₽ ${b.pvp.ap} para ${esc(ven.nm)})</button>` : `<p class="ar-ap">💰 Aposta: ₽ ${b.pvp.ap} para ${esc(ven.nm)}.</p>`) : '';
+      m.innerHTML = `<div class="ar-end"><b class="e-${b.pvp ? (b.end === 'P' || b.end === 'B' ? 'P' : 'x') : b.end || 'x'}">${esc(tx)}</b>${aposta}${master() ? `${C.xpFimHTML && !b.pvp ? C.xpFimHTML(b, act) : ''}<button type="button" data-close>Fechar a batalha para todos</button>` : '<button type="button" data-hide>Voltar para a Pokédex</button>'}</div>`;
       C.xpFimBind && C.xpFimBind(m);
       const cl = m.querySelector('[data-close]'); if (cl) cl.onclick = () => { writeM('bat', null); writeM('bcmd', null); };
       const hd = m.querySelector('[data-hide]'); if (hd) hd.onclick = () => q('.ar-x').click();
+      const pa = m.querySelector('[data-aposta]'); if (pa) pa.onclick = () => pagarAposta(pa);
       return;
     }
     const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && !/^(centro|inicial|est|loja|item)$/.test(S.bcmd[C.ME()].k) && S.bcmd[C.ME()].ts > (b.lc || 0);
     if (k && !(mk && pend)) {
       const sd = sideOf(b, k), x = act(sd);
       if ((b.need || []).includes(k)) { m.innerHTML = `<div class="ar-ask">${k === 'B' ? esc(sd.nm) + ': próximo Pokémon' : 'Escolha o próximo Pokémon.'}</div>`; over(`<h4>${esc(sd.nm || '')}: quem entra agora?</h4>${teamHTML(sd, { forced: true })}`); }
-      else if (k === 'B') {
+      else if (k === 'B' && !b.B.t) {
         if (S.pendMv != null) {
           m.innerHTML = `<div class="ar-ask">Em quem ${esc(x.nm)} vai usar <b>${esc(C.MV[S.pendMv][0])}</b>?</div><div class="ar-tgts">${b.P.map((p, j) => isOut(p) ? '' : `<button type="button" data-tg="${j}">${esc(act(p).nm)} <small>${esc(p.nm)}</small></button>`).join('')}<button type="button" data-tg="r">🎲 Sorteio</button><button type="button" class="ar-back" data-m="main">Voltar</button></div>`;
         } else if (S.menu === 'bteam') { m.innerHTML = '<div class="ar-ask">Trocar o Pokémon do adversário</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>${esc(sd.nm)}</h4>${teamHTML(sd, { attr: 'data-bj' })}`); }
@@ -257,11 +260,11 @@ export function installArena(C) {
       else if (S.menu === 'team') { m.innerHTML = '<div class="ar-ask">POKÉMON</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>Equipe de ${esc(sd.nm)}</h4>${teamHTML(sd)}`); }
       else if (S.menu === 'rev') { m.innerHTML = '<div class="ar-ask">Reviver em quem?</div><button type="button" class="ar-back" data-m="main">Voltar</button>'; over(`<h4>Usar Reviver em quem?</h4>${teamHTML(sd, { rev: true })}`); }
       else m.innerHTML = mainHTML(x, b);
-      if (master() && k !== 'B') m.insertAdjacentHTML('beforeend', '<button type="button" class="ar-link" data-gmfor="">Deixar o jogador escolher</button>');
+      if (master() && (k !== 'B' || b.B.t)) m.insertAdjacentHTML('beforeend', '<button type="button" class="ar-link" data-gmfor="">Deixar o jogador escolher</button>');
     } else if (mk && pend) m.innerHTML = waitHTML('Comando enviado. O Mestre está resolvendo…');
     else {
       const ks = (b.need || []).length ? b.need : [b.turn], who = ks.map(z => z === 'B' ? act(b.B).nm : sideOf(b, z).nm).join(', ');
-      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && !/^(centro|inicial|est|loja|item)$/.test(S.bcmd[sideOf(b, z).t].k)) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
+      if (master()) m.innerHTML = waitHTML(ks.some(z => sideOf(b, z).t && S.bcmd[sideOf(b, z).t] && !/^(centro|inicial|est|loja|item)$/.test(S.bcmd[sideOf(b, z).t].k)) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B' || b.B.t).map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
       else m.innerHTML = waitHTML(`Vez de ${esc(who)}…`);
     }
     bindMenu(k);
@@ -309,13 +312,14 @@ export function installArena(C) {
       const b = r.bat;
       if (b.st === 'fim') {
         if (b.B.live && ['cap', 'fuga', 'P'].includes(b.end)) writeM('live', null);
-        if (C.journal && (b.end === 'P' || b.end === 'B')) for (const p of b.P) if (p.t) C.journal(p.t, 'bat', b.end === 'P' ? `${b.kind === 'boss' ? 'Derrotou o BOSS' : 'Venceu'} ${nameB(b)}${b.P.length > 1 ? ' em grupo' : ''}` : `Perdeu para ${nameB(b)}`);
+        if (C.journal && b.pvp && b.B.t && (b.end === 'P' || b.end === 'B')) C.journal(b.B.t, 'bat', b.end === 'B' ? `Venceu ${b.P[0].nm} num duelo` : `Perdeu o duelo para ${b.P[0].nm}`);
+        if (C.journal && (b.end === 'P' || b.end === 'B')) for (const p of b.P) if (p.t) C.journal(p.t, 'bat', b.pvp ? (b.end === 'P' ? `Venceu ${b.B.nm} num duelo` : `Perdeu o duelo para ${b.B.nm}`) : b.end === 'P' ? `${b.kind === 'boss' ? 'Derrotou o BOSS' : 'Venceu'} ${nameB(b)}${b.P.length > 1 ? ' em grupo' : ''}` : `Perdeu para ${nameB(b)}`);
       }
     } finally { busy = false; setTimeout(checkCmd, 50); }
   }
   function checkCmd() {
     const b = S.bat; if (!master() || !b || b.st === 'fim' || busy) return;
-    for (const k of pKeys(b)) {
+    for (const k of [...pKeys(b), ...(b.B.t ? ['B'] : [])]) {
       const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || /^(centro|inicial|est|loja|item)$/.test(c.k) || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
       const ok = b.turn === k || ((b.need || []).includes(k) && c.k === 'troca'); if (!ok) continue;
       S.lastCmd[sd.t] = c.ts; writeM('bcmd/' + sd.t, null);
@@ -394,6 +398,24 @@ export function installArena(C) {
      <button type="button" class="main as-go" id="argo">⚔️ Começar a batalha</button>
      <p class="note">A tela de batalha abre para todos. Cada jogador escolhe LUTAR, MOCHILA, POKÉMON ou FUGIR no próprio celular, na ordem da Agilidade, e o seu aparelho rola os dados. Você controla o adversário e escolhe o alvo de cada ataque do BOSS.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
   };
+  /* duelo entre dois jogadores: o desafiante fica embaixo, o desafiado em cima e cada um comanda o seu lado */
+  C.duelo = (ta, tb, ap) => {
+    const lado = t => { const team = C.teamOf(t).map(n => C.mon(t, n)), i = team.findIndex(x => x.hp > 0); return { t, nm: C.trainerName(t), i: Math.max(0, i), team }; };
+    const A = lado(ta), Bs = lado(tb); if (!A.team[A.i] || A.team[A.i].hp <= 0 || !Bs.team[Bs.i] || Bs.team[Bs.i].hp <= 0) return toast('Os dois precisam de um Pokémon que possa lutar.');
+    const b = newBattle(C, { kind: 'trein', ter: (C.locTerrain && C.locTerrain()) || 'grama', P: [A], B: { ...Bs, wild: false } });
+    b.pvp = { ap: Math.max(0, ap | 0) };
+    S.min = false; S.closed = ''; onBat(b); writeM('bcmd/' + ta, null); writeM('bcmd/' + tb, null); writeM('bat', b);
+  };
+  async function pagarAposta(btn) {
+    const b = S.bat; if (!b || !b.pvp || b.pvp.pago || !C.bagOf) return;
+    const ven = b.end === 'P' ? b.P[0].t : b.end === 'B' ? b.B.t : null, per = ven === b.P[0].t ? b.B.t : b.P[0].t; if (!ven || !per) return;
+    btn.disabled = true;
+    const bp = { ...C.bagOf(per) }, v = Math.min(b.pvp.ap, bp.money || 0), bv = { ...C.bagOf(ven) };
+    bp.money = (bp.money || 0) - v; bv.money = (bv.money || 0) + v;
+    try { await C.setBag(per, bp); await C.setBag(ven, bv); } catch (e) { btn.disabled = false; return toast('Não deu para pagar a aposta.'); }
+    C.journal && C.journal(ven, 'bat', `Ganhou ₽ ${v} na aposta do duelo`); C.journal && C.journal(per, 'bat', `Pagou ₽ ${v} da aposta do duelo`);
+    b.pvp.pago = 1; onBat(b); writeM('bat', b); toast(`💰 ₽ ${v} para ${C.trainerName(ven)}.`);
+  }
   /* evento de ginásio: abre a preparação já com o líder */
   C.arenaPreset = (nm, tm) => { S.form = { v: { ark: 'trein', arnm: nm, artm: tm }, pt: {}, pl: {} }; const k = document.querySelector('[data-t="cap"]'); if (k) k.click(); else C.render(); };
   C.hooks.bindCap = () => {

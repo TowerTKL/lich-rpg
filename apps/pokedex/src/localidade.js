@@ -33,10 +33,10 @@ export function installLocal(C) {
   const reg = document.createElement('span'); reg.className = 'scr-reg'; reg.setAttribute('aria-live', 'polite');
   const scr = document.querySelector('.screen'); if (scr) scr.appendChild(reg);
   function drawChip() {
-    const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) { chip.innerHTML = `<small>📍 Kanto</small><b>${esc(L.kind === 'cidade' ? cityName(L.nm) : L.nm)}</b>`; chip.title = 'Onde o grupo está (o Mestre muda). Toque para ver o mapa.'; chip.setAttribute('aria-label', 'O grupo está em ' + (L.kind === 'cidade' ? cityName(L.nm) : L.nm)); }
+    const L = S.loc; chip.hidden = !C.FBMODE() || !L; if (L) { chip.innerHTML = `<small>📍 Kanto${C.ceuTag ? C.ceuTag() : ''}</small><b>${esc(L.kind === 'cidade' ? cityName(L.nm) : L.nm)}</b>`; chip.title = 'Onde o grupo está (o Mestre muda). Toque para ver o mapa.'; chip.setAttribute('aria-label', 'O grupo está em ' + (L.kind === 'cidade' ? cityName(L.nm) : L.nm)); }
     reg.innerHTML = '<b>Kanto</b>'; reg.title = 'Região de Kanto';
   }
-  drawChip();
+  drawChip(); C.locChip = drawChip;
 
   /* ---------- marcador "vocês estão aqui" no mapa ---------- */
   C.hooks.mapHere = () => { const L = S.loc, p = L && find(L.nm); if (!p) return ''; return `<span class="khere" style="left:${p.q[0]}%;top:${p.q[1]}%" title="O grupo está aqui"><i></i><b>Vocês estão aqui</b></span>`; };
@@ -63,10 +63,14 @@ export function installLocal(C) {
   async function travel(nm, by, note) {
     const p = find(nm); if (!p) return toast('Escolha um lugar do mapa.');
     if (S.loc && S.loc.nm === nm) return toast('O grupo já está aí.');
+    // MOs: lugar travado (Corte, Surf, Força, Flash) ou Voar para onde o grupo ainda não foi
+    const bl = C.viagemBloqueio ? C.viagemBloqueio(p, by) : [];
+    if (bl.length && S.forca !== nm + by) { S.forca = nm + by; toast('🚫 ' + bl.join(' · ') + '. Toque em Viajar de novo para ir mesmo assim.'); return; }
+    S.forca = null;
     const v = { nm: p.nm, kind: p.kind, m: p.m, from: S.loc ? S.loc.nm : null, by: MEIOS[by] ? by : 'pe', note: String(note || '').trim().slice(0, 90), ts: Date.now() };
     try {
       await FB.write('loc', v);
-      S.loc = v; drawChip(); if (C.tab() === 'mato') C.render();
+      S.loc = v; drawChip(); C.aposViagem && C.aposViagem(v); if (C.tab() === 'mato') C.render();
       if (p.m >= 0) C.save('dexR', p.m);
       for (const t of Object.keys(C.TR())) C.journal && C.journal(t, 'loc', `Chegou em ${p.kind === 'cidade' ? cityName(p.nm) : p.nm}`);
       toast(`Grupo a caminho de ${p.nm}.`);

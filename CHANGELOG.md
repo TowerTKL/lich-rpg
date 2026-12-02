@@ -1,5 +1,34 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: aventura em Kanto (céu, MOs, jornada, encontros, rival, Rocket, duelos, conquistas, resumo e backup)
+
+O painel do Mestre ganhou três seções novas: 🌍 Mundo, 🧭 Aventura e 📒 Sessão.
+
+- **Dia, noite e clima:**
+  - o Mestre escolhe a hora (manhã, dia, fim de tarde, noite) e o tempo (firme, chuva, tempestade, neblina, neve, sol forte);
+  - no Mato, 3 em cada 10 rolagens comuns ou incomuns trazem quem combina com a hora ou o tempo (à noite Oddish, Venonat, Gastly; na chuva Poliwag, Psyduck…), e a Pokédex explica o motivo;
+  - à noite a batalha usa o cenário noturno e o fundo da tela escurece para todos.
+- **MOs que abrem caminho:**
+  - Corte, Flash, Surf, Força e Voar, como em Red/Blue: o grupo precisa ter a MO, a insígnia certa e um Pokémon que consiga usar (pelo tipo);
+  - lugares travados (Rotas 9 e 10, Túnel de Pedra, Mar, Ilhas Seafoam, Cinnabar, Estrada da Vitória, Caverna Cerulean) avisam o que falta, e um segundo toque em Viajar vai mesmo assim;
+  - Voar só leva para cidades onde o grupo já esteve. Os jogadores veem as MOs do grupo na aba Treinador.
+- **Mapa da jornada:** os lugares visitados ficam marcados, os outros ficam apagados, e uma linha tracejada mostra o caminho do grupo.
+- **Encontros na rota:** um botão sorteia um acontecimento no lugar onde o grupo está:
+  - um treinador com equipe pronta para a batalha;
+  - um item ou dinheiro no chão, que o Mestre entrega a alguém;
+  - um Pokémon raro (com chance de shiny), que pode ser lançado aos jogadores;
+  - ou só uma cena. Tudo pode ser mostrado aos jogadores.
+- **Rival:** você escolhe o nome e o inicial. A cada encontro a equipe cresce e evolui junto com o nível do grupo, como o rival de Red/Blue. Os jogadores veem a cena e a batalha já vem montada.
+- **Equipe Rocket:** recruta, dupla ou chefe aparecem de surpresa de olho num Pokémon do grupo, com a batalha pronta.
+- **Duelo entre jogadores:** dois jogadores lutam entre si, cada um no próprio celular, com aposta em dinheiro. No fim o Mestre paga a aposta com um toque.
+- **Conquistas da Pokédex:**
+  - aos 10, 25, 50, 75, 100 e 151 espécies capturadas, o Professor avalia a Pokédex e dá um prêmio;
+  - a aba Treinador mostra as medalhas e quanto falta para a próxima.
+- **Resumo da sessão:** "Começar a sessão" marca o início; o resumo junta capturas, evoluções, batalhas, insígnias e viagens de cada jogador num texto pronto para copiar ou abrir no WhatsApp.
+- **Backup do jogo:**
+  - baixa tudo num arquivo;
+  - para restaurar, a Pokédex confere o arquivo, mostra quem está nele, pede confirmação e antes baixa um backup do estado atual.
+
 ## 02/12/2026: Pokédex no celular e no tablet
 
 - **Tablet em pé (e celular):** a Pokédex vira uma coluna só, maior e centralizada.

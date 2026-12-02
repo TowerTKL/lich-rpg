@@ -218,7 +218,7 @@ test('Pokédex: o Mestre leva o grupo para outro lugar e o jogador vê a viagem'
   await expect(a.locator('.loc-note')).toContainText('eco estranho');
   await expect(a.locator('.locchip')).toContainText('Mt. Moon');
   await expect(a.locator('.screen .scr-reg')).toContainText('Kanto');
-  await a.locator('.loc-ov').click(); await a.click('.keys [data-t=mapa]');
+  if (await a.locator('.loc-ov').isVisible()) await a.locator('.loc-ov').click().catch(() => { }); await expect(a.locator('.loc-ov')).toBeHidden({ timeout: 15000 }); await a.click('.keys [data-t=mapa]');
   await expect(a.locator('.kmap .khere')).toBeVisible();
   await m.click('.mp-tools [data-t=cap]'); await expect(m.locator('#arter')).toHaveValue('caverna');
   expect(ctx.erros).toEqual([]);

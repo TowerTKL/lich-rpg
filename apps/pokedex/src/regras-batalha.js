@@ -127,7 +127,7 @@ export const aliveIdx = sd => sd.team.map((x, j) => x.hp > 0 ? j : -1).filter(j 
 export const isOut = sd => !aliveIdx(sd).length;
 export const pKeys = b => b.P.map((_, j) => 'p' + j);
 export const sideOf = (b, k) => k === 'B' ? b.B : b.P[+String(k).slice(1)];
-export const keyOfTrainer = (b, t) => { const j = b.P.findIndex(p => p.t === t); return j < 0 ? null : 'p' + j; };
+export const keyOfTrainer = (b, t) => { const j = b.P.findIndex(p => p.t === t); if (j < 0 && t && b.B && b.B.t === t) return 'B'; return j < 0 ? null : 'p' + j; };
 const norm = k => k === 'A' ? 'p0' : k;
 const grp = k => k === 'B' ? 'B' : 'P';
 export const spOf = x => x.tf || x.n;                       // espécie em uso (Transformação)
@@ -199,7 +199,7 @@ export function step(C, bat, ac, rnd = Math.random) {
   const fail = msg => ({ bat, fx: [], err: msg });
   if (b.st === 'fim' && !['narra', 'hp'].includes(ac.k)) return fail('A batalha já acabou.');
   const me = sideOf(b, side); if (!me) return fail('Lado desconhecido.');
-  const hpFx = k => { const sd = sideOf(b, k); if (k !== 'B' && sd.t) { const y = act(sd); fx.push({ k: 'hp', t: sd.t, n: y.n, v: y.hp }); } };
+  const hpFx = k => { const sd = sideOf(b, k); if (sd.t) { const y = act(sd); fx.push({ k: 'hp', t: sd.t, n: y.n, v: y.hp }); } };
   const done = () => { b.lc = Date.now(); return { bat: b, fx }; };
   const nm = y => y.nm;
 
@@ -247,7 +247,7 @@ export function step(C, bat, ac, rnd = Math.random) {
     return done();
   }
   if (ac.k === 'bag') {
-    if (side === 'B') return fail('A mochila é dos jogadores.');
+    if (side === 'B' && !b.B.t) return fail('A mochila é dos jogadores.');
     const it = ac.it;
     if (BALLS[it]) {
       if (!b.B.wild) return fail('Não dá para capturar o Pokémon de outro treinador!');
@@ -410,7 +410,7 @@ export function step(C, bat, ac, rnd = Math.random) {
       if (ef.tgt && !mist(dk)) { buff(def, ef.tgt, ef.cap); push(b, `${nm(def)}: ${descr(ef.tgt)}`); }
     }
     if (ef.self && total > 0) { buff(atk, ef.self, ef.cap); push(b, `${nm(atk)}: ${descr(ef.self)}`); }
-    if (ef.k === 'pay' && sk !== 'B' && sideOf(b, sk).t) { const v = atk.lv * 2; fx.push({ k: 'money', t: sideOf(b, sk).t, v }); push(b, `Moedas se espalharam pelo chão! (₽ ${v})`); }
+    if (ef.k === 'pay' && sideOf(b, sk).t) { const v = atk.lv * 2; fx.push({ k: 'money', t: sideOf(b, sk).t, v }); push(b, `Moedas se espalharam pelo chão! (₽ ${v})`); }
     if (ef.k === 'recharge') atk.rc = 1;
     if (ef.k === 'rage' && atk.fur == null) atk.fur = i;
     if (ef.k === 'thrash') { if (!atk.lk) atk.lk = { mv: i, n: 1 + Math.floor(rnd() * 2) }; else if (--atk.lk.n <= 0) { delete atk.lk; atk.cf = 1 + d(rnd, 4); push(b, `${nm(atk)} ficou confuso de cansaço!`, { k: 'stat', s: sk, st: 'cf' }); } }
@@ -462,12 +462,12 @@ export function step(C, bat, ac, rnd = Math.random) {
     leaveField(y); delete y.s; delete y.sn;
     const left = aliveIdx(sd);
     if (k === 'B') {
-      if (!left.length) { b.st = 'fim'; b.end = 'P'; push(b, b.kind === 'boss' ? `O BOSS ${b.B.nm || y.nm} foi derrotado!` : b.kind === 'trein' ? `Vocês venceram ${b.B.nm}!` : 'Vitória!', { k: 'end', win: 'P' }); return; }
+      if (!left.length) { b.st = 'fim'; b.end = 'P'; push(b, b.kind === 'boss' ? `O BOSS ${b.B.nm || y.nm} foi derrotado!` : b.pvp ? `${b.P[0].nm} venceu o duelo!` : b.kind === 'trein' ? `Vocês venceram ${b.B.nm}!` : 'Vitória!', { k: 'end', win: 'P' }); return; }
       sd.i = left[0]; push(b, `${sd.nm} enviou ${act(sd).nm}!`, { k: 'out', s: 'B' }); return;
     }
     if (!left.length) {
       push(b, `${sd.nm} não tem mais Pokémon para lutar!`);
-      if (pKeys(b).every(q => isOut(sideOf(b, q)))) { b.st = 'fim'; b.end = 'B'; push(b, b.P.length > 1 ? 'Todo o grupo desmaiou…' : `${sd.nm} desmaiou…`, { k: 'end', win: 'B' }); }
+      if (pKeys(b).every(q => isOut(sideOf(b, q)))) { b.st = 'fim'; b.end = 'B'; push(b, b.pvp ? `${b.B.nm} venceu o duelo!` : b.P.length > 1 ? 'Todo o grupo desmaiou…' : `${sd.nm} desmaiou…`, { k: 'end', win: 'B' }); }
       b.need = b.need.filter(q => q !== k);
       return;
     }
