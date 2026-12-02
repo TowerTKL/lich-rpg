@@ -497,6 +497,42 @@ test('Pokédex: visão do grupo para o Mestre', async ({ browser }) => {
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: Poké Mart, Poção fora da batalha, ginásio e insígnia', async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await cadastrar(m, 'Ana', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value'); await m.selectOption('#tgt', id);
+  await m.fill('#q', '25'); await m.press('#q', 'Enter'); await m.click('#reg [data-s="2"]');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q');
+  // Ana tem ₽ 1000, uma Poção e o Pikachu machucado na equipe (gravado direto no banco de teste)
+  await a.evaluate(t => { const s = JSON.parse(localStorage.__fbmock); s.pkx.bag = { ...(s.pkx.bag || {}), [t]: { money: 1000, pot: 1 } }; s.pkx.eqp = { ...(s.pkx.eqp || {}), [t]: [25] }; s.pkx.hp = { ...(s.pkx.hp || {}), [t]: { 25: 3 } }; localStorage.__fbmock = JSON.stringify(s); }, id);
+  await entrarJogador(a, 'Ana', '1234');
+  // Poção fora da batalha
+  await a.click('.keys [data-t=trein]');
+  await a.locator('.plist li', { hasText: 'Pikachu' }).locator('[data-item="pot"]').click();
+  await expect.poll(async () => ((await banco(m)).pkx.hp || {})[id]?.[25] ?? 'cheia', { timeout: 15000 }).toBe('cheia');   /* +20 enche a Vida do Pikachu nível 5 */
+  await expect.poll(async () => (await banco(m)).pkx.bag[id].pot, { timeout: 15000 }).toBe(0);
+  // Poké Mart
+  await m.bringToFront(); await m.click('.mpanel [data-ev="loja"]');
+  await a.bringToFront(); await expect(a.locator('.ev-box.mart')).toBeVisible({ timeout: 15000 });
+  await a.click('.mart-l [data-q="pb"][data-d="1"]'); await a.click('.mart-l [data-q="pb"][data-d="1"]');
+  await expect(a.locator('.mart-t')).toContainText('₽ 400');
+  await a.click('[data-buy]');
+  await expect.poll(async () => (await banco(m)).pkx.bag[id], { timeout: 15000 }).toMatchObject({ pb: 2, money: 600 });
+  // ginásio de Pewter: cena, preparação com o Brock e insígnia
+  await m.bringToFront(); await m.selectOption('#mpgin', '0'); await m.click('.mpanel [data-ev="gin"]');
+  await a.bringToFront(); await expect(a.locator('.ev-box.gin')).toContainText('Brock', { timeout: 15000 }); await a.click('.ev-box.gin [data-x]');
+  await m.bringToFront(); await m.click('.mpanel [data-ev="ginbat"]');
+  await expect(m.locator('#artm')).toHaveValue('Geodude 12, Onix 14');
+  await m.selectOption('#tgt', id); await m.click('.mpanel [data-ev="insig"]'); await m.click('.mpanel [data-ev="insig"]');
+  await a.bringToFront(); await expect(a.locator('.ev-box.ins')).toContainText('Insígnia Rocha', { timeout: 15000 });
+  await expect.poll(async () => (await banco(m)).pkx.trainers[id].ins, { timeout: 15000 }).toBe(1);
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');

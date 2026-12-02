@@ -225,7 +225,7 @@ export function installArena(C) {
       const hd = m.querySelector('[data-hide]'); if (hd) hd.onclick = () => q('.ar-x').click();
       return;
     }
-    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && !/^(centro|inicial)$/.test(S.bcmd[C.ME()].k) && S.bcmd[C.ME()].ts > (b.lc || 0);
+    const k = controlled(b), mk = myKey(), pend = mk && S.bcmd[C.ME()] && !/^(centro|inicial|est|loja|item)$/.test(S.bcmd[C.ME()].k) && S.bcmd[C.ME()].ts > (b.lc || 0);
     if (k && !(mk && pend)) {
       const sd = sideOf(b, k), x = act(sd);
       if ((b.need || []).includes(k)) { m.innerHTML = `<div class="ar-ask">${k === 'B' ? esc(sd.nm) + ': próximo Pokémon' : 'Escolha o próximo Pokémon.'}</div>`; over(`<h4>${esc(sd.nm || '')}: quem entra agora?</h4>${teamHTML(sd, { forced: true })}`); }
@@ -244,7 +244,7 @@ export function installArena(C) {
     } else if (mk && pend) m.innerHTML = waitHTML('Comando enviado. O Mestre está resolvendo…');
     else {
       const ks = (b.need || []).length ? b.need : [b.turn], who = ks.map(z => z === 'B' ? act(b.B).nm : sideOf(b, z).nm).join(', ');
-      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && !/^(centro|inicial)$/.test(S.bcmd[sideOf(b, z).t].k)) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
+      if (master()) m.innerHTML = waitHTML(ks.some(z => z !== 'B' && S.bcmd[sideOf(b, z).t] && !/^(centro|inicial|est|loja|item)$/.test(S.bcmd[sideOf(b, z).t].k)) ? 'Comando recebido…' : `Esperando ${esc(who)} escolher no celular`) + ks.filter(z => z !== 'B').map(z => `<button type="button" class="ar-link" data-gmfor="${z}">Escolher por ${esc(sideOf(b, z).nm)}</button>`).join('');
       else m.innerHTML = waitHTML(`Vez de ${esc(who)}…`);
     }
     bindMenu(k);
@@ -299,7 +299,7 @@ export function installArena(C) {
   function checkCmd() {
     const b = S.bat; if (!master() || !b || b.st === 'fim' || busy) return;
     for (const k of pKeys(b)) {
-      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || /^(centro|inicial)$/.test(c.k) || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
+      const sd = sideOf(b, k), c = sd.t && S.bcmd[sd.t]; if (!c || /^(centro|inicial|est|loja|item)$/.test(c.k) || c.ts <= (b.lc || 0) || S.lastCmd[sd.t] === c.ts) continue;
       const ok = b.turn === k || ((b.need || []).includes(k) && c.k === 'troca'); if (!ok) continue;
       S.lastCmd[sd.t] = c.ts; writeM('bcmd/' + sd.t, null);
       resolve(k, { k: c.k || 'mv', mv: c.mv, it: c.it, j: c.j }); return;
@@ -377,6 +377,8 @@ export function installArena(C) {
      <button type="button" class="main as-go" id="argo">⚔️ Começar a batalha</button>
      <p class="note">A tela de batalha abre para todos. Cada jogador escolhe LUTAR, MOCHILA, POKÉMON ou FUGIR no próprio celular, na ordem da Agilidade, e o seu aparelho rola os dados. Você controla o adversário e escolhe o alvo de cada ataque do BOSS.</p>` : '<p class="note">Para batalhar, o jogador precisa montar a equipe no aparelho dele (aba Treinador, com os Pokémon que já capturou).</p>'}</div>`;
   };
+  /* evento de ginásio: abre a preparação já com o líder */
+  C.arenaPreset = (nm, tm) => { S.form = { v: { ark: 'trein', arnm: nm, artm: tm }, pt: {}, pl: {} }; const k = document.querySelector('[data-t="cap"]'); if (k) k.click(); else C.render(); };
   C.hooks.bindCap = () => {
     prevBC(); const op = $('aropen'); if (op) op.onclick = () => { S.min = false; visible(true); };
     const go = $('argo'); if (!go) return;

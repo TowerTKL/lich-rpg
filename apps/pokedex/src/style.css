@@ -1126,3 +1126,41 @@ body{font-variant-ligatures:none}
   body.novo-topo.com-grupo{padding-right:244px}
 }
 @media(max-width:1179px){.mgrupo{max-width:760px;margin:0 auto 10px}.mg-tr{display:inline-flex;width:auto;min-width:200px;margin-right:6px}}
+/* ---------- eventos: loja, ginásio, insígnia, itens ---------- */
+.mp-evs{display:flex;flex-direction:column;gap:6px}
+.mp-ev{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;font:700 14px "Pixelify Sans",Rubik,sans-serif;background:#2b3d45;color:#fff;border:2px solid #000;border-radius:4px;padding:7px 10px;cursor:pointer}
+.mp-ev small{font:600 11px Rubik,sans-serif;color:#a9bcc4}
+.mp-ev.on{background:#173026;border-color:#9fe0b4}.mp-ev.on small{color:#9fe0b4}
+.mp-gin{display:flex;flex-direction:column;gap:5px;background:#1c2a30;border:2px solid #3d5a66;border-radius:8px;padding:6px 8px}
+.mp-gin.on{border-color:#f3c623}
+.mp-gin label{font:700 14px "Pixelify Sans",Rubik,sans-serif;color:#fff}
+.mp-gin select{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:4px 6px;font:500 13px Rubik,sans-serif}
+.mp-gin button{font:700 13px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:4px;padding:5px 8px;cursor:pointer}
+.mp-gin [data-ev=insig]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+.mp-gin [data-ev=ginx]{background:#2b3d45;color:#fff;border-color:#000}
+.itb{font:700 12px "Pixelify Sans",Rubik,sans-serif;background:#9fe0b4;color:#0c3320;border:2px solid #2f7a4f;border-radius:4px;padding:2px 7px;cursor:pointer}
+.mb-loja{margin-top:8px;width:100%;font:700 14px "Pixelify Sans",Rubik,sans-serif;background:#4aa3ef;color:#062a4a;border:2px solid #0d4f86;border-radius:6px;padding:7px;cursor:pointer;animation:mustap 1.6s ease-in-out infinite}
+.ev-ov{position:fixed;inset:0;z-index:136;display:grid;place-items:center;background:#000b;color-scheme:light}
+.ev-ov[hidden]{display:none}
+.ev-box{width:min(460px,94vw);background:#f8f8f0;color:#1d2330;border:4px solid #3a6fb0;border-radius:12px;box-shadow:inset 0 0 0 3px #a9c8ec,0 20px 60px #000c;overflow:hidden;animation:iniIn .4s ease-out}
+.ev-top{background:linear-gradient(#3e7fd0,#2b5fa8);color:#fff;font:700 20px "Pixelify Sans",Rubik,sans-serif;padding:10px 16px;text-shadow:2px 2px 0 #0005}
+.ev-box.gin .ev-top{background:linear-gradient(#8a6a2a,#5b4416)}
+.ev-hi{margin:12px 16px;font:600 17px/1.4 "Pixelify Sans",Rubik,sans-serif}
+.ev-act{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 14px}
+.ev-act button{font:700 16px "Pixelify Sans",Rubik,sans-serif;border-radius:6px;padding:8px 16px;cursor:pointer;border:2px solid #8a6a00;background:#f3c623;color:#3a2a00}
+.ev-act button:disabled{opacity:.45;cursor:not-allowed}
+.ev-act [data-x]{background:#e7ecf3;color:#1d2330;border-color:#8a97a8}
+.ev-box.gin .ev-act [data-x],.ev-box.ins .ev-act [data-x]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+.mart-l{list-style:none;margin:0 16px;padding:0;display:flex;flex-direction:column;gap:4px}
+.mart-l li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;background:#fff;border:2px solid #d5dbe4;border-radius:8px;padding:5px 8px;font:600 15px Rubik,sans-serif}
+.mart-l small{color:#5b6573;font-weight:500}
+.mart-q{display:inline-flex;align-items:center;gap:6px}.mart-q b{min-width:22px;text-align:center}
+.mart-q button{width:28px;height:28px;font:700 16px Rubik,sans-serif;border:2px solid #3a6fb0;background:#fff;color:#1d2330;border-radius:6px;cursor:pointer}
+.mart-t{margin:10px 16px;font:600 16px Rubik,sans-serif}
+.gin-badge,.ins-badge{display:grid;place-items:center;margin:16px auto 0}
+.gin-badge svg{width:80px;height:80px;filter:drop-shadow(0 4px 6px #0005)}
+.ev-box.ins{text-align:center;background:radial-gradient(circle at 50% 30%,#fff7d0,#f8f8f0 60%)}
+.ins-badge svg{width:130px;height:130px;filter:drop-shadow(0 0 14px #f3c623);animation:insSpin 1.4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes insSpin{from{transform:scale(.1) rotate(-540deg);opacity:0}to{transform:none;opacity:1}}
+.ev-box.ins h3{margin:8px 0 0;font:700 26px "Pixelify Sans",Rubik,sans-serif;color:#8a6a00}
+@media(prefers-reduced-motion:reduce){.ins-badge svg{animation:none}.mb-loja{animation:none}}

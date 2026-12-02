@@ -7,7 +7,7 @@ const FERRAMENTAS = [['mato', '🌿'], ['cap', '⚔️'], ['duel', '🎲'], ['ha
 export function installPainel(C) {
   const dex = document.querySelector('.dex'); if (!dex) return;
   const p = document.createElement('aside'); p.className = 'mpanel'; p.hidden = true; p.setAttribute('aria-label', 'Painel do Mestre');
-  p.innerHTML = `<h4>🎲 Mestre</h4><div class="mp-reg"></div><h4>Ferramentas</h4><div class="mp-tools" role="group" aria-label="Ferramentas do Mestre"></div>`;
+  p.innerHTML = `<h4>🎲 Mestre</h4><div class="mp-reg"></div><h4>Ferramentas</h4><div class="mp-tools" role="group" aria-label="Ferramentas do Mestre"></div><h4>Eventos</h4><div class="mp-evs"></div>`;
   // fica direto no corpo da página (dentro da Pokédex o efeito 3D prende o painel nela)
   document.body.insertBefore(p, document.body.firstChild);
 
@@ -46,6 +46,7 @@ export function installPainel(C) {
     p.hidden = !m;
     document.body.classList.toggle('com-painel', m);
     drawGrupo(m);
+    const ev = p.querySelector('.mp-evs'); if (m && C.eventosHTML && ev && !(ev.contains(document.activeElement) && document.activeElement.tagName === 'SELECT')) { const h = C.eventosHTML(); if (h !== ev.dataset.h) { ev.dataset.h = h; ev.innerHTML = h; C.eventosBind(ev); } }
     // quando a aba aberta é uma ferramenta, a Pokédex mostra qual é
     p.querySelectorAll('.mp-tool').forEach(b => b.classList.toggle('on', b.dataset.t === C.tab()));
   };

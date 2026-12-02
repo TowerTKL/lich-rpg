@@ -234,6 +234,7 @@ export function installEstoque(C) {
     if (!S.ok) return topo + '<p class="note">Carregando o estoque…</p>';
     return topo + C.estHTML(t, C.isP() && C.ME() === t);
   };
+  C.setLab = on => setLab(on); C.labAberto = () => naLab();
   async function setLab(on) {
     if (!isMestre()) return;
     const v = on ? { on: 1, ts: Date.now() } : null;
@@ -302,7 +303,7 @@ export function installEstoque(C) {
     if (!me || !C.FBMODE() || !C.TR()[me] || !C.bagOf) { bag.hidden = true; return; }
     const b = C.bagOf(me), its = (C.BAGITENS || []).filter(([k]) => b[k] > 0), ne = Object.keys(S.ess[me] || {}).length, E = S.est[me] || {};
     bag.innerHTML = `<h4>🎒 Mochila</h4><ul>${its.map(([k, nm]) => `<li><span>${esc(nm)}</span><b>${b[k]}</b></li>`).join('')}${ne ? `<li><span>Essências</span><b>${ne}</b></li>` : ''}${b.money ? `<li><span>Dinheiro</span><b>₽ ${b.money}</b></li>` : ''}${!its.length && !ne && !b.money ? '<li class="vz">Vazia</li>' : ''}</ul>
-      ${S.ok ? `<p class="mb-est">Pokémon: <b>${comTreinador(E)}/${LIMITE}</b>${comProfessor(E) ? ` · ${comProfessor(E)} com o Professor` : ''}</p>` : ''}`;
+      ${S.ok ? `<p class="mb-est">Pokémon: <b>${comTreinador(E)}/${LIMITE}</b>${comProfessor(E) ? ` · ${comProfessor(E)} com o Professor` : ''}</p>` : ''}${C.lojaBtn ? C.lojaBtn() : ''}`;
     bag.hidden = false;
     const mt = document.querySelector('.myteam');
     if (mt && innerWidth >= 1180 && !mt.hidden) { const r = mt.getBoundingClientRect(); bag.style.top = Math.round(r.bottom + 10) + 'px'; bag.classList.add('lado'); }

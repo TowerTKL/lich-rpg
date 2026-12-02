@@ -1,5 +1,20 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: Poké Mart, itens fora da batalha e Ginásio
+
+- **Eventos no painel do Mestre:** 🧪 Laboratório, 🛒 Poké Mart e 🏟️ Ginásio, todos abertos e fechados num toque.
+- **Poké Mart:**
+  - os jogadores entram na loja e compram com o dinheiro da mochila, pelos preços de Red/Blue;
+  - estão à venda Poké Bola, Great Ball, Ultra Ball, Poção, Super Poção, Hiper Poção e Reviver (a Master Ball não é vendida).
+- **Itens fora da batalha:** na aba Treinador, cada Pokémon machucado da equipe tem o botão da Poção, da Super ou da Hiper; o Reviver aparece para quem está sem Vida.
+- **Ginásio:**
+  - você escolhe a cidade e abre, e os jogadores veem a entrada com o líder e a insígnia em jogo;
+  - "⚔️ Preparar a batalha" já preenche a equipe do líder;
+  - "🏅 Entregar a insígnia" dá a insígnia ao treinador escolhido (ou a todos), com animação na tela dele.
+- **Correções:**
+  - a tela de batalha não confunde mais os pedidos de estoque, loja e itens com golpes;
+  - o painel não trava depois de um clique.
+
 ## 02/12/2026: visão do grupo
 
 - **"👥 Grupo", à direita, só para o Mestre:**
