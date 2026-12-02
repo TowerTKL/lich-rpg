@@ -1107,3 +1107,22 @@ body{font-variant-ligatures:none}
 .mt-form input{background:#0c1418;color:#fff;border:2px solid #3d5a66;border-radius:6px;padding:4px 8px;font:500 14px Rubik,sans-serif}
 .mt-nv{display:flex;gap:10px}.mt-nv label{grid-template-columns:auto 70px}
 .mt-act button[type=submit]{background:#f3c623;color:#3a2a00;border-color:#8a6a00}
+/* ---------- visão do grupo (Mestre, direita) ---------- */
+.mgrupo{box-sizing:border-box;background:#101a28e6;color:#eef3f8;border:2px solid #2d4a6a;border-radius:14px;padding:10px 12px;backdrop-filter:blur(4px);box-shadow:0 4px 14px #0005;font-family:Rubik,system-ui,sans-serif}
+.mgrupo[hidden]{display:none}
+.mgrupo h4{margin:0 0 6px;font:700 13px Rubik,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fe0b4}
+.mg-tr{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:#1c2a30;border:2px solid #2d4a6a;border-radius:10px;padding:6px 8px;margin:0 0 6px;color:#eef3f8;cursor:pointer;font:inherit}
+.mg-tr:hover,.mg-tr:focus-visible{border-color:#8fc8ff;outline:none}.mg-tr.on{border-color:#f3c623}
+.mg-nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.mg-nm b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-nm small{font:700 12px "Pixelify Sans",Rubik,sans-serif;color:#3a2a00;background:#f3c623;border-radius:5px;padding:0 5px;flex:none}
+.mg-team{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.mg-p{display:flex;flex-direction:column;align-items:center;gap:1px}
+.mg-p img{width:26px;height:26px;image-rendering:pixelated;object-fit:contain}
+.mg-p i{display:block;height:3px;background:#3ccf5d;border-radius:2px;align-self:stretch}.mg-p i.mid{background:#f3c623}.mg-p i.low{background:#e5484d}
+.mg-p.ko img{filter:grayscale(1) brightness(.6)}
+.mg-vz{grid-column:span 6;color:#a9bcc4}
+@media(min-width:1180px){
+  .mgrupo{position:fixed;right:12px;top:78px;width:222px;z-index:30;max-height:calc(100vh - 90px);overflow:auto}
+  body.novo-topo.com-grupo{padding-right:244px}
+}
+@media(max-width:1179px){.mgrupo{max-width:760px;margin:0 auto 10px}.mg-tr{display:inline-flex;width:auto;min-width:200px;margin-right:6px}}

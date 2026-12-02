@@ -480,6 +480,23 @@ test('Pokédex: o Mestre edita a tabela do Mato de um lugar', async ({ browser }
   expect(ctx.erros).toEqual([]);
 });
 
+test('Pokédex: visão do grupo para o Mestre', async ({ browser }) => {
+  const ctx = await novoContexto(browser);
+  const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
+  await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');
+  await conectarMestre(m);
+  await cadastrar(m, 'Ana', '1234');
+  const id = await m.locator('#tgt option', { hasText: 'Ana' }).getAttribute('value');
+  await expect(m.locator('.mgrupo')).toContainText('Ana', { timeout: 15000 });
+  await expect(m.locator('.mgrupo')).toContainText('sem equipe');
+  await m.click(`.mgrupo [data-mg="${id}"]`);
+  await expect(m.locator('#tgt')).toHaveValue(id);
+  await expect(m.locator('.keys [data-t=trein]')).toHaveAttribute('aria-selected', 'true');
+  const a = await ctx.newPage(); await a.goto('pokedex/'); await a.waitForSelector('#q'); await entrarJogador(a, 'Ana', '1234');
+  await expect(a.locator('.mgrupo')).toBeHidden();   // o jogador não vê o grupo
+  expect(ctx.erros).toEqual([]);
+});
+
 test('Pokédex: mapa rola o mato no lugar escolhido', async ({ browser }) => {
   const ctx = await novoContexto(browser); const m = await ctx.newPage(); await m.goto('pokedex/'); await m.waitForSelector('#q');
   await m.fill('#q', 'PokeDexMestre'); await m.press('#q', 'Enter');

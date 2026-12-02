@@ -1,5 +1,11 @@
 # 📝 Histórico de mudanças
 
+## 02/12/2026: visão do grupo
+
+- **"👥 Grupo", à direita, só para o Mestre:**
+  - mostra cada treinador, o nível dele e a equipe, com uma barrinha de Vida por Pokémon (os sem Vida ficam cinza);
+  - tocar num treinador o escolhe em "Liberando para" e abre a ficha dele.
+
 ## 02/12/2026: tabela do Mato editável
 
 - **Mato → "📋 Tabela":** mostra quais Pokémon saem em cada faixa do d100 naquele lugar (1–45, 46–75, 76–92, 93–97, 98–99 e o shiny no 100) e a faixa de nível.
